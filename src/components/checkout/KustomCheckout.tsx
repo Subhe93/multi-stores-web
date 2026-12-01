@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, ChevronRight, Loader2, Lock, ShoppingBag } from 'lucide-react';
 import { useLocalePath } from '@/hooks/useLocalePath';
+import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
+import { resolveCheckoutNote } from '@/lib/checkoutSettings';
 import { useContinueShoppingLink } from '@/hooks/useFocusedStorefront';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
@@ -77,6 +79,9 @@ export function KustomCheckout({ storeSlug, classicAvailable, cardAvailable = fa
   const t = useTranslations();
   const locale = useLocale();
   const lp = useLocalePath();
+  const checkoutSettings = useCheckoutSettings();
+  const badge = checkoutSettings.checkout_badge ?? 'klarna';
+  const checkoutNote = resolveCheckoutNote(checkoutSettings, locale);
   const router = useRouter();
   // Continue shopping leads to the external site when the store has one (P3).
   const shoppingLink = useContinueShoppingLink(lp('/products'));
@@ -390,22 +395,29 @@ export function KustomCheckout({ storeSlug, classicAvailable, cardAvailable = fa
         <section className="flex-1 min-w-0 w-full">
           <div className="flex items-center justify-between gap-3 mb-4 min-h-[1.75rem]">
             {/* Customers know the Klarna brand, not Kustom (the company that
-                operates the checkout): the heading shows the Klarna badge. */}
-            <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-              {t.rich('checkout.payWithKustom', {
-                badge: () => (
-                  // Tiny static SVG from /public, nothing to optimize.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src="/payment-badges/klarna.svg"
-                    alt="Klarna"
-                    width={52}
-                    height={22}
-                    className="h-[22px] w-auto shrink-0"
-                  />
-                ),
-              })}
-            </h2>
+                operates the checkout): the heading shows the Klarna badge by
+                default. A store may show Swish instead, or a plain heading,
+                plus an optional line under it (checkout_settings). */}
+            <div className="min-w-0">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
+                {badge === 'none'
+                  ? t('checkout.paymentHeading')
+                  : t.rich('checkout.payWithKustom', {
+                      badge: () => (
+                        // Tiny static SVG from /public, nothing to optimize.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={badge === 'swish' ? '/payment-badges/swish.svg' : '/payment-badges/klarna.svg'}
+                          alt={badge === 'swish' ? 'Swish' : 'Klarna'}
+                          width={badge === 'swish' ? 69 : 52}
+                          height={22}
+                          className="h-[22px] w-auto shrink-0"
+                        />
+                      ),
+                    })}
+              </h2>
+              {checkoutNote && <p className="mt-1 text-sm text-gray-600">{checkoutNote}</p>}
+            </div>
             {updating && (
               <span className="flex items-center gap-1.5 text-xs text-gray-400">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

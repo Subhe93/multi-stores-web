@@ -569,6 +569,7 @@
     "paymentMismatch": "Ödemeniz alındı ancak bu siparişle eşleştirilemedi. Lütfen sipariş numaranızı belirterek mağazayla iletişime geçin. Hiçbir şey gönderilmeyecek ve iki kez ücret alınmayacaktır.",
     "backToCheckout": "Ödeme sayfasına dön",
     "payWithKustom": "<badge></badge> ile öde",
+    "paymentHeading": "Ödeme",
     "payOtherWay": "Bunun yerine kart veya kapıda ödeme ile öde",
     "payWithKustomInstead": "Bunun yerine Klarna ile öde",
     "kustomLoading": "Güvenli ödeme sayfası yükleniyor…",

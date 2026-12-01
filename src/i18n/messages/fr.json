@@ -569,6 +569,7 @@
     "paymentMismatch": "Votre paiement a bien été reçu, mais il n'a pas pu être associé à cette commande. Veuillez contacter la boutique en indiquant votre numéro de commande. Rien ne sera expédié ni débité deux fois.",
     "backToCheckout": "Retour au paiement",
     "payWithKustom": "Payer avec <badge></badge>",
+    "paymentHeading": "Paiement",
     "payOtherWay": "Payer plutôt par carte ou à la livraison",
     "payWithKustomInstead": "Payer plutôt avec Klarna",
     "kustomLoading": "Chargement du paiement sécurisé…",

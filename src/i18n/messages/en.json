@@ -569,6 +569,7 @@
     "paymentMismatch": "Your payment was received, but it could not be matched to this order. Please contact the store and quote your order number. Nothing will be shipped or charged twice.",
     "backToCheckout": "Back to checkout",
     "payWithKustom": "Pay with <badge></badge>",
+    "paymentHeading": "Payment",
     "payOtherWay": "Pay by card or cash on delivery instead",
     "payWithKustomInstead": "Pay with Klarna instead",
     "kustomLoading": "Loading the secure checkout…",

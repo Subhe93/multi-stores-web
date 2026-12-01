@@ -569,6 +569,7 @@
     "paymentMismatch": "Ihre Zahlung ist eingegangen, konnte jedoch dieser Bestellung nicht zugeordnet werden. Bitte kontaktieren Sie den Shop unter Angabe Ihrer Bestellnummer. Es wird nichts versandt und nichts doppelt belastet.",
     "backToCheckout": "Zurück zur Kasse",
     "payWithKustom": "Bezahlen mit <badge></badge>",
+    "paymentHeading": "Zahlung",
     "payOtherWay": "Stattdessen per Karte oder Nachnahme bezahlen",
     "payWithKustomInstead": "Stattdessen mit Klarna bezahlen",
     "kustomLoading": "Sicherer Checkout wird geladen…",

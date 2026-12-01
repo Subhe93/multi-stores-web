@@ -569,6 +569,7 @@
     "paymentMismatch": "Din betalning togs emot men den kunde inte kopplas till den här ordern. Kontakta butiken och ange ditt ordernummer. Inget skickas och inget debiteras två gånger.",
     "backToCheckout": "Tillbaka till kassan",
     "payWithKustom": "Betala med <badge></badge>",
+    "paymentHeading": "Betalning",
     "payOtherWay": "Betala med kort eller postförskott istället",
     "payWithKustomInstead": "Betala med Klarna istället",
     "kustomLoading": "Laddar säker kassa…",

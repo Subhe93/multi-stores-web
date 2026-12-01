@@ -40,6 +40,11 @@ export interface CheckoutSettings {
   /** Store without customer accounts: present (true) only when the store
    *  turned it on. Independent of the external site. */
   no_customer_accounts?: boolean;
+  /** Kustom checkout heading logo: present only as `swish` or `none`;
+   *  absent = Klarna (today's heading). */
+  checkout_badge?: 'swish' | 'none';
+  /** One line under that heading per locale; absent = no line. */
+  checkout_note?: Record<string, string> | null;
 }
 
 export const DEFAULT_CHECKOUT_SETTINGS: Readonly<CheckoutSettings> = Object.freeze({
@@ -85,6 +90,16 @@ export function normalizeCheckoutSettings(raw: unknown): CheckoutSettings {
   // Store without customer accounts: only when literally true, so every other
   // store keeps the exact previous shape. Works without an external site.
   if (raw.no_customer_accounts === true) out.no_customer_accounts = true;
+  // Checkout heading logo and note: only when set, so every other store
+  // keeps the exact previous shape (and today's Klarna heading).
+  if (raw.checkout_badge === 'swish' || raw.checkout_badge === 'none') out.checkout_badge = raw.checkout_badge;
+  if (isPlainObject(raw.checkout_note)) {
+    const notes: Record<string, string> = {};
+    for (const [locale, note] of Object.entries(raw.checkout_note)) {
+      if (typeof note === 'string' && note.trim()) notes[locale] = note.trim();
+    }
+    if (Object.keys(notes).length) out.checkout_note = notes;
+  }
   // Re-checked here as well (R-D4): an invalid site drops all four keys.
   const external = normalizeExternalReturn(raw);
   if (external) {
@@ -103,7 +118,15 @@ export function normalizeCheckoutSettings(raw: unknown): CheckoutSettings {
  * on the English checkout.
  */
 export function resolvePayButtonLabel(settings: CheckoutSettings | null | undefined, locale: string): string | null {
-  const labels = settings?.pay_button_label;
+  return pickLocaleLabel(settings?.pay_button_label, locale);
+}
+
+/** The checkout heading note for `locale` (same fallback as the pay label). */
+export function resolveCheckoutNote(settings: CheckoutSettings | null | undefined, locale: string): string | null {
+  return pickLocaleLabel(settings?.checkout_note, locale);
+}
+
+function pickLocaleLabel(labels: Record<string, string> | null | undefined, locale: string): string | null {
   if (!labels) return null;
   const exact = labels[locale];
   if (exact) return exact;

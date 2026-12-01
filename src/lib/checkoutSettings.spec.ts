@@ -4,6 +4,7 @@ import {
   captureCouponFromSearch,
   guestEmailExistsNeedsPasswordSetup,
   normalizeCheckoutSettings,
+  resolveCheckoutNote,
   resolvePayButtonLabel,
 } from './checkoutSettings';
 
@@ -115,5 +116,19 @@ describe('guestEmailExistsNeedsPasswordSetup', () => {
     expect(
       guestEmailExistsNeedsPasswordSetup('AUTH_EMAIL_EXISTS', normalizeCheckoutSettings({ no_customer_accounts: false })),
     ).toBe(false);
+  });
+});
+
+describe('checkout heading badge and note', () => {
+  it('keeps the default shape without the keys and reads swish / none and the note', () => {
+    expect(normalizeCheckoutSettings({})).toEqual(DEFAULT_CHECKOUT_SETTINGS);
+    expect(normalizeCheckoutSettings({ checkout_badge: 'klarna' })).not.toHaveProperty('checkout_badge');
+    expect(normalizeCheckoutSettings({ checkout_badge: 'paypal' })).not.toHaveProperty('checkout_badge');
+    expect(normalizeCheckoutSettings({ checkout_badge: 'swish' }).checkout_badge).toBe('swish');
+    expect(normalizeCheckoutSettings({ checkout_badge: 'none' }).checkout_badge).toBe('none');
+    const s = normalizeCheckoutSettings({ checkout_note: { sv: ' Betala med kort. ', en: '' } });
+    expect(s.checkout_note).toEqual({ sv: 'Betala med kort.' });
+    expect(resolveCheckoutNote(s, 'sv-SE')).toBe('Betala med kort.');
+    expect(resolveCheckoutNote(s, 'en')).toBeNull();
   });
 });
