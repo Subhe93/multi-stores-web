@@ -26,6 +26,7 @@ import { exemptLinePrices } from '@/lib/taxExemption';
 import { rememberPurchaseSnapshot } from '@/lib/trackEvents';
 import { availableLines } from '@/lib/cartAvailability';
 import { cartRequiresShipping } from '@/lib/requiresShipping';
+import { kustomShippingNoteShown } from '@/lib/cartQuote';
 import { kustomFailureAction, KUSTOM_REASON_PAYMENT_METHOD_UNAVAILABLE } from '@/lib/checkoutPayment';
 
 // ── Kustom-first checkout ─────────────────────────────────────────────────────
@@ -354,7 +355,7 @@ export function KustomCheckout({ storeSlug, classicAvailable, cardAvailable = fa
               shippingCost={summaryShipping} shippingEstimate={null}
               shippingLoading={false} shippingError=""
               effectiveShipping={summaryShipping ?? 0}
-              shippingNote={needsShipping && summaryShipping === null ? t('checkout.shippingCalculatedInKustom') : undefined}
+              shippingNote={kustomShippingNoteShown({ needsShipping, shippingCost: summaryShipping, couponFreeShipping: coupon?.freeShipping === true }) ? t('checkout.shippingCalculatedInKustom') : undefined}
               requiresShipping={needsShipping}
               taxLines={summaryTaxLines} pricingMode={summaryPricingMode}
               taxEstimated={summaryTaxEstimated} taxPending={!totals && updating}

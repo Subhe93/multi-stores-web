@@ -21,6 +21,9 @@ function Probe() {
       <span data-testid="discount">{cart.discount}</span>
       <span data-testid="total">{cart.total}</span>
       <span data-testid="pending">{cart.pendingCouponCode ?? ''}</span>
+      <span data-testid="free-shipping">{String(cart.coupon?.freeShipping === true)}</span>
+      <span data-testid="subtotal">{cart.subtotal}</span>
+      <button data-testid="remove-first" onClick={() => void cart.removeItem(cart.items[0]?.id ?? '').catch(() => {})} />
       <span data-testid="store">{cart.storeId ?? ''}</span>
       <span data-testid="notice">{cart.couponNotice ? `${cart.couponNotice.status}:${cart.couponNotice.code}` : ''}</span>
       <button data-testid="qty2" onClick={() => void cart.updateQuantity(cart.items[0]?.id ?? '', 2).catch(() => {})} />
@@ -204,6 +207,119 @@ describe('useCart coupons', () => {
     expect(text('pending')).toBe('TYPED');
     expect(text('notice')).toBe('pending:TYPED');
     expect(text('total')).toBe('100');
+  });
+
+  // ── M182: a FREE_SHIPPING promotion with a coupon code ──
+  // The API answers with no line discount (`discount_kind: null`, amount 0)
+  // and `free_shipping: true`.
+  describe('free-shipping coupon', () => {
+    const FREE = { valid: true, type: 'FREE_SHIPPING', value: 0, discount_kind: null, discount_amount: 0, free_shipping: true, targeted: false, product_ids: [] };
+    const FREE_P1 = { ...FREE, targeted: true, product_ids: ['p1'] };
+    const CAP = { id: 'local_2', productId: 'p2', title: 'Cap', price: 300, quantity: 1 };
+
+    it('campaign link: captured, applied once the cart has a line, shipping free and no discount', async () => {
+      window.history.replaceState(null, '', '/products/mug?coupon=FRAKT');
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify([LINE]));
+      api.mockResolvedValueOnce(FREE);
+      mount(ON);
+      await waitFor(() => expect(text('notice')).toBe('applied:FRAKT'));
+      expect(window.location.search).toBe('');
+      expect(text('coupon')).toBe('FRAKT');
+      expect(text('free-shipping')).toBe('true');
+      // Nothing is taken off the lines: the total is the subtotal.
+      expect(text('discount')).toBe('0');
+      expect(text('total')).toBe('100');
+      expect(text('pending')).toBe('');
+      // Survives a reload with the flag (the cart and checkout read it).
+      const stored = JSON.parse(localStorage.getItem(couponStorageKey('s1')) ?? 'null');
+      expect(stored).toMatchObject({ code: 'FRAKT', freeShipping: true, discount: 0, discountAmount: 0 });
+    });
+
+    it('campaign link on an empty cart: pending, nothing applied and no request', async () => {
+      window.history.replaceState(null, '', '/products/mug?coupon=FRAKT');
+      mount(ON);
+      await waitFor(() => expect(text('pending')).toBe('FRAKT'));
+      expect(text('coupon')).toBe('');
+      expect(text('free-shipping')).toBe('false');
+      expect(validateCalls()).toHaveLength(0);
+    });
+
+    it('auto-apply off: the link does nothing, the typed code still gives free shipping', async () => {
+      window.history.replaceState(null, '', '/cart?coupon=FRAKT');
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify([LINE]));
+      api.mockResolvedValueOnce(FREE);
+      mount(null);
+      await waitFor(() => expect(text('items')).toBe('1'));
+      expect(text('pending')).toBe('');
+      expect(validateCalls()).toHaveLength(0);
+      fireEvent.click(screen.getByTestId('apply'));
+      await waitFor(() => expect(text('coupon')).toBe('TYPED'));
+      expect(text('free-shipping')).toBe('true');
+      expect(text('discount')).toBe('0');
+      expect(text('total')).toBe('100');
+    });
+
+    it('re-validates after a cart change and stays free with a zero discount', async () => {
+      window.history.replaceState(null, '', '/cart');
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify([LINE]));
+      api.mockResolvedValue(FREE);
+      mount(null);
+      await waitFor(() => expect(text('items')).toBe('1'));
+      fireEvent.click(screen.getByTestId('apply'));
+      await waitFor(() => expect(text('coupon')).toBe('TYPED'));
+      fireEvent.click(screen.getByTestId('qty2'));
+      await waitFor(() => expect(validateCalls()).toHaveLength(2), { timeout: 3000 });
+      const body = JSON.parse((validateCalls()[1][1] as { body: string }).body);
+      expect(body).toMatchObject({ coupon_code: 'TYPED', subtotal: 200, item_count: 2, product_ids: ['p1'] });
+      await waitFor(() => expect(text('subtotal')).toBe('200'));
+      expect(text('coupon')).toBe('TYPED');
+      expect(text('free-shipping')).toBe('true');
+      expect(text('discount')).toBe('0');
+      expect(text('total')).toBe('200');
+    });
+
+    it('product-targeted: taken off (back to pending) when the targeted product leaves the cart', async () => {
+      window.history.replaceState(null, '', '/cart');
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify([LINE, CAP]));
+      api.mockResolvedValueOnce(FREE_P1);
+      mount(ON);
+      await waitFor(() => expect(text('items')).toBe('2'));
+      fireEvent.click(screen.getByTestId('apply'));
+      await waitFor(() => expect(text('coupon')).toBe('TYPED'));
+      expect(text('free-shipping')).toBe('true');
+      // The targeted discount base is 0 either way: never a discount row.
+      expect(text('discount')).toBe('0');
+      expect(text('total')).toBe('400');
+
+      // p1 (the targeted product) is removed: the order would refuse the code.
+      api.mockRejectedValueOnce(coded('PROMOTION_COUPON_NOT_APPLICABLE'));
+      fireEvent.click(screen.getByTestId('remove-first'));
+      await waitFor(() => expect(text('coupon')).toBe(''), { timeout: 3000 });
+      expect(text('items')).toBe('1');
+      expect(text('free-shipping')).toBe('false');
+      expect(text('pending')).toBe('TYPED');
+      expect(text('notice')).toBe('pending:TYPED');
+      expect(text('total')).toBe('300');
+      const body = JSON.parse((validateCalls()[1][1] as { body: string }).body);
+      expect(body.product_ids).toEqual(['p2']);
+      expect(localStorage.getItem(couponStorageKey('s1'))).toBeNull();
+    });
+
+    it('a hard failure on re-validation (expired, used up) removes it with the invalid notice', async () => {
+      window.history.replaceState(null, '', '/cart');
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify([LINE]));
+      api.mockResolvedValueOnce(FREE);
+      mount(ON);
+      await waitFor(() => expect(text('items')).toBe('1'));
+      fireEvent.click(screen.getByTestId('apply'));
+      await waitFor(() => expect(text('free-shipping')).toBe('true'));
+      api.mockRejectedValueOnce(coded('PROMOTION_COUPON_INVALID'));
+      fireEvent.click(screen.getByTestId('qty2'));
+      await waitFor(() => expect(text('coupon')).toBe(''), { timeout: 3000 });
+      expect(text('free-shipping')).toBe('false');
+      expect(text('pending')).toBe('');
+      expect(text('notice')).toBe('invalid:TYPED');
+    });
   });
 
   // ── Bug 5: explicit pending API ──

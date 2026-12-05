@@ -30,8 +30,10 @@ import {
   couponPreviewKey,
   couponPreviewSig,
   isTransientPreviewError,
+  notePreviewShipping,
   parsePreviewStatic,
   readPreviewCache,
+  shippingVerdictOf,
   writePreviewCache,
   type CouponPreview,
   type CouponPreviewAnswer,
@@ -121,6 +123,9 @@ export function ProductCouponBanner({ className }: { className?: string }) {
             return;
           }
           writePreviewCache(key, s);
+          // The early shipping line hides its paid figure for a code that
+          // will make shipping free (see useEarlyShippingCost).
+          notePreviewShipping(key, shippingVerdictOf(s));
           setEntries((prev) => ({
             ...prev,
             [key]: {
@@ -138,6 +143,8 @@ export function ProductCouponBanner({ className }: { className?: string }) {
           if (controller.signal.aborted) return;
           if (classifyPreviewError(err) === 'invalid') {
             writePreviewCache(key, null);
+            // An unusable code changes nothing about shipping.
+            notePreviewShipping(key, 'paid');
             setEntries((prev) => ({ ...prev, [key]: { invalid: true } }));
           } else if (isTransientPreviewError(err) && attempt < COUPON_PREVIEW_RETRY_MS.length) {
             // Rate limit / 5xx / network: retry after a backoff. The entry is
@@ -205,6 +212,10 @@ export function ProductCouponBanner({ className }: { className?: string }) {
 
   // A product without shipping (service / digital) is never promised free shipping.
   const freeShipping = productRequiresShipping(state?.product) && (view.kind === 'free_shipping' || view.freeShipping);
+  // A pending code that only gives free shipping deducts nothing: its
+  // headline says what it does ("... gives free shipping at checkout")
+  // instead of "is deducted at checkout" followed by a second line.
+  const pendingFreeShippingOnly = pendingOnly && view.kind === 'free_shipping' && freeShipping;
 
   return (
     <div
@@ -216,7 +227,7 @@ export function ProductCouponBanner({ className }: { className?: string }) {
         <Tag className="w-3.5 h-3.5 text-green-600 mt-0.5 shrink-0" aria-hidden="true" />
         <div className="flex flex-col gap-0.5 text-sm text-green-700 min-w-0">
           <span>
-            {t.rich(pendingOnly ? 'product.couponPendingCheckout' : 'product.couponActive', {
+            {t.rich(pendingFreeShippingOnly ? 'product.couponPendingFreeShipping' : pendingOnly ? 'product.couponPendingCheckout' : 'product.couponActive', {
               code: view.code,
               strong: (chunks) => <span className="font-medium">{chunks}</span>,
             })}
@@ -234,7 +245,7 @@ export function ProductCouponBanner({ className }: { className?: string }) {
           {view.kind === 'min_not_met' && view.minQuantity !== null && (
             <span>{t('product.couponMinQuantity', { count: view.minQuantity })}</span>
           )}
-          {freeShipping && <span>{t('product.couponFreeShipping')}</span>}
+          {freeShipping && !pendingFreeShippingOnly && <span>{t('product.couponFreeShipping')}</span>}
         </div>
       </div>
       <button

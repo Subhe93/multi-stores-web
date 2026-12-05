@@ -224,6 +224,9 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
                   b2bNet={b2bNet}
                   netItems={netItems}
                   requiresShipping={cartRequiresShipping(availableLines(items))}
+                  // A free-shipping coupon has no discount row: the shipping
+                  // row is where the shopper sees what the code gives.
+                  freeShipping={coupon?.freeShipping === true}
                 />
                 {hasUnavailableItems ? (
                   // Lines hidden in this market block checkout until removed.

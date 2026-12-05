@@ -353,6 +353,7 @@
     "buyQuantity": "اشترِ {count}",
     "couponActive": "كود الخصم <strong>{code}</strong> مفعّل",
     "couponPendingCheckout": "يُخصم كود الخصم <strong>{code}</strong> عند الدفع",
+    "couponPendingFreeShipping": "الكود <strong>{code}</strong> يمنحك شحناً مجانياً عند الدفع",
     "couponYourPrice": "سعرك بعد الخصم: {price}",
     "couponFixedOff": "خصم {amount} على طلبك",
     "couponFreeShipping": "شحن مجاني لطلبك",

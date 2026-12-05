@@ -19,6 +19,15 @@ import {
   type EarlyShippingScenario,
   type EarlyShippingTarget,
 } from '@/lib/earlyShipping';
+import {
+  classifyPreviewError,
+  couponPreviewKey,
+  notePreviewShipping,
+  parsePreviewStatic,
+  previewShippingVerdict,
+  shippingVerdictOf,
+  subscribePreviewShipping,
+} from '@/lib/couponPreview';
 
 // ── Early shipping figure (M177 step 2) ──────────────────────────────────────
 // POST /shipping/early-cost prices one product for several (quantity, line
@@ -115,9 +124,77 @@ function request(target: EarlyShippingTarget, scenario: EarlyShippingScenario): 
   if (batch.scenarios.size >= EARLY_SHIPPING_MAX_SCENARIOS) flush(groupKey);
 }
 
+// ── Shipping verdict of a pending link code (M182) ───────────────────────────
+// The product page's coupon banner records whether a pending code makes
+// shipping free (notePreviewShipping). The banner is not always mounted (a
+// product layout without the price block, or with its coupon banner off), so
+// the hook asks the same endpoint itself when no verdict arrived in time.
+
+/** How long a mounted coupon banner is given to answer before the hook asks. */
+export const EARLY_SHIPPING_VERDICT_WAIT_MS = 1_200;
+
+interface VerdictTarget {
+  storeId: string;
+  marketKey?: string;
+  preview: boolean;
+  code: string;
+  productId: string;
+}
+
+const verdictTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const verdictInFlight = new Set<string>();
+/** Keys whose own request failed and when; asked again after the retry delay. */
+const verdictFailed = new Map<string, number>();
+
+function requestVerdict(key: string, target: VerdictTarget): void {
+  if (previewShippingVerdict(key) || verdictTimers.has(key) || verdictInFlight.has(key)) return;
+  const failedAt = verdictFailed.get(key);
+  if (failedAt !== undefined && Date.now() - failedAt < EARLY_SHIPPING_RETRY_MS) return;
+  verdictTimers.set(key, setTimeout(() => {
+    verdictTimers.delete(key);
+    // The banner answered meanwhile: nothing to ask.
+    if (previewShippingVerdict(key)) return;
+    verdictInFlight.add(key);
+    // Promise.resolve().then: a synchronous throw is a failed request too.
+    Promise.resolve()
+      .then(() => api<unknown>('/promotions/coupon-preview', {
+        method: 'POST',
+        body: JSON.stringify({
+          coupon_code: target.code,
+          store_id: target.storeId,
+          product_id: target.productId,
+          ...(target.marketKey ? { market: target.marketKey, ...(target.preview ? { preview: true } : {}) } : {}),
+        }),
+      }))
+      .then((res) => {
+        const s = parsePreviewStatic(res);
+        if (!s) throw new Error('unreadable coupon preview');
+        verdictFailed.delete(key);
+        verdictInFlight.delete(key);
+        notePreviewShipping(key, shippingVerdictOf(s));
+      })
+      .catch((err: unknown) => {
+        verdictInFlight.delete(key);
+        if (classifyPreviewError(err) === 'invalid') {
+          // An unusable code changes nothing about shipping.
+          verdictFailed.delete(key);
+          notePreviewShipping(key, 'paid');
+          return;
+        }
+        // Unknown stays unknown (no paid figure next to a possibly free
+        // code); the next mount asks again after the retry delay.
+        verdictFailed.set(key, Date.now());
+      });
+  }, EARLY_SHIPPING_VERDICT_WAIT_MS));
+}
+
 /** Test hook: forget every answer and drop queued requests. */
 export function resetEarlyShippingCache(): void {
   for (const batch of batches.values()) if (batch.timer) clearTimeout(batch.timer);
+  for (const timer of verdictTimers.values()) clearTimeout(timer);
+  verdictTimers.clear();
+  verdictInFlight.clear();
+  verdictFailed.clear();
   batches.clear();
   cache.clear();
   failed.clear();
@@ -136,13 +213,39 @@ export function useEarlyShippingCost(
   needsShipping: boolean,
 ): EarlyShippingState {
   const settings = useCheckoutSettings();
-  const { storeId, marketKey, marketPreview, coupon, items, loading } = useCart();
+  const { storeId, marketKey, marketPreview, coupon, items, loading, pendingCouponCode } = useCart();
   const market = useMarket();
   const preferredCountry = usePreferredCountry();
   const storeTax = useStoreTax();
   const { isCompany } = useBuyerType();
   const destination = useDefaultQuoteCountry();
   useSyncExternalStore(subscribe, getVersion, getServerVersion);
+  // A campaign-link code still waiting for the first cart line (M182): no
+  // figure until the coupon preview answered that the code does not make
+  // shipping free for this product. Unknown counts as free, so a paid figure
+  // is never shown next to a free-shipping link code. The answer comes from
+  // the product page's coupon banner, or from the hook's own request when no
+  // banner is mounted (requestVerdict).
+  const verdictKey = pendingCouponCode && storeId && productId
+    ? couponPreviewKey(storeId, marketKey, pendingCouponCode, productId)
+    : '';
+  const pendingVerdict = useSyncExternalStore(
+    subscribePreviewShipping,
+    () => (verdictKey ? previewShippingVerdict(verdictKey) : 'paid'),
+    () => null,
+  );
+  // Asked only where a figure could be shown at all once the verdict is in.
+  const wantsVerdict =
+    Boolean(verdictKey) && pendingVerdict === null && settings.show_shipping_early === true && needsShipping &&
+    scenario !== null && coupon?.freeShipping !== true && loading !== true && (items?.length ?? 0) === 0;
+  useEffect(() => {
+    if (!wantsVerdict || !verdictKey || !storeId || !pendingCouponCode) return;
+    requestVerdict(verdictKey, {
+      storeId, marketKey, preview: marketPreview === true, code: pendingCouponCode, productId,
+    });
+    // `verdictKey` covers the store, market, code and product.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsVerdict, verdictKey]);
 
   const eligible = earlyShippingEligible({
     enabled: settings.show_shipping_early === true,
@@ -152,7 +255,7 @@ export function useEarlyShippingCost(
     preferredCountry,
     pricingMode: storeTax?.pricing_mode ?? null,
     isCompany: isCompany === true,
-    couponFreeShipping: coupon?.freeShipping === true,
+    couponFreeShipping: coupon?.freeShipping === true || pendingVerdict !== 'paid',
     needsShipping,
     // Checkout prices the whole cart: no figure once it holds anything.
     cartEmpty: loading !== true && (items?.length ?? 0) === 0,

@@ -162,6 +162,48 @@ export function writePreviewCache(key: string, value: CouponPreviewStatic | null
   }
 }
 
+// ── Shipping verdict of a previewed code (early shipping line, M182) ─────────
+// A campaign-link code waits as "pending" until the cart has a line, so on a
+// product page with an empty cart nothing is applied yet. The early shipping
+// line must not show a paid figure when that code will make shipping free.
+// The banner reports what the server answered for (code, product); the early
+// line reads it. In memory only: every page view asks the server again.
+
+/** 'free' = the code will make shipping free for this product; 'paid' = it will not. */
+export type PreviewShippingVerdict = 'free' | 'paid';
+
+const shippingVerdicts = new Map<string, PreviewShippingVerdict>();
+const shippingVerdictListeners = new Set<() => void>();
+
+/** Verdict of a static block: free only when the code is usable on the product. */
+export function shippingVerdictOf(s: CouponPreviewStatic): PreviewShippingVerdict {
+  return s.free_shipping && s.applies ? 'free' : 'paid';
+}
+
+/** Records the verdict for a `couponPreviewKey`; null forgets it. */
+export function notePreviewShipping(key: string, verdict: PreviewShippingVerdict | null): void {
+  if ((shippingVerdicts.get(key) ?? null) === verdict) return;
+  if (verdict) shippingVerdicts.set(key, verdict);
+  else shippingVerdicts.delete(key);
+  for (const l of shippingVerdictListeners) l();
+}
+
+/** The recorded verdict, null while the server has not answered for this key. */
+export function previewShippingVerdict(key: string): PreviewShippingVerdict | null {
+  return shippingVerdicts.get(key) ?? null;
+}
+
+export function subscribePreviewShipping(listener: () => void): () => void {
+  shippingVerdictListeners.add(listener);
+  return () => { shippingVerdictListeners.delete(listener); };
+}
+
+/** Test hook: forget every verdict. */
+export function resetPreviewShipping(): void {
+  shippingVerdicts.clear();
+  for (const l of shippingVerdictListeners) l();
+}
+
 /**
  * What a failed preview means for the banner: `invalid` = the code cannot be
  * used at all (the next candidate code is tried), `error` = rate limit,

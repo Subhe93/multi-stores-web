@@ -43,7 +43,7 @@ import {
 import { formatPrice } from '@/lib/format';
 import { normalizeB2bNetTotals, normalizeTaxExemptReason, normalizeTaxLines, normalizeTaxPricingMode, sumTaxLines, type TaxLine } from '@/lib/tax';
 import { exemptLinePrices, normalizeQuoteTaxExemption } from '@/lib/taxExemption';
-import { clientCouponFigures, couponBelowCostCode, quotedSummaryFigures } from '@/lib/cartQuote';
+import { clientCouponFigures, couponBelowCostCode, quotedSummaryFigures, shownMethodCost } from '@/lib/cartQuote';
 import { navigateRespectingClarity } from '@/components/tracking/clarity';
 import { precheckVat, rememberReverseChargeHint, vatComparable, type VatCheckResult } from '@/lib/vatCheck';
 import { toKustomCartLines } from '@/hooks/useKustomCheckout';
@@ -2097,8 +2097,9 @@ function CheckoutForm({
                                 <p className="text-sm font-medium text-gray-800">{method.name}</p>
                                 {daysLabel && <p className="text-xs text-gray-500 mt-0.5">{daysLabel}</p>}
                               </div>
-                              <span className={`text-sm font-medium shrink-0 ${method.cost === 0 ? 'text-green-600' : 'text-gray-900'}`}>
-                                {method.cost === 0 ? t('checkout.free') : formatPrice(method.cost, currency, locale)}
+                              {/* A free-shipping coupon frees every method: the row agrees with the summary. */}
+                              <span className={`text-sm font-medium shrink-0 ${shownMethodCost(method.cost, clientCoupon.freeShipping) === 0 ? 'text-green-600' : 'text-gray-900'}`}>
+                                {shownMethodCost(method.cost, clientCoupon.freeShipping) === 0 ? t('checkout.free') : formatPrice(method.cost, currency, locale)}
                               </span>
                             </label>
                           );

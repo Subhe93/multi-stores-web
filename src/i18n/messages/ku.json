@@ -353,6 +353,7 @@
     "buyQuantity": "{count} bikire",
     "couponActive": "Koda daxistinê <strong>{code}</strong> çalak e",
     "couponPendingCheckout": "Koda daxistinê <strong>{code}</strong> di temamkirina kirînê de tê sepandin",
+    "couponPendingFreeShipping": "Koda <strong>{code}</strong> di temamkirina kirînê de şandina belaş dide we",
     "couponYourPrice": "Bihayê we bi daxistinê: {price}",
     "couponFixedOff": "{amount} daxistin li ser siparîşa we",
     "couponFreeShipping": "Şandina belaş ji bo siparîşa we",

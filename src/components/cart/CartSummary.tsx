@@ -31,6 +31,9 @@ interface CartSummaryProps {
   /** False when no line of the cart needs shipping (services / digital
    *  products): the shipping row is not rendered. Defaults to true. */
   requiresShipping?: boolean;
+  /** The applied coupon makes shipping free (the order charges 0 for it):
+   *  the shipping row says so instead of "calculated at checkout". */
+  freeShipping?: boolean;
 }
 
 export function CartSummary({
@@ -48,8 +51,13 @@ export function CartSummary({
   b2bNet = null,
   netItems = null,
   requiresShipping = true,
+  freeShipping = false,
 }: CartSummaryProps) {
   const t = useTranslations('cart');
+  const tCheckout = useTranslations('checkout');
+  const freeShippingValue = (
+    <span className="font-medium text-green-600" data-testid="summary-free-shipping">{tCheckout('freeShippingLabel')}</span>
+  );
   const tB2b = useTranslations('b2b');
   const { isCompany } = useBuyerType();
   const fmt = (amount: number) => formatPrice(amount, currency, locale);
@@ -74,11 +82,13 @@ export function CartSummary({
         {requiresShipping && (
         <div className="flex justify-between text-sm text-gray-600">
           <span>{t('shipping')}</span>
+          {freeShipping ? freeShippingValue : (
           <span>
             {shipping !== undefined && shipping !== 0
               ? fmt(b2bNet ? b2bNet.net_shipping : shipping)
               : t('calculatedAtCheckout')}
           </span>
+          )}
         </div>
         )}
         {/* The net subtotal is already post-discount (L4), so the discount is
@@ -125,6 +135,7 @@ export function CartSummary({
       {requiresShipping && (
       <div className="flex justify-between text-sm text-gray-600">
         <span>{t('shipping')}</span>
+        {freeShipping ? freeShippingValue : (
         <span>
           {shipping !== undefined
             ? shipping === 0
@@ -132,6 +143,7 @@ export function CartSummary({
               : fmt(shipping)
             : t('calculatedAtCheckout')}
         </span>
+        )}
       </div>
       )}
 

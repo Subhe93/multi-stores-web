@@ -9,6 +9,11 @@ import {
   parsePreviewStatic,
   readPreviewCache,
   writePreviewCache,
+  notePreviewShipping,
+  previewShippingVerdict,
+  resetPreviewShipping,
+  shippingVerdictOf,
+  subscribePreviewShipping,
   type CouponPreviewStatic,
 } from './couponPreview';
 
@@ -167,5 +172,59 @@ describe('isTransientPreviewError', () => {
     expect(isTransientPreviewError({ status: 400, code: 'PROMOTION_COUPON_INVALID' })).toBe(false);
     expect(isTransientPreviewError({ status: 404, code: 'MARKET_NOT_FOUND' })).toBe(false);
     expect(isTransientPreviewError({ status: 400 })).toBe(false);
+  });
+});
+
+// M182: what a previewed code means for the early shipping line.
+describe('preview shipping verdict', () => {
+  const FREE: CouponPreviewStatic = {
+    code: 'FRAKT', discount_kind: null, percent: null, amount: null, free_shipping: true, applies: true, min_amount: null, min_quantity: null,
+  };
+  beforeEach(() => resetPreviewShipping());
+
+  it('is free only for a free-shipping code that applies to the product', () => {
+    expect(shippingVerdictOf(FREE)).toBe('free');
+    // Targets other products: the order would charge shipping for this one alone.
+    expect(shippingVerdictOf({ ...FREE, applies: false })).toBe('paid');
+    expect(shippingVerdictOf({ ...FREE, discount_kind: 'percentage', percent: 10, free_shipping: false })).toBe('paid');
+  });
+
+  it('is unknown until noted, notifies subscribers on a change only, and can be forgotten', () => {
+    const key = couponPreviewKey('s1', 'se', 'FRAKT', 'p1');
+    const listener = vi.fn();
+    const off = subscribePreviewShipping(listener);
+    expect(previewShippingVerdict(key)).toBeNull();
+    notePreviewShipping(key, 'free');
+    expect(previewShippingVerdict(key)).toBe('free');
+    expect(listener).toHaveBeenCalledTimes(1);
+    notePreviewShipping(key, 'free');
+    expect(listener).toHaveBeenCalledTimes(1);
+    // Another product of the same code keeps its own answer.
+    expect(previewShippingVerdict(couponPreviewKey('s1', 'se', 'FRAKT', 'p2'))).toBeNull();
+    notePreviewShipping(key, null);
+    expect(previewShippingVerdict(key)).toBeNull();
+    expect(listener).toHaveBeenCalledTimes(2);
+    off();
+    notePreviewShipping(key, 'paid');
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
+// M182: the banner texts a free-shipping code uses exist in every locale.
+describe('free-shipping coupon messages', () => {
+  const LOCALES = ['en', 'ar', 'de', 'fr', 'ku', 'sv', 'tr'] as const;
+  it.each(LOCALES)('%s: pending and active wording are present and keep the {code} tag', async (locale) => {
+    const messages = (await import(`../i18n/messages/${locale}.json`)).default as {
+      product: Record<string, string>;
+      checkout: Record<string, string>;
+    };
+    expect(messages.product.couponPendingFreeShipping).toMatch(/<strong>\{code\}<\/strong>/);
+    expect(messages.product.couponActive).toMatch(/<strong>\{code\}<\/strong>/);
+    expect(messages.product.couponFreeShipping.trim()).not.toBe('');
+    expect(messages.checkout.freeShippingLabel.trim()).not.toBe('');
+    if (locale !== 'en') {
+      const en = (await import('../i18n/messages/en.json')).default as { product: Record<string, string> };
+      expect(messages.product.couponPendingFreeShipping).not.toBe(en.product.couponPendingFreeShipping);
+    }
   });
 });

@@ -353,6 +353,7 @@
     "buyQuantity": "Köp {count}",
     "couponActive": "Rabattkoden <strong>{code}</strong> är aktiverad",
     "couponPendingCheckout": "Rabattkoden <strong>{code}</strong> dras av i kassan",
+    "couponPendingFreeShipping": "Koden <strong>{code}</strong> ger dig fri frakt i kassan",
     "couponYourPrice": "Ditt pris med rabatt: {price}",
     "couponFixedOff": "{amount} rabatt på din beställning",
     "couponFreeShipping": "Fri frakt på din beställning",

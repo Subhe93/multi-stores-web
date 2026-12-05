@@ -57,6 +57,27 @@ describe('OrderSummary shipping row', () => {
     expect(el.className).toContain('text-green-600');
   });
 
+  // M182: a FREE_SHIPPING promotion with a code carries no line discount.
+  it('a free-shipping coupon: code chip, free shipping whatever the method costs, no discount row, total = subtotal', () => {
+    const { container } = render(<OrderSummary {...props({
+      coupon: { code: 'FRAKT', type: 'fixed', discount: 0, freeShipping: true },
+      // The selected method's price; the coupon makes the order charge 0.
+      shippingCost: 49, effectiveShipping: 0, discount: 0, total: 300,
+      shippingEstimate: { min: 2, max: 4 },
+    })} />);
+    expect(screen.getByText('FRAKT')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'cart.removeCoupon' })).toBeTruthy();
+    const el = screen.getByTestId('summary-shipping');
+    expect(el.textContent).toBe('checkout.freeShippingLabel');
+    expect(el.className).toContain('text-green-600');
+    expect(screen.queryByText('cart.discount')).toBeNull();
+    // No "-0,00 kr" anywhere, and the 49 of the method is not shown or added.
+    expect(container.textContent).not.toMatch(/-\s*0,00/);
+    expect(container.textContent).not.toMatch(/49,00/);
+    expect(container.textContent).not.toMatch(/349,00/);
+    expect(screen.getAllByText(/^300,00\s*kr$/).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('a priced shipping is dark', () => {
     render(<OrderSummary {...props({ shippingCost: 49, effectiveShipping: 49 })} />);
     expect(screen.getByTestId('summary-shipping').className).toContain('text-gray-900');

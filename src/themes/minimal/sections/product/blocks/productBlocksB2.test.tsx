@@ -282,6 +282,21 @@ describe('product-promotions', () => {
     expect(cards[2].textContent).toContain('product.percentOff {"percent":15}');
     expect(cards[2].querySelector('b')?.textContent).toBe('Only today');
   });
+  // M182: the API no longer sends a FREE_SHIPPING promotion (with or without
+  // a code); the block only renders what the payload carries.
+  it('adds no free-shipping card of its own when the payload has none', () => {
+    const sent = makeProduct({
+      promotions: [{ id: 'pr3', type: 'PERCENTAGE', value: 15, translations: [] }],
+    });
+    const { container } = withState(sent, <ProductPromotionsBlock {...live()} />);
+    const cards = container.querySelectorAll('[data-promotion-type]');
+    expect(cards).toHaveLength(1);
+    expect(cards[0].getAttribute('data-promotion-type')).toBe('PERCENTAGE');
+    expect(container.textContent).not.toContain('checkout.freeShippingLabel');
+    const none = withState(makeProduct({ promotions: [] }), <ProductPromotionsBlock {...live()} />);
+    expect(none.container.querySelector('[data-promotion-type]')).toBeNull();
+    expect(none.container.textContent).not.toContain('checkout.freeShippingLabel');
+  });
   it('can hide the end date', () => {
     const { container } = withState(product, <ProductPromotionsBlock {...live({ settings: { show_end_date: false } })} />);
     expect(container.textContent).not.toContain('product.endsOn');

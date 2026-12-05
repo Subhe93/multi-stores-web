@@ -3,10 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatPrice } from '@/lib/format';
 import { normalizeCheckoutSettings } from '@/lib/checkoutSettings';
 import { CheckoutSettingsProvider } from '@/hooks/useCheckoutSettings';
-import { EARLY_SHIPPING_RETRY_MS, resetEarlyShippingCache } from '@/hooks/useEarlyShipping';
+import { EARLY_SHIPPING_RETRY_MS, EARLY_SHIPPING_VERDICT_WAIT_MS, resetEarlyShippingCache } from '@/hooks/useEarlyShipping';
 import { resetSavedCountryCache } from '@/hooks/useCartQuote';
 import { EarlyShippingLine } from './EarlyShippingLine';
 import type { EarlyShippingScenario } from '@/lib/earlyShipping';
+import { couponPreviewKey, notePreviewShipping, resetPreviewShipping } from '@/lib/couponPreview';
 
 // M177 step 2: the "+ shipping" / "Free shipping" line. The amount comes
 // from POST /shipping/early-cost (mocked here: 69 below 399, free from 399).
@@ -71,6 +72,7 @@ describe('EarlyShippingLine', () => {
     api.mockReset();
     resetEarlyShippingCache();
     resetSavedCountryCache();
+    resetPreviewShipping();
     h.cart = { storeId: 's1', marketKey: 'se', marketPreview: false, coupon: null, currency: 'SEK', items: [], loading: false };
     h.market = { key: 'se', countries: ['SE'], currency: 'SEK' };
     h.preferredCountry = null;
@@ -221,6 +223,119 @@ describe('EarlyShippingLine', () => {
       expect(lines(container)).toEqual([]);
     });
   }
+
+  // M182: a campaign-link code waits as pending while the cart is empty.
+  describe('pending link code', () => {
+    const KEY = couponPreviewKey('s1', 'se', 'FRAKT', 'p1');
+    beforeEach(() => { h.cart = { ...h.cart, pendingCouponCode: 'FRAKT' }; });
+
+    const previewCalls = () => api.mock.calls.filter((c) => c[0] === '/promotions/coupon-preview');
+    const PREVIEW = {
+      code: 'FRAKT', discount_kind: null, percent: null, amount: null, free_shipping: false, applies: true,
+      min_amount: null, min_quantity: null, min_met: null, discount_amount: null, below_cost: false,
+    };
+    // Early cost by threshold; the coupon preview answers `preview()`.
+    function withPreview(preview: () => Promise<unknown>) {
+      api.mockImplementation((endpoint: string, opts: { body: string }) => {
+        if (endpoint === '/promotions/coupon-preview') return preview();
+        const body = JSON.parse(opts.body) as { scenarios: { subtotal: number }[] };
+        return Promise.resolve({ costs: body.scenarios.map((s) => (s.subtotal >= 399 ? 0 : 69)) });
+      });
+    }
+    const waitOut = () => act(async () => { await new Promise((r) => setTimeout(r, EARLY_SHIPPING_VERDICT_WAIT_MS + 150)); });
+
+    it('shows no paid figure and sends nothing while the code is not previewed yet', async () => {
+      priceByThreshold();
+      const { container } = render(<Page />);
+      await settle();
+      expect(earlyCalls()).toHaveLength(0);
+      expect(previewCalls()).toHaveLength(0);
+      expect(lines(container)).toEqual([]);
+    });
+
+    // No coupon banner on the page (layout without it, or switched off).
+    it('without a banner: asks the preview once itself and shows the figure for a discount code', async () => {
+      withPreview(() => Promise.resolve(PREVIEW));
+      const { container } = render(<Page />);
+      await waitOut();
+      await waitFor(() => expect(lines(container)).toHaveLength(4));
+      expect(lines(container)[0]).toBe(`earlyShippingCost(${SEK(69)})`);
+      // One request for the four lines of the product, no cart figures.
+      expect(previewCalls()).toHaveLength(1);
+      expect(bodyOf(previewCalls()[0])).toEqual({ coupon_code: 'FRAKT', store_id: 's1', product_id: 'p1', market: 'se' });
+    });
+
+    it('without a banner: stays hidden when the code makes shipping free', async () => {
+      withPreview(() => Promise.resolve({ ...PREVIEW, free_shipping: true }));
+      const { container } = render(<Page />);
+      await waitOut();
+      await settle();
+      expect(previewCalls()).toHaveLength(1);
+      expect(earlyCalls()).toHaveLength(0);
+      expect(lines(container)).toEqual([]);
+    });
+
+    it('without a banner: an unusable code does not hide the figure', async () => {
+      withPreview(() => Promise.reject(Object.assign(new Error('bad'), { code: 'PROMOTION_COUPON_INVALID', status: 400 })));
+      const { container } = render(<Page />);
+      await waitOut();
+      await waitFor(() => expect(lines(container)).toHaveLength(4));
+    });
+
+    it('without a banner: a failed preview shows nothing and is not repeated at once', async () => {
+      withPreview(() => Promise.reject(Object.assign(new Error('busy'), { status: 429 })));
+      const first = render(<Page />);
+      await waitOut();
+      await settle();
+      expect(lines(first.container)).toEqual([]);
+      first.unmount();
+      const second = render(<Page />);
+      await waitOut();
+      expect(previewCalls()).toHaveLength(1);
+      expect(earlyCalls()).toHaveLength(0);
+      expect(lines(second.container)).toEqual([]);
+    });
+
+    it('a banner that answers in time spares the own request', async () => {
+      withPreview(() => Promise.resolve(PREVIEW));
+      const { container } = render(<Page />);
+      act(() => notePreviewShipping(KEY, 'paid'));
+      await waitOut();
+      expect(previewCalls()).toHaveLength(0);
+      expect(lines(container)).toHaveLength(4);
+    });
+
+    it('stays hidden once the preview says the code makes shipping free', async () => {
+      priceByThreshold();
+      const { container } = render(<Page />);
+      act(() => notePreviewShipping(KEY, 'free'));
+      await settle();
+      expect(earlyCalls()).toHaveLength(0);
+      expect(lines(container)).toEqual([]);
+    });
+
+    it('shows the figure once the preview says the code does not touch shipping', async () => {
+      priceByThreshold();
+      const { container } = render(<Page />);
+      await settle();
+      expect(lines(container)).toEqual([]);
+      act(() => notePreviewShipping(KEY, 'paid'));
+      await waitFor(() => expect(lines(container)).toHaveLength(4));
+      expect(lines(container)[0]).toBe(`earlyShippingCost(${SEK(69)})`);
+    });
+
+    it('a verdict for another code or product does not unlock the figure', async () => {
+      priceByThreshold();
+      const { container } = render(<Page />);
+      act(() => {
+        notePreviewShipping(couponPreviewKey('s1', 'se', 'OTHER', 'p1'), 'paid');
+        notePreviewShipping(couponPreviewKey('s1', 'se', 'FRAKT', 'p2'), 'paid');
+      });
+      await settle();
+      expect(earlyCalls()).toHaveLength(0);
+      expect(lines(container)).toEqual([]);
+    });
+  });
 
   it('the switch off (hook-level guard) sends nothing either', async () => {
     priceByThreshold();

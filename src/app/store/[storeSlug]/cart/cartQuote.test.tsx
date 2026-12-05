@@ -154,6 +154,35 @@ describe('cart page real shipping', () => {
     expect(total()).toBe(SEK(270));
   });
 
+  // M182: a FREE_SHIPPING promotion with a code (no line discount at all).
+  it('a pure free-shipping coupon: Fri frakt, no discount row, the quote total, the code chip', async () => {
+    setCart({
+      coupon: { code: 'FRAKT', discount: 0, type: 'fixed', freeShipping: true, discountAmount: 0 },
+      discount: 0, total: 300,
+    });
+    api.mockResolvedValue(quote({ shipping_cost: 0, discount_amount: 0, total: 300 }));
+    render(<StoreCartPage />);
+    await waitFor(() => expect(shipping()).toBe('checkout.freeShippingLabel'));
+    expect(bodyOf(quoteCalls()[0]!).coupon_code).toBe('FRAKT');
+    expect(screen.queryByTestId('cart-discount')).toBeNull();
+    expect(total()).toBe(SEK(300));
+    expect(screen.getByText('FRAKT')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'cart.removeCoupon' })).toBeInTheDocument();
+    expect(screen.queryByTestId('cart-coupon-rejected')).toBeNull();
+  });
+
+  it('a pure free-shipping coupon without a quote still says Fri frakt (never "calculated at checkout")', async () => {
+    setCart({
+      coupon: { code: 'FRAKT', discount: 0, type: 'fixed', freeShipping: true, discountAmount: 0 },
+      discount: 0, total: 300,
+    });
+    api.mockRejectedValue(Object.assign(new Error('boom'), { status: 500 }));
+    render(<StoreCartPage />);
+    await waitFor(() => expect(shipping()).toBe('checkout.freeShippingLabel'));
+    expect(screen.queryByTestId('cart-discount')).toBeNull();
+    expect(total()).toBe(SEK(300));
+  });
+
   it('a targeted coupon uses the server discount, so the cart equals checkout', async () => {
     // Client estimate says 40, the order path discounts only the targeted line: 10.
     setCart({ coupon: { code: 'MUG10', discount: 10, type: 'percentage' }, discount: 40, total: 260 });

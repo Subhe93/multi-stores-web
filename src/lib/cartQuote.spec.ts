@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COUPON_BELOW_COST_CODES, buildCartQuoteBody, clientCouponFigures, couponBelowCostCode, defaultQuoteCountry, deliveryQuoteChoice, normalizeCartQuote, quoteTotalBeforeTax, quotedSummaryFigures } from './cartQuote';
+import { COUPON_BELOW_COST_CODES, buildCartQuoteBody, clientCouponFigures, couponBelowCostCode, defaultQuoteCountry, deliveryQuoteChoice, kustomShippingNoteShown, normalizeCartQuote, quoteTotalBeforeTax, quotedSummaryFigures, shownMethodCost } from './cartQuote';
 
 describe('clientCouponFigures (checkout summary without a quote)', () => {
   it('keeps the client discount, total and free shipping of an accepted coupon', () => {
@@ -11,6 +11,16 @@ describe('clientCouponFigures (checkout summary without a quote)', () => {
   it('a coupon the quote refused (provider-cost floor) shows no discount, no free shipping, the full total', () => {
     expect(clientCouponFigures({ subtotal: 300, total: 210, discount: 90, couponFreeShipping: true, refused: true }))
       .toEqual({ discount: 0, total: 300, freeShipping: false });
+  });
+});
+
+describe('kustomShippingNoteShown (M182)', () => {
+  it('shows "calculated in the checkout" only while the cost is unknown and no coupon makes shipping free', () => {
+    expect(kustomShippingNoteShown({ needsShipping: true, shippingCost: null, couponFreeShipping: false })).toBe(true);
+    // The shipping row already reads "Free shipping": no contradicting note.
+    expect(kustomShippingNoteShown({ needsShipping: true, shippingCost: null, couponFreeShipping: true })).toBe(false);
+    expect(kustomShippingNoteShown({ needsShipping: true, shippingCost: 0, couponFreeShipping: false })).toBe(false);
+    expect(kustomShippingNoteShown({ needsShipping: false, shippingCost: null, couponFreeShipping: false })).toBe(false);
   });
 });
 
@@ -166,5 +176,17 @@ describe('deliveryQuoteChoice (M177 step 2: the cart shows the cheapest DELIVERY
   });
   it('a missing default method asks for the cheapest delivery', () => {
     expect(deliveryQuoteChoice(raw([postal], null))).toEqual({ kind: 'requote', methodId: 'postal' });
+  });
+});
+
+describe('shownMethodCost', () => {
+  it('every method row is free under a free-shipping coupon', () => {
+    expect(shownMethodCost(49, true)).toBe(0);
+    expect(shownMethodCost(199, true)).toBe(0);
+    expect(shownMethodCost(0, true)).toBe(0);
+  });
+  it('keeps the method price otherwise', () => {
+    expect(shownMethodCost(49, false)).toBe(49);
+    expect(shownMethodCost(0, false)).toBe(0);
   });
 });

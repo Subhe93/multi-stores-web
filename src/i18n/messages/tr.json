@@ -353,6 +353,7 @@
     "buyQuantity": "{count} adet al",
     "couponActive": "İndirim kodu <strong>{code}</strong> etkin",
     "couponPendingCheckout": "İndirim kodu <strong>{code}</strong> ödeme adımında düşülür",
+    "couponPendingFreeShipping": "<strong>{code}</strong> kodu ödeme adımında ücretsiz kargo sağlar",
     "couponYourPrice": "İndirimli fiyatınız: {price}",
     "couponFixedOff": "Siparişinizde {amount} indirim",
     "couponFreeShipping": "Siparişinizde ücretsiz kargo",

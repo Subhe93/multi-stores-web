@@ -89,6 +89,19 @@ export function clientCouponFigures(input: {
     : { discount: input.discount, total: input.total, freeShipping: input.couponFreeShipping };
 }
 
+/**
+ * Whether the Kustom summary shows "shipping is calculated in the checkout":
+ * only while the cart ships and no cost is known yet. Never next to a
+ * free-shipping coupon, whose shipping row already reads "Free shipping".
+ */
+export function kustomShippingNoteShown(input: {
+  needsShipping: boolean;
+  shippingCost: number | null;
+  couponFreeShipping: boolean;
+}): boolean {
+  return input.needsShipping && input.shippingCost === null && !input.couponFreeShipping;
+}
+
 /** The error's code when it is a coupon-below-cost rejection, else null. */
 export function couponBelowCostCode(err: unknown): string | null {
   const code = (err as { code?: unknown } | null | undefined)?.code;
@@ -237,4 +250,13 @@ export function quotedSummaryFigures(
     return n === null ? fallback : n;
   };
   return { subtotal: pick(quote?.subtotal, client.subtotal), discount: pick(quote?.discount_amount, client.discount) };
+}
+
+/**
+ * The price a shipping method row shows in the checkout picker. A coupon
+ * that frees the shipping frees every method (the order charges 0 whichever
+ * one is picked), so each row reads free, like the summary beside it.
+ */
+export function shownMethodCost(cost: number, couponFreeShipping: boolean): number {
+  return couponFreeShipping ? 0 : cost;
 }

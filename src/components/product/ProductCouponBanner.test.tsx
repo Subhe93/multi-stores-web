@@ -61,7 +61,7 @@ vi.mock('@/components/product/personalization/usePersonalizationApp', () => ({
 }));
 
 import { ProductCouponBanner, COUPON_PREVIEW_DEBOUNCE_MS } from './ProductCouponBanner';
-import { COUPON_PREVIEW_RETRY_MS } from '@/lib/couponPreview';
+import { COUPON_PREVIEW_RETRY_MS, couponPreviewKey, previewShippingVerdict, resetPreviewShipping } from '@/lib/couponPreview';
 import { ProductPageStateProvider, useProductPageState, type ProductPageState } from './state/ProductPageState';
 import { ProductPriceBlock } from '@/themes/minimal/sections/product/blocks/ProductPriceBlock.client';
 
@@ -126,6 +126,7 @@ const lastBody = () => JSON.parse(String(apiMock.mock.calls[apiMock.mock.calls.l
 beforeEach(() => {
   vi.useFakeTimers();
   sessionStorage.clear();
+  resetPreviewShipping();
   apiMock.mockReset();
   removeCoupon.mockClear();
   discardPendingCoupon.mockClear();
@@ -214,12 +215,73 @@ describe('ProductCouponBanner', () => {
     expect(screen.queryByTestId('coupon-banner-price')).toBeNull();
   });
 
-  it('free shipping: mentions free shipping', async () => {
-    apiMock.mockResolvedValue(preview({ discount_kind: null, percent: null, free_shipping: true, discount_amount: null }));
+  // M182: a FREE_SHIPPING promotion with a code (kind null, free_shipping true).
+  const FREE = { discount_kind: null, percent: null, free_shipping: true, discount_amount: null };
+  const KEY = couponPreviewKey('store-1', undefined, 'SUMMER20', 'p1');
+
+  it('free shipping, pending link code: one line saying the code gives free shipping (nothing "deducted")', async () => {
+    apiMock.mockResolvedValue(preview(FREE));
     renderBanner();
     await flush();
-    expect(screen.getByTestId('coupon-banner').textContent).toContain('product.couponFreeShipping');
+    const banner = screen.getByTestId('coupon-banner');
+    expect(banner.textContent).toBe('product.couponPendingFreeShipping SUMMER20');
+    expect(banner.textContent).not.toContain('product.couponPendingCheckout');
     expect(screen.queryByTestId('coupon-banner-price')).toBeNull();
+    // Reported for the early shipping line: no paid figure next to this banner.
+    expect(previewShippingVerdict(KEY)).toBe('free');
+  });
+
+  it('free shipping, applied coupon: "active" plus the free-shipping line', async () => {
+    cartValue = { ...cartValue, pendingCouponCode: null, coupon: { code: 'SUMMER20', discount: 0, type: 'fixed', freeShipping: true } };
+    apiMock.mockResolvedValue(preview(FREE));
+    renderBanner();
+    await flush();
+    const banner = screen.getByTestId('coupon-banner');
+    expect(banner.textContent).toContain('product.couponActive SUMMER20');
+    expect(banner.textContent).toContain('product.couponFreeShipping');
+    expect(screen.queryByTestId('coupon-banner-price')).toBeNull();
+  });
+
+  it('free shipping with a minimum not reached: the condition and the free-shipping line', async () => {
+    apiMock.mockResolvedValue(preview({ ...FREE, min_amount: 500, min_met: false }));
+    renderBanner();
+    await flush();
+    const banner = screen.getByTestId('coupon-banner');
+    expect(banner.textContent).toContain('product.couponPendingCheckout SUMMER20');
+    expect(banner.textContent).toContain('product.couponMinAmount');
+    expect(banner.textContent).toContain('product.couponFreeShipping');
+  });
+
+  it('free shipping targeting other products: muted note, and shipping is reported as paid', async () => {
+    apiMock.mockResolvedValue(preview({ ...FREE, applies: false }));
+    renderBanner();
+    await flush();
+    expect(screen.queryByTestId('coupon-banner')).toBeNull();
+    expect(screen.getByTestId('coupon-banner-na')).toBeTruthy();
+    expect(previewShippingVerdict(KEY)).toBe('paid');
+  });
+
+  it('a product without shipping is never promised free shipping by a pending code', async () => {
+    apiMock.mockResolvedValue(preview(FREE));
+    renderBanner(makeProduct({ requires_shipping: false } as Partial<ProductData>));
+    await flush();
+    const text = screen.queryByTestId('coupon-banner')?.textContent ?? '';
+    expect(text).not.toContain('product.couponPendingFreeShipping');
+    expect(text).not.toContain('product.couponFreeShipping');
+  });
+
+  it('a percentage code reports paid shipping; an unusable code too', async () => {
+    apiMock.mockResolvedValue(preview());
+    const first = renderBanner();
+    await flush();
+    expect(previewShippingVerdict(KEY)).toBe('paid');
+    first.unmount();
+    resetPreviewShipping();
+    apiMock.mockReset();
+    apiMock.mockRejectedValue(apiError(400, 'PROMOTION_COUPON_INVALID'));
+    renderBanner();
+    await flush();
+    expect(previewShippingVerdict(KEY)).toBe('paid');
   });
 
   it('below_cost (marketplace provider-cost floor): muted note, no price, no green banner', async () => {

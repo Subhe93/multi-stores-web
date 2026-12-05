@@ -353,6 +353,7 @@
     "buyQuantity": "{count} kaufen",
     "couponActive": "Rabattcode <strong>{code}</strong> ist aktiviert",
     "couponPendingCheckout": "Rabattcode <strong>{code}</strong> wird an der Kasse abgezogen",
+    "couponPendingFreeShipping": "Der Code <strong>{code}</strong> gewährt Ihnen kostenlosen Versand an der Kasse",
     "couponYourPrice": "Ihr Preis mit Rabatt: {price}",
     "couponFixedOff": "{amount} Rabatt auf Ihre Bestellung",
     "couponFreeShipping": "Kostenloser Versand für Ihre Bestellung",
