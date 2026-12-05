@@ -41,6 +41,7 @@ import { buildVideoObjectsJsonLd, type StorefrontProductVideo } from '@/lib/prod
 import { collectionDisplayName, collectionHref, collectionPathInChain, resolvePrimaryCollectionPath } from '@/lib/collectionPath';
 import { canonicalRedirectHref, routeSlug } from '@/lib/slugRoute';
 import { isAppEnabled, type StorefrontApps } from '@/lib/storeApps';
+import { composeProductSections, productContentSections, withinTimeLimit, type ProductPageContent } from '@/lib/productContent';
 import { normalizeCheckoutSettings } from '@/lib/checkoutSettings';
 import {
   loadProductReviews,
@@ -234,6 +235,13 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   // M171 (store app `reviews`): approved reviews of the rendered page; null
   // with the app off (no read at all) and on any failure (the block hides).
   let reviews: ProductReviewsPage | null = null;
+  // M180 (store app `product_content`): the product's own published page
+  // content; null with the app off or on a focused storefront (no read at
+  // all), for a product without content and on any failure.
+  let pageContent: ProductPageContent | null = null;
+  // Focused storefront (src/lib/focusedStorefront.ts): null for every other
+  // store. Resolved from the store payload, before the product reads.
+  let focus: Awaited<ReturnType<typeof requestFocusedStorefront>> = null;
   // Without a locale prefix in the URL the content is rendered in the store's
   // primary locale, not in English — so the store is read first (it is cached).
   let locale = lang || 'en';
@@ -244,7 +252,11 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
     const shipCountries = shippingRateCountries(storeData?.market, pathPrefix, storeData?.trader_details?.country);
     // App off: no read, no prop, no markup (HTML and JSON-LD stay identical).
     const reviewsOn = isAppEnabled(storeData, 'reviews');
-    [product, template, shippingRates, reviews] = await Promise.all([
+    focus = await requestFocusedStorefront(storeData?.checkout);
+    // App off or focused storefront: no request, and the page below renders
+    // exactly as it does without the feature.
+    const contentOn = isAppEnabled(storeData, 'product_content') && !focus;
+    [product, template, shippingRates, reviews, pageContent] = await Promise.all([
       storefront.getProduct(storeSlug, productSlug, locale, marketKey) as Promise<ProductRecord>,
       storefront.getPublishedProductTemplate(storeSlug).catch(() => null) as Promise<{
         snapshot?: { sections?: SectionInstance[] };
@@ -260,6 +272,13 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
             reviewsPageFromQuery(query.reviews_page),
           )
         : Promise.resolve(null),
+      // One read per product, with the options of the product read (public
+      // answers cached on the store tag, the owner's DRAFT preview uncached).
+      // A failed or slow read gives the page without content, never a
+      // failed or late page.
+      contentOn
+        ? withinTimeLimit(storefront.getProductPageContent(storeSlug, productSlug, locale, marketKey).catch(() => null))
+        : Promise.resolve(null),
     ]);
     storeCurrency = storeData?.currency || 'EUR';
   } catch (err) {
@@ -273,8 +292,6 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   // on top, add-to-cart disabled by the client components via `status`.
   const draftPreview = product.status === 'DRAFT';
 
-  // Focused storefront (src/lib/focusedStorefront.ts): null for every other store.
-  const focus = await requestFocusedStorefront(storeData?.checkout);
   const requestNoindex = await getRequestNoindex();
 
   // Permanent hop to the canonical slug (M164): the same product requested
@@ -424,6 +441,15 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   }
 
   const publishedSections = template?.snapshot?.sections;
+  // M180: the product's content sections, placed at the template's slot (or
+  // after its last section). Only inside a published template, never on a
+  // focused storefront; without content the template keeps its sections
+  // (a slot row is dropped, nothing else changes).
+  const contentSections = focus ? [] : productContentSections(pageContent?.sections);
+  const pageSections =
+    !focus && publishedSections && publishedSections.length > 0
+      ? composeProductSections(publishedSections, contentSections)
+      : publishedSections;
   // M165 product references (every store, focused ones too) + M164
   // owner-typed product links (market stores only; focused storefronts keep
   // typed links as typed) -> canonical URL of this locale.
@@ -431,7 +457,7 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   const templateSections =
     focus && publishedSections
       ? await productLinks.refs(focusedProductSections(publishedSections))
-      : await productLinks.sections(publishedSections);
+      : await productLinks.sections(pageSections);
   if (templateSections && templateSections.length > 0) {
     const theme = resolveTheme(storeData?.theme_key);
     // M6.4: collection-products sections render their list from the server.
@@ -458,7 +484,10 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
     // above keeps the full product.
     // M171: the monolith `product-page` section shows the reviews block
     // itself; on every other template it is appended after the sections.
-    const reviewsSlot: ReviewsSlot = rendersProductPageSection(templateSections) ? 'inline' : 'append';
+    // M180: a product with page content gets the appended block on a
+    // monolith template too, so the order is product, content, reviews.
+    const templateReviewsSlot: ReviewsSlot = rendersProductPageSection(templateSections) ? 'inline' : 'append';
+    const reviewsSlot: ReviewsSlot = contentSections.length > 0 ? 'append' : templateReviewsSlot;
     const clientProduct = withProductReviews(projectProductForClient(product, locale, primaryLocale), reviewsSlot);
     const appendedReviews = reviewsSlot === 'append' ? (clientProduct as { reviews?: ProductData['reviews'] }).reviews : undefined;
     // Same trail as the visible breadcrumb of the product-page section:

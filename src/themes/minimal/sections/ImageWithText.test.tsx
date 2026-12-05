@@ -161,18 +161,18 @@ describe('single-image section', () => {
     expect(one({ settings, product: PRODUCT, builderPreview: true })).toContain('data-dynamic-source-hint');
   });
 
-  it('schema keeps source fields product-template only', () => {
+  it('schema keeps source fields on the two product page types only', () => {
     const f = singleImageSection.schema.schema.find((x) => x.key === 'image_source');
-    expect(f?.pageTypes).toEqual(['PRODUCT_TEMPLATE']);
+    expect(f?.pageTypes).toEqual(['PRODUCT_TEMPLATE', 'PRODUCT_CONTENT']);
     expect(singleImageSection.needsBuilderPreview).toBe(true);
   });
 });
 
 describe('image-with-text schema', () => {
-  it('offers the source fields on the product template only, as settings', () => {
+  it('offers the source fields on the product template and product content only, as settings', () => {
     const fields = imageWithTextSection.schema.schema;
     for (const key of ['image_source', 'image_index']) {
-      expect(fields.find((x) => x.key === key)?.pageTypes, key).toEqual(['PRODUCT_TEMPLATE']);
+      expect(fields.find((x) => x.key === key)?.pageTypes, key).toEqual(['PRODUCT_TEMPLATE', 'PRODUCT_CONTENT']);
       expect(imageWithTextSection.schema.translatable).not.toContain(key);
     }
     expect(fields.find((x) => x.key === 'image')?.showIf).toEqual({ key: 'image_source', in: ['', 'static'] });

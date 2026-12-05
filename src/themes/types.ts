@@ -203,6 +203,9 @@ export type SectionPageType =
   | 'STATIC'
   | 'LANDING'
   | 'PRODUCT_TEMPLATE'
+  // Per-product page content (M180): sections rendered at the slot of the
+  // product template. Mirrors the dashboard page-type union.
+  | 'PRODUCT_CONTENT'
   | 'HEADER'
   | 'FOOTER'
   | 'CATALOG_TEMPLATE'
@@ -225,7 +228,15 @@ export interface SectionSchema {
   // page-content sections (hero, products, etc.) don't pollute the chrome
   // palettes. Omit on chrome-only sections and pass ['HEADER'] or ['FOOTER'].
   pageTypes?: Array<
-    'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'HEADER' | 'FOOTER' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE'
+    | 'HOME'
+    | 'STATIC'
+    | 'LANDING'
+    | 'PRODUCT_TEMPLATE'
+    | 'PRODUCT_CONTENT'
+    | 'HEADER'
+    | 'FOOTER'
+    | 'CATALOG_TEMPLATE'
+    | 'COLLECTION_TEMPLATE'
   >;
   // Also allowed in the HEADER and FOOTER builders, on top of the page types
   // above (or of the default when `pageTypes` is omitted). For sections that

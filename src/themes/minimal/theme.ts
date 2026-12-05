@@ -56,6 +56,7 @@ import { categoryTilesSection } from './sections/CategoryTiles';
 import { progressSpotlightSection } from './sections/ProgressSpotlight';
 import { projectCardsSection } from './sections/ProjectCards';
 import { productPageMagicSection } from './sections/product/ProductPageMagic';
+import { productContentSlotSection } from './sections/product/ProductContentSlot';
 import { registryB1 } from './sections/product/blocks/registryB1';
 import { productBlocksB2 } from './sections/product/blocks/registryB2';
 import { productBlocksB3 } from './sections/product/blocks/registryB3';
@@ -167,6 +168,9 @@ export const minimalTheme: Theme = {
     // their keys (product-gallery, product-details, add-to-cart) and
     // productBlocksB2 carries product-tabs, so older templates keep working.
     'product-page': productPageMagicSection,
+    // Slot of per-product page content (M180): draws nothing on the live
+    // store, a placeholder in the builder preview of the template.
+    'product-content': productContentSlotSection,
     ...registryB1,
     ...productBlocksB2,
     // Standalone pieces of product-tabs (description, specs, FAQ, shipping & returns).

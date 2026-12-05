@@ -11,6 +11,7 @@ import type {
 import { animationClass, readSectionStyle, resolveSectionStyle, type SectionStyle } from './sectionStyle';
 import { Reveal } from './_motion';
 import { hasDynamicSource } from './minimal/sections/_shared/dynamicSourceKeys';
+import { PRODUCT_CONTENT_SLOT_KEY } from '@multi-stores/core/product-content';
 import { renderSectionDecor } from './creative/decor/sectionDecor';
 import {
   buildSectionTree,
@@ -162,6 +163,11 @@ function pruneTree(nodes: SectionTreeNode[], theme: Theme, builderPreview: boole
   const out: RenderableNode[] = [];
   for (const node of nodes) {
     const { section } = node;
+    // The product content slot (M180) only marks a position: the product
+    // route replaces it with the product's content sections. Wherever it
+    // still reaches the renderer on the live store it leaves no wrapper, so
+    // a template with the slot renders exactly like the template without it.
+    if (section.section_key === PRODUCT_CONTENT_SLOT_KEY && !builderPreview) continue;
     const def = theme.sections[section.section_key];
     // Skip sections whose key isn't registered in the active theme OR
     // whose definition is broken (missing Component). Either condition

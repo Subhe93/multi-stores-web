@@ -9,6 +9,7 @@ import { StoreProviders } from '@/components/providers/StoreProviders';
 import { normalizeStoreTax, type StoreTaxConfig } from '@/lib/tax';
 import { normalizeStoreApps } from '@/lib/storeApps';
 import { adoptPreviewBrand } from '@/themes/builderPreviewHelpers';
+import { PRODUCT_CONTENT_PAGE_TYPE } from '@multi-stores/core/product-content';
 import { storeLocales, defaultLocale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/loadMessages';
 import type { StoreHero } from '@/lib/hero';
@@ -49,7 +50,11 @@ interface BuilderPreviewProps {
 // the dashboard drives via postMessage. When previewing a PRODUCT_TEMPLATE,
 // the route grabs a real published product so magic sections render with live
 // data; CATALOG_TEMPLATE / COLLECTION_TEMPLATE get a sample listing built from
-// the store's live products and collections. StoreProviders wraps the tree so client sections (AddToCart) can use
+// the store's live products and collections. A PRODUCT_CONTENT page (M180,
+// the content of one product) gets no server-side sample: the dashboard posts
+// the real product it belongs to, and the client wraps the sections in the
+// same product state as a PRODUCT_TEMPLATE preview from then on.
+// StoreProviders wraps the tree so client sections (AddToCart) can use
 // the cart hook even though no item is actually addable here.
 export default async function BuilderPreviewPage({
   params,
@@ -186,6 +191,9 @@ export default async function BuilderPreviewPage({
             // Legacy brand colours of a LIVE store (the dashboard posts the
             // owner's read for a store that is not LIVE).
             brand: adoptPreviewBrand(store.theme, undefined),
+            // Spread only for a content page, so every other preview keeps
+            // exactly the initial state it had.
+            ...(type === PRODUCT_CONTENT_PAGE_TYPE ? { productContent: true as const } : null),
           }}
         />
       </NextIntlClientProvider>

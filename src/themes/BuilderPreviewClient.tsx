@@ -15,6 +15,7 @@ import type { ProductData } from '@/components/product/ProductDetailClient';
 import { dashboardOrigins } from '@/lib/platformHosts';
 import { sanitizeCustomCss } from '@/lib/customCss';
 import { projectProductForClient } from '@/lib/productPayload';
+import { demoteContentHeadings } from '@/lib/productContent';
 import { StoreAppsProvider } from '@/hooks/useStoreApps';
 import { ProductCardProvider } from '@/hooks/useProductCard';
 import { readProductCard } from '@/lib/productCard/settings';
@@ -88,6 +89,11 @@ interface InitialPreviewState {
   // The store's legacy brand colours (`store.theme`), behind the `--store-*`
   // variables of the product markup. Same source rule as apps / tax.
   brand?: PreviewStoreBrand;
+  // True when the previewed page is the content of one product
+  // (PRODUCT_CONTENT, M180). The route reads no sample for it: the dashboard
+  // posts the product the page belongs to. Headings render as on the live
+  // product page, where the product title is the only <h1>.
+  productContent?: boolean;
 }
 
 interface BuilderPreviewClientProps {
@@ -105,8 +111,9 @@ interface UpdateMessage {
   // Forwarded from the dashboard so header/footer sections resolve a selected
   // menu live (kept fresh, including menus created this session).
   menus?: NonNullable<StoreContext['menus']>;
-  // Sample product read by the builder with the owner's token (PRODUCT_TEMPLATE
-  // only). The route's own anonymous read finds nothing for a store that is
+  // Sample product read by the builder with the owner's token
+  // (PRODUCT_TEMPLATE), or the real product a PRODUCT_CONTENT page belongs
+  // to. The route's own anonymous read finds nothing for a store that is
   // not LIVE; absent, the server-side sample stays.
   product?: ProductContext;
   // The store's currency read by the builder with the owner's token. The
@@ -190,6 +197,7 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
             apps: adoptPreviewApps(data.apps, prev.apps),
             tax: adoptPreviewTax(data.tax, prev.tax),
             brand: adoptPreviewBrand(data.theme, prev.brand),
+            ...(prev.productContent ? { productContent: true } : null),
           };
         });
       } else if (data.type === 'SCROLL_TO_SECTION') {
@@ -416,6 +424,14 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
   // this route always carries the card fields).
   const productCard = useMemo(() => readProductCard(state.customizations), [state.customizations]);
 
+  // Product content page: the same heading rule as the live product page
+  // (lib/productContent.ts), so an h1 choice never previews as an <h1>.
+  // Every other page type renders the posted sections untouched.
+  const renderSections = useMemo(
+    () => (state.productContent ? state.sections.map((s) => demoteContentHeadings(s)) : state.sections),
+    [state.productContent, state.sections],
+  );
+
   return (
     <div
       data-theme={theme.key}
@@ -476,7 +492,7 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
             >
               <SectionRenderer
                 theme={theme}
-                sections={state.sections}
+                sections={renderSections}
                 locale={state.locale}
                 primaryLocale={state.primaryLocale}
                 storeSlug={storeSlug}
@@ -623,8 +639,10 @@ function SectionToolbar({
 /**
  * Shared product page state for a PRODUCT_TEMPLATE preview: every product
  * block of the template (and the product-page section, which reuses it)
- * follows the sample product's one selection. Other templates have no
- * product and render unchanged.
+ * follows the sample product's one selection. A PRODUCT_CONTENT preview
+ * gets the same state once the dashboard has posted its product, so the
+ * image sources (product image, selected variant image) resolve as on the
+ * live page. Other pages have no product and render unchanged.
  */
 function PreviewProductState({
   product,

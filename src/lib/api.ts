@@ -6,6 +6,7 @@ import type { ListingApiSort } from './listingPaging';
 import type { ApiFilterParams, ExplorerSort } from './listingFilters/query';
 import { toListingFacets, type ListingFacets } from './listingFilters/types';
 import type { ProductShippingRates } from './productJsonLd';
+import type { ProductPageContent } from './productContent';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 export const API_ORIGIN = API_URL.replace(/\/api$/, '');
@@ -370,6 +371,19 @@ export const storefront = {
     const query = `?countries=${encodeURIComponent(countries.join(','))}`;
     return api<ProductShippingRates>(
       `/storefront/${slug}/products/${encodeURIComponent(productSlug)}/shipping-rates${query}${marketQuery(market, true)}`,
+      await productReadOpts(slug),
+    );
+  },
+
+  // M180 (store app `product_content`): the published page content of one
+  // product, or null (no content, app off, custom product). Same options as
+  // the product read: public answers are cached on the store tag, the
+  // owner's DRAFT product preview is uncached. Called only for a store with
+  // the app on, so every other store makes no request.
+  getProductPageContent: async (slug: string, productSlug: string, locale?: string, market?: MarketRef) => {
+    const query = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+    return api<ProductPageContent | null>(
+      `/storefront/${slug}/products/${encodeURIComponent(productSlug)}/page-content${query}${marketQuery(market, Boolean(query))}`,
       await productReadOpts(slug),
     );
   },

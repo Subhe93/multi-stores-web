@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`product-content slot component > renders a labelled placeholder in the builder preview 1`] = `"<div data-product-content-slot="" style="min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:16px auto;padding:16px;max-width:var(--theme-container-max, 1200px);border:2px dashed var(--theme-colors-border);border-radius:var(--theme-radius-md);color:var(--theme-colors-muted);font-size:14px;text-align:center"><strong style="color:var(--theme-colors-text)">Product page content</strong><span>The content you build for a single product appears here. Products without their own content show nothing in this place.</span></div>"`;

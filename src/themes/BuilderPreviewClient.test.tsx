@@ -253,6 +253,82 @@ describe('BuilderPreviewClient product blocks', () => {
 });
 
 // Optional theme tokens: an Arabic-script fallback font and a button radius.
+// M180: the content page of one product (PRODUCT_CONTENT). The route reads
+// no sample; the builder posts the product the page belongs to.
+describe('BuilderPreviewClient product content page', () => {
+  const contentSections: SectionInstance[] = [
+    {
+      id: 'text',
+      section_key: 'rich-text',
+      settings: { heading_level: 'h1' },
+      sort_order: 0,
+      translations: [{ locale: 'en', content: { heading: 'Care guide', html: '<h1>Typed title</h1><p>Wash cold.</p>' } }],
+      parent_id: null,
+    },
+    {
+      id: 'photo',
+      section_key: 'single-image',
+      settings: { image_source: 'product_featured' },
+      sort_order: 1,
+      translations: [],
+      parent_id: null,
+    },
+  ] as SectionInstance[];
+  const withImage = { ...product, images: [{ url: '/uploads/mug.jpg', alt_text: 'Mug photo' }] } as unknown as ProductContext;
+
+  function renderContentPreview() {
+    return render(
+      <BuilderPreviewClient
+        storeSlug="demo"
+        initial={{
+          themeKey: 'minimal',
+          customizations: {},
+          sections: [],
+          locale: 'en',
+          primaryLocale: 'en',
+          currency: 'SEK',
+          productContent: true,
+        }}
+      />,
+    );
+  }
+
+  it('renders the posted sections before any product is posted', async () => {
+    const { container } = renderContentPreview();
+    post({ type: 'UPDATE_SECTIONS', sections: contentSections });
+    expect(await screen.findByText('Care guide')).toBeTruthy();
+    expect(container.querySelector('[data-section-id="photo"]')).not.toBeNull();
+  });
+
+  it('resolves a product image source from the posted product', async () => {
+    const { container } = renderContentPreview();
+    post({ type: 'UPDATE_SECTIONS', sections: contentSections, product: withImage });
+    await waitFor(() => {
+      const img = container.querySelector('[data-section-id="photo"] img');
+      expect(img?.getAttribute('src') ?? '').toContain('/uploads/mug.jpg');
+    });
+  });
+
+  it('never previews an <h1>: heading choice and typed rich text are demoted, across updates', async () => {
+    const { container } = renderContentPreview();
+    post({ type: 'UPDATE_SECTIONS', sections: contentSections, product: withImage });
+    await screen.findByText('Care guide');
+    expect(container.querySelector('h1')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Care guide' }).tagName).toBe('H2');
+    expect(screen.getByRole('heading', { name: 'Typed title' }).tagName).toBe('H2');
+    post({ type: 'UPDATE_SECTIONS', sections: contentSections.slice(0, 1) });
+    await waitFor(() => expect(container.querySelector('[data-section-id="photo"]')).toBeNull());
+    expect(container.querySelector('h1')).toBeNull();
+  });
+
+  it('every other page type keeps the posted heading choice', async () => {
+    const { container } = renderPreview();
+    post({ type: 'UPDATE_SECTIONS', sections: contentSections.slice(0, 1) });
+    await screen.findByText('Care guide');
+    expect(container.querySelectorAll('h1').length).toBeGreaterThan(0);
+  });
+});
+
 describe('BuilderPreviewClient Arabic font and button radius tokens', () => {
   const fontLink = () => document.getElementById('builder-preview-fonts') as HTMLLinkElement | null;
   const buttonStyle = (container: HTMLElement) => container.querySelector('style[data-theme-button-css]');
