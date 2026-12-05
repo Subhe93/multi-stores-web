@@ -12,6 +12,7 @@ import {
   resolveDynamicText,
   type DynamicContentSource,
 } from './_shared/dynamicSource';
+import { RichHtml } from '@/components/common/RichHtml';
 import { MotionText } from '../../creative/primitives/Motion';
 import { rise } from '../../creative/recipes';
 
@@ -28,6 +29,7 @@ function DynamicRichText({
   locale,
   builderPreview,
   motion,
+  storeSlug,
 }: SectionRenderProps & { source: DynamicContentSource }) {
   const preview = isDynamicPreview(builderPreview);
   const resolved = resolveDynamicText(source, product, settings, locale);
@@ -47,9 +49,18 @@ function DynamicRichText({
     padding === 'none' ? '' : padding === 'small' ? 'py-6' : padding === 'large' ? 'py-20' : 'py-12';
 
   let body = null;
-  if (resolved?.kind === 'html') {
-    // Product HTML is sanitized by the API on every write (sanitizeCreatorHtml)
-    // and injected exactly as the product page's description tab does.
+  if (resolved?.kind === 'html' && source === 'product_description') {
+    // M176: the product description may hold embeds, uploaded video and
+    // /uploads images. RichHtml resolves the URLs and puts every embed behind
+    // the consent facade; the stored iframe is never printed.
+    body = (
+      <div data-dynamic-source={source} {...rise(motion, { i: 2 })}>
+        <RichHtml className={PRODUCT_PROSE_CLASS} html={resolved.html} storeSlug={storeSlug} />
+      </div>
+    );
+  } else if (resolved?.kind === 'html') {
+    // Short description: sanitized by the API on every write with the
+    // no-media profile (no iframe / video), injected as the product page does.
     body = (
       <div
         data-dynamic-source={source}

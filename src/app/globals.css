@@ -843,3 +843,54 @@ html[data-js] .sd-root .sd-image-reveal { clip-path: inset(100% 0 0 0); }
 @media (prefers-reduced-motion: reduce) {
   .ms-shake { animation: none; }
 }
+
+/* ── Rich text media (M176) ──────────────────────────────────────────────
+   Markup contract: @multi-stores/core/rich-content. Root class `rte` is set
+   by components/common/RichHtml. Unlayered on purpose, so these rules win
+   over the typography plugin and the utilities on the same element.
+   Logical properties only: start / end follow the text direction. */
+.rte img,
+.rte video { max-width: 100%; height: auto; }
+
+/* An image with no rte-size class keeps its natural / attribute width. */
+.rte .rte-img,
+.rte .rte-figure,
+.rte .rte-video,
+.rte .rte-embed { display: block; }
+
+.rte .rte-figure { width: fit-content; max-width: 100%; margin-inline: 0; }
+.rte .rte-figure .rte-img { margin: 0; }
+.rte .rte-figure[class*="rte-size-"] .rte-img { width: 100%; }
+.rte .rte-figure > figcaption { margin-top: 0.5em; font-size: 0.875em; line-height: 1.5; text-align: center; opacity: 0.75; }
+
+.rte .rte-align-start { margin-inline-start: 0; margin-inline-end: auto; }
+.rte .rte-align-center { margin-inline-start: auto; margin-inline-end: auto; }
+.rte .rte-align-end { margin-inline-start: auto; margin-inline-end: 0; }
+
+.rte .rte-size-25 { width: 25%; }
+.rte .rte-size-50 { width: 50%; }
+.rte .rte-size-75 { width: 75%; }
+.rte .rte-size-100 { width: 100%; }
+/* A quarter of a phone screen is too small to read. */
+@media (max-width: 480px) {
+  .rte .rte-size-25 { width: 50%; }
+}
+
+/* Uploaded video: native controls; a portrait clip is letterboxed. */
+.rte .rte-video { width: 100%; max-width: 45rem; max-height: 80vh; margin-block: 1.25em; border-radius: 0.75rem; background: #000; }
+
+/* Embed by link: 16:9 box holding the poster and, after hydration, the
+   consent facade or the player. The min-height keeps the facade's notice
+   and buttons inside the box on a narrow phone. */
+.rte .rte-embed { position: relative; width: 100%; max-width: 45rem; aspect-ratio: 16 / 9; min-height: 13rem; margin-block: 1.25em; overflow: hidden; border-radius: 0.75rem; background: #0f172a; color: #fff; }
+.rte .rte-embed[class*="rte-size-"] { max-width: 100%; }
+.rte .rte-embed > .rte-embed-poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
+.rte .rte-embed > .rte-embed-link { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: 3px; background: rgba(0, 0, 0, 0.35); }
+.rte .rte-embed[data-rte-mounted] > .rte-embed-link { display: none; }
+
+/* Wide tables scroll inside the column; the editor wraps cell text in <p>. */
+.rte table { display: block; max-width: 100%; overflow-x: auto; }
+.rte td > p,
+.rte th > p { margin: 0; }
+.rte td > p + p,
+.rte th > p + p { margin-top: 0.5em; }

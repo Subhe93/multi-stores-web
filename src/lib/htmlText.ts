@@ -3,12 +3,19 @@
 
 const NAMED_ENTITIES: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
+// An image caption is not part of the running text (M176): a meta
+// description or JSON-LD text must not read "...sentence. Caption next...".
+const FIGCAPTION_RE = /<figcaption(?=[\s/>])[^>]*>[\s\S]*?<\/figcaption\s*>/gi;
+
 /**
  * Plain text of an HTML fragment: tags stripped, the common entities decoded
  * (so an editor-saved `<p>&nbsp;</p>` counts as empty), whitespace collapsed.
+ * `<figcaption>` content is dropped; a `<figure>` (like every tag) separates
+ * the text around it with a space.
  */
 export function stripHtmlToText(html: string | null | undefined): string {
   return (html || '')
+    .replace(FIGCAPTION_RE, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, code: string) => {
       const lower = code.toLowerCase();

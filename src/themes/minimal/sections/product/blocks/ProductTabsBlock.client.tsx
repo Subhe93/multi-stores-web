@@ -10,6 +10,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
+import { RichHtml } from '@/components/common/RichHtml';
+import { PRODUCT_PROSE_CLASS } from '@/lib/richHtml';
 import { useOptionalProductPageState } from '@/components/product/state/ProductPageState';
 import type { ProductData } from '@/components/product/ProductDetailClient';
 import type { SectionRenderProps } from '../../../../types';
@@ -57,7 +59,7 @@ function htmlOf(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export function ProductTabsBlock({ settings, content, locale, product: productContext, builderPreview }: SectionRenderProps) {
+export function ProductTabsBlock({ settings, content, locale, storeSlug, product: productContext, builderPreview }: SectionRenderProps) {
   const t = useTranslations();
   const state = useOptionalProductPageState();
   const [active, setActive] = useState<ProductBlockTabId | null>(null);
@@ -134,10 +136,7 @@ export function ProductTabsBlock({ settings, content, locale, product: productCo
 
       <div className="py-6 px-5 bg-white rounded-xl border border-gray-100" role="tabpanel" {...pd(tabMotion, 'panel')}>
         {current === 'description' && translation?.description && (
-          <div
-            className="prose prose-gray prose-sm max-w-none text-gray-600 leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
-            dangerouslySetInnerHTML={{ __html: translation.description }}
-          />
+          <RichHtml className={PRODUCT_PROSE_CLASS} html={translation.description} storeSlug={storeSlug} />
         )}
 
         {current === 'specifications' && (

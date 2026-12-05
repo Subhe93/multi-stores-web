@@ -253,8 +253,7 @@ export function SpecsTable({ rows }: { rows: SpecRow[] }) {
 }
 
 /** Prose classes of the product description (monolith description tab). */
-export const PRODUCT_PROSE_CLASS =
-  'prose prose-gray prose-sm max-w-none text-gray-600 leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto';
+export { PRODUCT_PROSE_CLASS } from '@/lib/richHtml';
 
 /**
  * Builder flag for a section with a dynamic source: SectionRenderer passes

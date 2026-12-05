@@ -70,6 +70,30 @@ describe('rich-text dynamic content source', () => {
     expect(out).not.toContain('Om oss');
   });
 
+  // M176: the description goes through RichHtml, never raw.
+  it('never prints the stored iframe of a product description', () => {
+    const product: ProductContext = {
+      ...PRODUCT,
+      translations: [
+        {
+          locale: 'sv',
+          title: 'T',
+          description:
+            '<p>x</p><iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" width="560" height="315" loading="lazy" allowfullscreen></iframe><p><img class="rte-img rte-size-50" src="/uploads/content/a.webp" alt=""></p><video class="rte-video" src="/uploads/content/v.mp4" controls></video>',
+          short_description: '',
+        },
+      ],
+    };
+    const out = dyn('product_description', { product });
+    expect(out).not.toMatch(/<iframe/i);
+    expect(out).not.toContain('youtube-nocookie.com/embed');
+    expect(out).toContain('data-rte-embed="0"');
+    expect(out).toMatch(/class="rte /);
+    // Upload paths are resolved against the API origin, not the store domain.
+    expect(out).not.toContain('src="/uploads/');
+    expect(out).toMatch(/src="[^"]+\/uploads\/content\/a\.webp"/);
+  });
+
   it('falls back to the first translation for a locale without a row', () => {
     expect(dyn('product_description', { locale: 'de' })).toContain('Beskrivning');
   });

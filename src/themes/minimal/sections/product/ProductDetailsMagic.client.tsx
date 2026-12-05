@@ -13,6 +13,7 @@
 
 import { Heart, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { RichHtml } from '@/components/common/RichHtml';
 import { PriceTaxSuffix } from '@/components/product/PriceTaxSuffix';
 import { ProductRatingLine, hasRatingLine } from '@/components/product/reviews/ProductRatingLine';
 import { formatPrice } from '@/lib/format';
@@ -126,10 +127,11 @@ export function ProductDetailsMagic(props: SectionRenderProps) {
 
       {/* Description */}
       {showDescription && description && (
-        <div
+        <RichHtml
           className="prose prose-sm max-w-none"
           style={{ color: 'var(--theme-colors-text)' }}
-          dangerouslySetInnerHTML={{ __html: description }}
+          html={description}
+          storeSlug={props.storeSlug}
         />
       )}
 

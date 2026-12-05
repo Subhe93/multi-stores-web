@@ -24,6 +24,7 @@ import { useStorePathPrefixValue } from '@/hooks/useStorePathPrefix';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Phone } from 'lucide-react';
+import { RichHtml } from '@/components/common/RichHtml';
 import { useProductPageState } from '@/components/product/state/ProductPageState';
 import { CustomFieldsForm } from '@/components/product/CustomFieldsForm';
 import { CustomerUpload } from '@/components/product/CustomerUpload';
@@ -334,7 +335,7 @@ function FocusedProductBody({ storeSlug, sellerPhone, motion }: FocusedProductLa
               </summary>
               <div className="flex flex-col gap-8 border-t px-5 py-6 sm:px-7" style={{ borderColor: 'var(--theme-colors-border, #e5e7eb)' }}>
                 {translation?.description && (
-                  <div className={PROSE} style={{ color: TEXT }} dangerouslySetInnerHTML={{ __html: translation.description }} />
+                  <RichHtml className={PROSE} style={{ color: TEXT }} html={translation.description} storeSlug={storeSlug} />
                 )}
 
                 {attributes.length > 0 && (

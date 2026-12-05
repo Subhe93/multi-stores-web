@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { collectionDisplayName, collectionHref, collectionPathInChain, resolvePrimaryCollectionPath } from '@/lib/collectionPath';
 import { useTranslations } from 'next-intl';
+import { RichHtml } from '@/components/common/RichHtml';
+import { PRODUCT_PROSE_CLASS } from '@/lib/richHtml';
 import { ProductGallery } from '@/components/product/ProductGallery';
 import { PriceDisplay } from '@/components/product/PriceDisplay';
 import { ProductCouponBanner } from '@/components/product/ProductCouponBanner';
@@ -1110,10 +1112,7 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
           <div className="py-6 px-5 bg-white rounded-xl border border-gray-100" {...pd(tabMotion, 'panel')}>
             {/* Description tab */}
             {activeTab === 'description' && translation?.description && (
-              <div
-                className="prose prose-gray prose-sm max-w-none text-gray-600 leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
-                dangerouslySetInnerHTML={{ __html: translation.description }}
-              />
+              <RichHtml className={PRODUCT_PROSE_CLASS} html={translation.description} storeSlug={storeSlug} />
             )}
 
             {/* Specifications tab */}

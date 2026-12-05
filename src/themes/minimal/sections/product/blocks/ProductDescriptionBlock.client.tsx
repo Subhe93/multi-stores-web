@@ -7,12 +7,13 @@
 // storefront's "Description" word in the page locale).
 
 import { useTranslations } from 'next-intl';
+import { RichHtml } from '@/components/common/RichHtml';
 import { useOptionalProductPageState } from '@/components/product/state/ProductPageState';
 import type { SectionRenderProps } from '../../../../types';
 import { blockLabel, ProductBlockPlaceholder, ProductBlockScope } from './b2Shared';
 import { headingText, PRODUCT_PROSE_CLASS, ProductBlockHeading } from './b3Shared';
 
-export function ProductDescriptionBlock({ settings, content, locale, product, builderPreview }: SectionRenderProps) {
+export function ProductDescriptionBlock({ settings, content, locale, storeSlug, product, builderPreview }: SectionRenderProps) {
   const t = useTranslations();
   const state = useOptionalProductPageState();
   const html = state?.translation?.description;
@@ -33,7 +34,7 @@ export function ProductDescriptionBlock({ settings, content, locale, product, bu
           {headingText(content, 'heading', t('product.description'))}
         </ProductBlockHeading>
       )}
-      <div className={PRODUCT_PROSE_CLASS} dangerouslySetInnerHTML={{ __html: html }} />
+      <RichHtml className={PRODUCT_PROSE_CLASS} html={html} storeSlug={storeSlug} />
     </ProductBlockScope>
   );
 }
