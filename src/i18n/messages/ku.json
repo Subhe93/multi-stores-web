@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ şandin {amount}",
+    "earlyShippingFree": "Şandina belaş",
     "playVideo": "Vîdyoyê bilîze",
     "playVideoNamed": "Vîdyoyê bilîze: {alt}",
     "videoUnavailable": "Ev vîdyo niha nayê lîstin.",

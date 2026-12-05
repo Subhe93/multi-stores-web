@@ -10,6 +10,7 @@ import { useMarket } from '@/hooks/useMarket';
 import { useBuyerType } from '@/hooks/useBuyerType';
 import { useStorePrimaryLocale } from '@/hooks/useStorePrimaryLocale';
 import { useStoreTax } from '@/hooks/useStoreTax';
+import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
 import { toKustomCartLines } from '@/hooks/useKustomCheckout';
 import { checkoutViewerHeaders } from '@/lib/storePreview';
 import { readEditHintToken } from '@/components/edit-hint/editHintStorage';
@@ -18,6 +19,7 @@ import {
   buildCartQuoteBody,
   couponBelowCostCode,
   defaultQuoteCountry,
+  deliveryQuoteChoice,
   normalizeCartQuote,
   type CartQuote,
 } from '@/lib/cartQuote';
@@ -30,6 +32,11 @@ import {
 // request while the cart is empty, loading or blocked (lines unavailable in
 // this market). A quote that does not match the current inputs is never
 // shown: `status` stays 'loading' until the answer for these inputs lands.
+//
+// Early shipping (M177 step 2, store switch `show_shipping_early`): the cart
+// shows the cheapest DELIVERY method. When the quote defaulted to a cheaper
+// method of another type (pickup), it is asked once more for that delivery
+// method; with no delivery method there is no figure. Switch off: unchanged.
 
 export type CartQuoteState =
   /** Nothing to quote (empty / loading cart). */
@@ -138,6 +145,7 @@ export function useCartQuote(): CartQuoteState {
     items, loading, coupon, currency, storeId, marketKey, marketPreview, hasUnavailableItems,
   } = useCart();
   const { isCompany } = useBuyerType();
+  const deliveryOnly = useCheckoutSettings().show_shipping_early === true;
   const saved = useDefaultQuoteCountry();
   const countryCode = saved.country;
   const isLoggedIn = Boolean(token);
@@ -150,7 +158,7 @@ export function useCartQuote(): CartQuoteState {
   const canQuote = Boolean(storeId && countryCode && !loading && !empty && !hasUnavailableItems);
   // Every input of the request; a settled answer is only shown for its own key.
   const requestKey = canQuote
-    ? JSON.stringify([storeId, marketKey ?? '', marketPreview, linesKey, countryCode, couponCode, locale, isCompany, isLoggedIn, currency])
+    ? JSON.stringify([storeId, marketKey ?? '', marketPreview, linesKey, countryCode, couponCode, locale, isCompany, isLoggedIn, currency, deliveryOnly])
     : '';
 
   const [settled, setSettled] = useState<Settled | null>(null);
@@ -169,18 +177,33 @@ export function useCartQuote(): CartQuoteState {
         locale,
         isCompany,
       });
-      api<unknown>('/orders/quote', {
-        method: 'POST',
-        token: token ?? undefined,
-        // Owner viewer token: the API quotes a non-LIVE store for its owner.
-        headers: checkoutViewerHeaders(storeSlug, {
-          editHintToken: readEditHintToken(),
-          sessionToken: readStoredAccessToken(),
-        }),
-        body: JSON.stringify(body),
-      })
-        .then((res) => {
-          if (!cancelled) setSettled({ key: requestKey, quote: normalizeCartQuote(res, currency), couponRejected: null });
+      const post = (payload: Record<string, unknown>) =>
+        api<unknown>('/orders/quote', {
+          method: 'POST',
+          token: token ?? undefined,
+          // Owner viewer token: the API quotes a non-LIVE store for its owner.
+          headers: checkoutViewerHeaders(storeSlug, {
+            editHintToken: readEditHintToken(),
+            sessionToken: readStoredAccessToken(),
+          }),
+          body: JSON.stringify(payload),
+        });
+      // The quote for `payload`; with the early-shipping switch on, the one
+      // for its cheapest delivery method (null when there is none, or the
+      // server did not price the method that was asked for).
+      const quoteFor = async (payload: Record<string, unknown>): Promise<CartQuote | null> => {
+        const res = await post(payload);
+        if (!deliveryOnly) return normalizeCartQuote(res, currency);
+        const choice = deliveryQuoteChoice(res);
+        if (choice.kind === 'keep') return normalizeCartQuote(res, currency);
+        if (choice.kind === 'none') return null;
+        const again = await post({ ...payload, shipping_method_id: choice.methodId });
+        const priced = (again as { shipping_method_id?: unknown } | null)?.shipping_method_id;
+        return priced === choice.methodId ? normalizeCartQuote(again, currency) : null;
+      };
+      quoteFor(body)
+        .then((quote) => {
+          if (!cancelled) setSettled({ key: requestKey, quote, couponRejected: null });
         })
         .catch((err: unknown) => {
           if (cancelled) return;
@@ -194,17 +217,9 @@ export function useCartQuote(): CartQuoteState {
             setSettled({ key: requestKey, quote: null, couponRejected: null });
             return;
           }
-          api<unknown>('/orders/quote', {
-            method: 'POST',
-            token: token ?? undefined,
-            headers: checkoutViewerHeaders(storeSlug, {
-              editHintToken: readEditHintToken(),
-              sessionToken: readStoredAccessToken(),
-            }),
-            body: JSON.stringify({ ...body, coupon_code: undefined }),
-          })
-            .then((res) => {
-              if (!cancelled) setSettled({ key: requestKey, quote: normalizeCartQuote(res, currency), couponRejected: rejected });
+          quoteFor({ ...body, coupon_code: undefined })
+            .then((quote) => {
+              if (!cancelled) setSettled({ key: requestKey, quote, couponRejected: rejected });
             })
             .catch(() => {
               if (!cancelled) setSettled({ key: requestKey, quote: null, couponRejected: rejected });

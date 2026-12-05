@@ -177,6 +177,45 @@ export function normalizeCartQuote(raw: unknown, cartCurrency: string | null | u
   };
 }
 
+/**
+ * Early shipping (M177 step 2, store switch `show_shipping_early`): the cart
+ * shows the cheapest DELIVERY method, like the product page line, while
+ * POST /orders/quote defaults to the cheapest method of any type (a free
+ * pickup wins). What to do with a raw quote:
+ * - `keep`: it already is the cheapest delivery (or has no methods at all:
+ *   nothing to ship, or products without a shipping profile);
+ * - `requote`: ask again with `shipping_method_id` so the server prices the
+ *   total and the tax for that delivery method;
+ * - `none`: no delivery method is offered, so no figure is shown.
+ */
+export type DeliveryQuoteChoice = { kind: 'keep' } | { kind: 'requote'; methodId: string } | { kind: 'none' };
+
+export function deliveryQuoteChoice(raw: unknown): DeliveryQuoteChoice {
+  if (!raw || typeof raw !== 'object') return { kind: 'keep' };
+  const r = raw as Record<string, unknown>;
+  const shipping = r.shipping as { available?: unknown; methods?: unknown; method?: unknown } | null | undefined;
+  if (!shipping || typeof shipping !== 'object' || shipping.available !== true) return { kind: 'keep' };
+  const methods = Array.isArray(shipping.methods) ? shipping.methods : [];
+  if (methods.length === 0) return { kind: 'keep' };
+  let cheapest: { id: string; cost: number } | null = null;
+  for (const m of methods) {
+    if (!m || typeof m !== 'object') continue;
+    const { id, type, cost } = m as { id?: unknown; type?: unknown; cost?: unknown };
+    const n = money(cost);
+    if (type !== 'DELIVERY' || typeof id !== 'string' || !id || n === null) continue;
+    // Ties keep the first, like the server's own default.
+    if (!cheapest || n < cheapest.cost) cheapest = { id, cost: n };
+  }
+  if (!cheapest) return { kind: 'none' };
+  const chosen = shipping.method as { id?: unknown; type?: unknown; cost?: unknown } | null | undefined;
+  if (chosen && typeof chosen === 'object') {
+    if (chosen.id === cheapest.id) return { kind: 'keep' };
+    // Another method at the same price: the shown figures are the same.
+    if (money(chosen.cost) === cheapest.cost) return { kind: 'keep' };
+  }
+  return { kind: 'requote', methodId: cheapest.id };
+}
+
 /** Total before tax of an EXCLUSIVE quote (`total - tax_total`), float noise trimmed. */
 export function quoteTotalBeforeTax(quote: Pick<CartQuote, 'total' | 'taxTotal'>): number {
   return Math.round((quote.total - quote.taxTotal) * 100) / 100;

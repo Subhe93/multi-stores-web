@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ frakt {amount}",
+    "earlyShippingFree": "Fri frakt",
     "playVideo": "Spela upp video",
     "playVideoNamed": "Spela upp video: {alt}",
     "videoUnavailable": "Videon kan inte spelas upp just nu.",

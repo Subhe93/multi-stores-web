@@ -45,6 +45,9 @@ export interface CheckoutSettings {
   checkout_badge?: 'swish' | 'none';
   /** One line under that heading per locale; absent = no line. */
   checkout_note?: Record<string, string> | null;
+  /** Shipping cost shown early on the product page (M177 step 2): present
+   *  only as true; absent = off, and the storefront renders as before. */
+  show_shipping_early?: boolean;
 }
 
 export const DEFAULT_CHECKOUT_SETTINGS: Readonly<CheckoutSettings> = Object.freeze({
@@ -90,6 +93,8 @@ export function normalizeCheckoutSettings(raw: unknown): CheckoutSettings {
   // Store without customer accounts: only when literally true, so every other
   // store keeps the exact previous shape. Works without an external site.
   if (raw.no_customer_accounts === true) out.no_customer_accounts = true;
+  // Early shipping line (M177): only when literally true, same reason.
+  if (raw.show_shipping_early === true) out.show_shipping_early = true;
   // Checkout heading logo and note: only when set, so every other store
   // keeps the exact previous shape (and today's Klarna heading).
   if (raw.checkout_badge === 'swish' || raw.checkout_badge === 'none') out.checkout_badge = raw.checkout_badge;

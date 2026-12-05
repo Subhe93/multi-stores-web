@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ shipping {amount}",
+    "earlyShippingFree": "Free shipping",
     "playVideo": "Play video",
     "playVideoNamed": "Play video: {alt}",
     "videoUnavailable": "This video can't be played right now.",

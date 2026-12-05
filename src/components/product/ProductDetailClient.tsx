@@ -15,6 +15,7 @@ import { CustomFieldsForm } from '@/components/product/CustomFieldsForm';
 import { PersonalizationForm } from '@/components/product/personalization/PersonalizationForm';
 import { visibleFieldsAt } from '@/components/product/personalization/model';
 import { ProductPageStateProvider, useProductPageState, type ProductTabId } from '@/components/product/state/ProductPageState';
+import { StateEarlyShippingLine } from '@/components/product/EarlyShippingLine';
 import type { ProductReviewsData } from '@/lib/reviews';
 import { ProductReviews } from '@/components/product/reviews/ProductReviews';
 import { ProductRatingLine, hasRatingLine } from '@/components/product/reviews/ProductRatingLine';
@@ -361,6 +362,7 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
   // Focused storefront: collection pages redirect to the external site, so
   // the collection label above the title is plain text, not a link.
   const focused = useFocusedStorefront();
+  const pageState = useProductPageState();
   const {
     variants,
     variantOptionKeys,
@@ -422,7 +424,7 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
     displayPrice,
     displayComparePrice,
     savings,
-  } = useProductPageState();
+  } = pageState;
   // A product without shipping (service / digital) shows no free-shipping card.
   const shownPromotions = promotionsForProduct(product, product.promotions);
   const {
@@ -980,6 +982,9 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
               )}
             </div>
             )}
+
+            {/* Early shipping line (M177): nothing unless the store switch is on. */}
+            <StateEarlyShippingLine state={pageState} />
 
             {!designer && quantityLimitMessage && (
               <p role="status" data-quantity-limit="" className="text-xs text-gray-500">

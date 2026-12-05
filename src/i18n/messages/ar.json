@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ الشحن {amount}",
+    "earlyShippingFree": "شحن مجاني",
     "playVideo": "تشغيل الفيديو",
     "playVideoNamed": "تشغيل الفيديو: {alt}",
     "videoUnavailable": "تعذّر تشغيل هذا الفيديو حالياً.",

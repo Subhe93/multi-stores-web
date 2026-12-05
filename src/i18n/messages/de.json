@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ Versand {amount}",
+    "earlyShippingFree": "Kostenloser Versand",
     "playVideo": "Video abspielen",
     "playVideoNamed": "Video abspielen: {alt}",
     "videoUnavailable": "Dieses Video kann gerade nicht abgespielt werden.",

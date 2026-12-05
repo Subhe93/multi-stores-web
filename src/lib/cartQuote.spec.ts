@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COUPON_BELOW_COST_CODES, buildCartQuoteBody, clientCouponFigures, couponBelowCostCode, defaultQuoteCountry, normalizeCartQuote, quoteTotalBeforeTax, quotedSummaryFigures } from './cartQuote';
+import { COUPON_BELOW_COST_CODES, buildCartQuoteBody, clientCouponFigures, couponBelowCostCode, defaultQuoteCountry, deliveryQuoteChoice, normalizeCartQuote, quoteTotalBeforeTax, quotedSummaryFigures } from './cartQuote';
 
 describe('clientCouponFigures (checkout summary without a quote)', () => {
   it('keeps the client discount, total and free shipping of an accepted coupon', () => {
@@ -130,5 +130,41 @@ describe('normalizeCartQuote requires_shipping', () => {
     for (const quote of [ok, { ...ok, requires_shipping: true }, { ...ok, requires_shipping: null }]) {
       expect(normalizeCartQuote(quote, 'SEK')).not.toHaveProperty('requiresShipping');
     }
+  });
+});
+
+describe('deliveryQuoteChoice (M177 step 2: the cart shows the cheapest DELIVERY method)', () => {
+  const pickup = { id: 'pickup', type: 'PICKUP', cost: 0 };
+  const postal = { id: 'postal', type: 'DELIVERY', cost: 69 };
+  const express = { id: 'express', type: 'DELIVERY', cost: 129 };
+  const raw = (methods: unknown[], method: unknown, over: Record<string, unknown> = {}) => ({
+    shipping: { available: true, methods, method, ...over },
+  });
+
+  it('keeps a quote whose default already is the cheapest delivery', () => {
+    expect(deliveryQuoteChoice(raw([postal, express], postal))).toEqual({ kind: 'keep' });
+  });
+  it('asks again for the cheapest delivery when a cheaper pickup is the default', () => {
+    expect(deliveryQuoteChoice(raw([express, postal, pickup], pickup))).toEqual({ kind: 'requote', methodId: 'postal' });
+    // Ties keep the first delivery method.
+    const twin = { id: 'twin', type: 'DELIVERY', cost: 69 };
+    expect(deliveryQuoteChoice(raw([pickup, postal, twin], pickup))).toEqual({ kind: 'requote', methodId: 'postal' });
+  });
+  it('keeps a pickup default that costs the same as the cheapest delivery', () => {
+    const free = { id: 'free', type: 'DELIVERY', cost: 0 };
+    expect(deliveryQuoteChoice(raw([pickup, free], pickup))).toEqual({ kind: 'keep' });
+  });
+  it('no delivery method: no figure', () => {
+    expect(deliveryQuoteChoice(raw([pickup], pickup))).toEqual({ kind: 'none' });
+    expect(deliveryQuoteChoice(raw([{ id: 'x', type: 'DELIVERY', cost: 'abc' }], pickup))).toEqual({ kind: 'none' });
+  });
+  it('keeps what it cannot judge: no methods, unavailable, malformed', () => {
+    expect(deliveryQuoteChoice(raw([], null))).toEqual({ kind: 'keep' });
+    expect(deliveryQuoteChoice(raw([pickup], pickup, { available: false }))).toEqual({ kind: 'keep' });
+    expect(deliveryQuoteChoice(null)).toEqual({ kind: 'keep' });
+    expect(deliveryQuoteChoice({})).toEqual({ kind: 'keep' });
+  });
+  it('a missing default method asks for the cheapest delivery', () => {
+    expect(deliveryQuoteChoice(raw([postal], null))).toEqual({ kind: 'requote', methodId: 'postal' });
   });
 });

@@ -132,3 +132,21 @@ describe('checkout heading badge and note', () => {
     expect(resolveCheckoutNote(s, 'en')).toBeNull();
   });
 });
+
+describe('show_shipping_early (M177)', () => {
+  it('is present only when literally true', () => {
+    expect(normalizeCheckoutSettings({ show_shipping_early: true }).show_shipping_early).toBe(true);
+    for (const value of [false, null, undefined, 'true', 1, {}]) {
+      expect(normalizeCheckoutSettings({ show_shipping_early: value })).not.toHaveProperty('show_shipping_early');
+    }
+    expect(normalizeCheckoutSettings(null)).not.toHaveProperty('show_shipping_early');
+    expect(DEFAULT_CHECKOUT_SETTINGS).not.toHaveProperty('show_shipping_early');
+  });
+
+  it('adds one key and leaves the rest of the shape alone', () => {
+    expect(normalizeCheckoutSettings({ show_shipping_early: true })).toStrictEqual({
+      ...normalizeCheckoutSettings({}),
+      show_shipping_early: true,
+    });
+  });
+});

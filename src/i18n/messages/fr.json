@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ livraison {amount}",
+    "earlyShippingFree": "Livraison gratuite",
     "playVideo": "Lire la vidéo",
     "playVideoNamed": "Lire la vidéo : {alt}",
     "videoUnavailable": "Cette vidéo ne peut pas être lue pour le moment.",

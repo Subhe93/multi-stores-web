@@ -7,6 +7,11 @@ import { press, useProductMotion } from '@/components/product/productMotion';
 import { optionNameLabel, optionValueLabel, type VariantOptionLabels } from '@/lib/variantOptionLabels';
 import { formatPrice } from '@/lib/format';
 import { useDisplayPrice } from '@/hooks/useDisplayPrice';
+import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
+import { useOptionalProductPageState } from '@/components/product/state/ProductPageState';
+import { EarlyShippingLine } from '@/components/product/EarlyShippingLine';
+import { cardScenario, type EarlyShippingScenario } from '@/lib/earlyShipping';
+import { productRequiresShipping } from '@/lib/requiresShipping';
 import {
   cardMeta,
   cardOptionSettings,
@@ -83,6 +88,8 @@ interface CardView {
   saveText: string | null;
   eachText: string | null;
   freeShipping: boolean;
+  /** Early shipping line (M177): what this card is priced for; null = no line. */
+  earlyScenario: EarlyShippingScenario | null;
 }
 
 /**
@@ -142,6 +149,16 @@ export function VariantCards({
   const unitLabel = cardUnitLabel(config, locale, settings.primaryLocale);
   const fmt = (n: number) => formatPrice(n, currency, locale);
   const muted = tone.mutedOk ? MUTED : MUTED_STRONG;
+  // Early shipping line (M177 step 2): only with the store switch on, on the
+  // product page these cards belong to, and not while a bundle offer reprices
+  // the line. With the switch off nothing below changes the markup.
+  const showShippingEarly = useCheckoutSettings().show_shipping_early === true;
+  const page = useOptionalProductPageState();
+  // Same product as the page (a quick-add dialog of another product can
+  // render inside a product page): its variants are the page's variants.
+  const ownPage =
+    page != null && page.variants.length === variants.length && page.variants[0]?.id === variants[0]?.id;
+  const early = showShippingEarly && page != null && ownPage && !page.selectedBundleOffer ? page : null;
 
   const cards: CardView[] = values.map((value) => {
     const meta = cardMeta(config, value, locale, settings.primaryLocale, optionValueLabel(optionLabels, option, value));
@@ -169,6 +186,14 @@ export function VariantCards({
         : null,
       eachText: each === null ? null : unitLabel ? `${fmt(each)} ${unitLabel}` : t('each', { price: fmt(each) }),
       freeShipping: priced !== null && freeShippingReached(priced.price, settings.freeShippingThreshold),
+      // The selected card of a resolved variant is the page's own line total
+      // (personalization included); every other card is its price × quantity,
+      // and shows no line while a personalization option adds to the price.
+      earlyScenario: !early
+        ? null
+        : selectedValue === value && early.selectedVariant
+          ? { itemCount: early.quantity, subtotal: early.displayPrice }
+          : cardScenario(priced, early.quantity, early.personalizationDelta),
     };
   });
 
@@ -242,6 +267,22 @@ export function VariantCards({
     </span>
   );
 
+  // The card's shipping line; without a figure the card keeps its own badge.
+  const earlyLine = (c: CardView, variant: 'card-grid' | 'card-list', fallback: React.ReactNode) =>
+    early && (
+      <EarlyShippingLine
+        productId={early.product.id}
+        scenario={c.earlyScenario}
+        needsShipping={productRequiresShipping(early.product)}
+        currency={currency}
+        locale={locale}
+        variant={variant}
+        fallback={fallback}
+        mutedColor={muted}
+        pillStyle={PILL_STYLE}
+      />
+    );
+
   const priceBlock = (c: CardView) =>
     c.priceText ? (
       <span className="flex max-w-[45%] shrink-0 flex-col items-end text-end">
@@ -279,6 +320,14 @@ export function VariantCards({
     ...press(m, 'chip'),
   });
 
+  const listFreeShipping = pill(
+    <>
+      <Truck className="h-3 w-3" aria-hidden="true" />
+      {t('freeShipping')}
+    </>,
+    PILL_STYLE,
+  );
+
   if (list) {
     return (
       <div
@@ -313,18 +362,13 @@ export function VariantCards({
                   {c.meta.sublabel}
                 </span>
               )}
-              {(c.meta.badge || c.freeShipping || c.saveText || !c.available) && (
-                <span className="mt-1 flex flex-wrap gap-1">
+              {(c.meta.badge || c.freeShipping || c.saveText || !c.available || (early && c.available)) && (
+                <span className={`mt-1 flex flex-wrap gap-1${early ? ' empty:hidden' : ''}`}>
                   {c.meta.badge &&
                     pill(c.meta.badge, { backgroundColor: c.meta.badgeColor, color: contrastTextColor(c.meta.badgeColor) }, true)}
-                  {c.freeShipping &&
-                    pill(
-                      <>
-                        <Truck className="h-3 w-3" aria-hidden="true" />
-                        {t('freeShipping')}
-                      </>,
-                      PILL_STYLE,
-                    )}
+                  {early && c.available
+                    ? earlyLine(c, 'card-list', c.freeShipping ? listFreeShipping : null)
+                    : c.freeShipping && listFreeShipping}
                   {c.saveText && pill(c.saveText, SAVE_STYLE, true)}
                   {!c.available && pill(t('soldOut'), PILL_STYLE)}
                 </span>
@@ -336,6 +380,13 @@ export function VariantCards({
       </div>
     );
   }
+
+  const gridFreeShipping = (
+    <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-green-600">
+      <Truck className="h-3 w-3" />
+      {t('freeShipping')}
+    </span>
+  );
 
   return (
     <div
@@ -373,12 +424,9 @@ export function VariantCards({
                   {c.meta.sublabel}
                 </span>
               )}
-              {c.freeShipping && (
-                <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-green-600">
-                  <Truck className="h-3 w-3" />
-                  {t('freeShipping')}
-                </span>
-              )}
+              {early && c.available
+                ? earlyLine(c, 'card-grid', c.freeShipping ? gridFreeShipping : null)
+                : c.freeShipping && gridFreeShipping}
               {c.saveText && <span className="mt-1 flex flex-wrap gap-1">{pill(c.saveText, SAVE_STYLE, true)}</span>}
             </span>
           </span>

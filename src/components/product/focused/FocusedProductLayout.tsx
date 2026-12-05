@@ -49,6 +49,7 @@ import { AttributeValue } from '@/themes/minimal/sections/product/blocks/Product
 import type { ProductContext, SectionRenderProps } from '@/themes/types';
 import { surface, type MotionProp } from '@/themes/creative/recipes';
 import { ProductMotionScope } from '@/components/product/productMotion';
+import { StateEarlyShippingLine } from '@/components/product/EarlyShippingLine';
 import { ProductReviews } from '@/components/product/reviews/ProductReviews';
 import { ProductRatingLine, hasRatingLine } from '@/components/product/reviews/ProductRatingLine';
 
@@ -307,6 +308,8 @@ function FocusedProductBody({ storeSlug, sellerPhone, motion }: FocusedProductLa
                 </div>
               )}
               <StateAddToCartButton state={state} buttonStyle="solid" className="min-h-13 w-full" />
+              {/* Early shipping line (M177): nothing unless the store switch is on. */}
+              <StateEarlyShippingLine state={state} />
               {quantityLimitMessage && (
                 <p role="status" data-quantity-limit="" className="text-center text-xs" style={{ color: MUTED }}>
                   {quantityLimitMessage}

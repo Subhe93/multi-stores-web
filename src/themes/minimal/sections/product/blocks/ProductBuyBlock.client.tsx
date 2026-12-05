@@ -19,6 +19,7 @@ import { QuantitySelector } from '@/components/product/QuantitySelector';
 import { useDesignerSession } from '@/components/designer/DesignerSession';
 import { useHydrated } from '@/hooks/useHydrated';
 import type { ProductPageState } from '@/components/product/state/ProductPageState';
+import { StateEarlyShippingLine } from '@/components/product/EarlyShippingLine';
 import type { SectionRenderProps } from '../../../../types';
 import { AddedLabel, press, useProductMotion } from '@/components/product/productMotion';
 import {
@@ -149,6 +150,9 @@ export function ProductBuyBlock(props: SectionRenderProps) {
             <StateAddToCartButton state={state} buttonStyle={buttonStyle} label={label} />
           </div>
         )}
+
+        {/* Early shipping line (M177): nothing unless the store switch is on. */}
+        <StateEarlyShippingLine state={state} />
 
         {!designer && showQuantity && state.quantityLimitMessage && (
           <p role="status" data-quantity-limit="" className="text-xs text-gray-500">

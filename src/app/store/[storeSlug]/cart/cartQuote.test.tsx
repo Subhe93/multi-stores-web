@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatPrice } from '@/lib/format';
 import StoreCartPage from './page';
 import { resetSavedCountryCache } from '@/hooks/useCartQuote';
+import { CheckoutSettingsProvider } from '@/hooks/useCheckoutSettings';
+import { normalizeCheckoutSettings } from '@/lib/checkoutSettings';
 
 // Full cart page: real shipping + totals from POST /orders/quote for the
 // market's default destination (same figures as checkout / Kustom).
@@ -341,5 +343,87 @@ describe('cart page real shipping', () => {
     expect(shipping()).toBe('cart.calculatedAtCheckout');
     await new Promise((r) => setTimeout(r, 600));
     expect(quoteCalls()).toHaveLength(0);
+  });
+
+  // M177 step 2: the cart's shipping row is the real quote. With the store
+  // switch (`show_shipping_early`) on and no cheaper non-delivery method in
+  // the quote, nothing changes: same markup, same single /orders/quote
+  // request, no early-cost request.
+  it('show_shipping_early on, delivery already the default: markup and requests unchanged', async () => {
+    api.mockResolvedValue(quote());
+    const plain = render(<StoreCartPage />);
+    await waitFor(() => expect(shipping()).toBe(SEK(49)));
+    const html = plain.container.innerHTML;
+    const calls = api.mock.calls.map((c) => [c[0], bodyOf(c)]);
+    cleanup();
+    api.mockClear();
+
+    const on = render(
+      <CheckoutSettingsProvider value={normalizeCheckoutSettings({ show_shipping_early: true })}>
+        <StoreCartPage />
+      </CheckoutSettingsProvider>,
+    );
+    await waitFor(() => expect(shipping()).toBe(SEK(49)));
+    expect(on.container.innerHTML).toBe(html);
+    expect(api.mock.calls.map((c) => [c[0], bodyOf(c)])).toEqual(calls);
+    expect(calls).toHaveLength(1);
+    expect(api.mock.calls.some((c) => c[0] === '/shipping/early-cost')).toBe(false);
+    expect(on.container.querySelector('[data-early-shipping]')).toBeNull();
+  });
+
+  // A free pickup is the quote's default method; the product page promises
+  // the cheapest DELIVERY cost, so the cart must show that one too.
+  const PICKUP = { id: 'pickup', name: 'Pickup', type: 'PICKUP', cost: 0, free_shipping: true };
+  const POSTAL = { id: 'postal', name: 'Postal', type: 'DELIVERY', cost: 69, free_shipping: false };
+  const EXPRESS = { id: 'express', name: 'Express', type: 'DELIVERY', cost: 129, free_shipping: false };
+  const withPickup = (methods: unknown[] = [EXPRESS, POSTAL, PICKUP]) =>
+    quote({
+      shipping_cost: 0, total: 300, shipping_method_id: 'pickup',
+      shipping: { available: true, cost: 0, methods, method: PICKUP, estimated_days: null },
+    });
+  const Early = ({ children }: { children: ReactNode }) => (
+    <CheckoutSettingsProvider value={normalizeCheckoutSettings({ show_shipping_early: true })}>{children}</CheckoutSettingsProvider>
+  );
+
+  it('show_shipping_early on, free pickup + paid delivery: the cheapest delivery, priced by a second quote', async () => {
+    api.mockImplementation((_endpoint: string, opts: { body: string }) => {
+      const body = JSON.parse(opts.body) as { shipping_method_id?: string };
+      return Promise.resolve(
+        body.shipping_method_id === 'postal'
+          ? quote({
+              shipping_cost: 69, total: 369, shipping_method_id: 'postal',
+              shipping: { available: true, cost: 69, methods: [EXPRESS, POSTAL, PICKUP], method: POSTAL, estimated_days: null },
+            })
+          : withPickup(),
+      );
+    });
+    render(<Early><StoreCartPage /></Early>);
+    await waitFor(() => expect(shipping()).toBe(SEK(69)));
+    expect(total()).toBe(SEK(369));
+    expect(quoteCalls()).toHaveLength(2);
+    expect(bodyOf(quoteCalls()[1]!)).toEqual({ ...bodyOf(quoteCalls()[0]!), shipping_method_id: 'postal' });
+  });
+
+  it('show_shipping_early on, pickup only: no figure (calculated at checkout)', async () => {
+    api.mockResolvedValue(withPickup([PICKUP]));
+    render(<Early><StoreCartPage /></Early>);
+    await waitFor(() => expect(shipping()).toBe('cart.calculatedAtCheckout'));
+    expect(quoteCalls()).toHaveLength(1);
+  });
+
+  it('show_shipping_early on: a second quote that did not price the delivery method shows no figure', async () => {
+    api.mockResolvedValue(withPickup());
+    render(<Early><StoreCartPage /></Early>);
+    await waitFor(() => expect(quoteCalls()).toHaveLength(2));
+    await waitFor(() => expect(shipping()).toBe('cart.calculatedAtCheckout'));
+  });
+
+  it('switch off with a free pickup: the quote default as before, one request', async () => {
+    api.mockResolvedValue(withPickup());
+    render(<StoreCartPage />);
+    await waitFor(() => expect(shipping()).toBe('checkout.freeShippingLabel'));
+    expect(total()).toBe(SEK(300));
+    await new Promise((r) => setTimeout(r, 100));
+    expect(quoteCalls()).toHaveLength(1);
   });
 });

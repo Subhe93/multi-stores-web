@@ -251,6 +251,8 @@
     }
   },
   "product": {
+    "earlyShippingCost": "+ kargo {amount}",
+    "earlyShippingFree": "Ücretsiz kargo",
     "playVideo": "Videoyu oynat",
     "playVideoNamed": "Videoyu oynat: {alt}",
     "videoUnavailable": "Bu video şu anda oynatılamıyor.",
