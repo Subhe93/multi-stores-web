@@ -28,6 +28,7 @@ import { FlowMotionProvider } from '@/components/cart/FlowMotion';
 import { clientMessages, storeMotion } from '@/themes/creative/creativeAttrs';
 import { reviewsClientMessages } from '@/lib/reviewsMessages';
 import { surface } from '@/themes/creative/recipes';
+import { normalizeHandlingDays } from '@/lib/deliveryDays';
 
 interface Store {
   id: string;
@@ -44,6 +45,8 @@ interface Store {
   custom_domain?: string | null;
   /** Checkout behaviour overrides (M5.1): absent for stores on the defaults. */
   checkout?: unknown;
+  /** Handling days {min,max} (M178): absent for stores that set none. */
+  handling_days?: unknown;
   logo_url?: string;
   theme_key?: string;
   theme_customizations?: ThemeCustomizations;
@@ -136,9 +139,13 @@ export default async function CheckoutLayout({
     ? resolveBackLabel(checkoutSettings, currentLang) || t('checkout.returnToSite', { site: externalHost })
     : t('checkout.returnToStore');
 
+  // M178: customers see handling + transit as one delivery figure. Null for a
+  // store without handling days, and then no prop is passed at all.
+  const handlingDays = normalizeHandlingDays(store.handling_days);
+
   return (
     <NextIntlClientProvider locale={currentLang} messages={reviewsClientMessages(clientMessages(messages), false)}>
-      <StoreProviders locale={currentLang} storeSlug={storeSlug} storeId={store.id} storeCurrency={store.currency} storeTax={normalizeStoreTax(store.tax)} storeApps={checkoutApps} market={store.market ?? null} markets={store.markets ?? null} storeCustomDomain={store.custom_domain ?? null} preferredCountry={store.market ? requestRegionCountry(await getRequestPathCountry(), cookieStore.get(REGION_COOKIE)?.value) : null} pathPrefix={await getRequestPathPrefix()} primaryLocale={primaryLocale} buyerType={buyerType} checkout={checkoutSettings}>
+      <StoreProviders locale={currentLang} storeSlug={storeSlug} storeId={store.id} storeCurrency={store.currency} storeTax={normalizeStoreTax(store.tax)} storeApps={checkoutApps} market={store.market ?? null} markets={store.markets ?? null} storeCustomDomain={store.custom_domain ?? null} preferredCountry={store.market ? requestRegionCountry(await getRequestPathCountry(), cookieStore.get(REGION_COOKIE)?.value) : null} pathPrefix={await getRequestPathPrefix()} primaryLocale={primaryLocale} buyerType={buyerType} checkout={checkoutSettings} {...(handlingDays ? { handlingDays } : {})}>
         {/*
           Hide the parent StoreLayout's header and footer on all checkout pages.
           The checkout has its own minimal Shopify-style header and footer below.

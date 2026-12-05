@@ -9,7 +9,12 @@ import {
   type ProductJsonLdInput,
   type ProductReturnPolicy,
   type ProductShippingRates,
+  VARIANT_DESCRIPTION_BUDGET,
+  VARIANT_DESCRIPTION_MAX,
+  VARIANT_DESCRIPTION_MIN,
 } from './productJsonLd';
+import { LD_FIXTURE_INPUTS } from '@/test/fixtures/productJsonLdInputs';
+import goldenLd from '@/test/fixtures/productJsonLd.m170.json';
 
 const CANONICAL = 'https://namez.shop/de-de/products/abschlussschild-mit-goldschrift';
 const ORG = 'https://namez.shop/#organization';
@@ -149,6 +154,95 @@ describe('buildProductJsonLd variants', () => {
       priceCurrency: 'SEK',
       availability: 'https://schema.org/InStock',
     });
+  });
+});
+
+describe('M178: description on every variant', () => {
+  const product: Partial<LdProduct> = {
+    variants: [
+      variant('v1', 390, { Färg: 'Guld' }, { sku: 'NZ-G' }),
+      variant('v2', 510, { Färg: 'Silver' }),
+    ],
+  };
+
+  it('every hasVariant item repeats the group description, right after its name', () => {
+    const ld = buildProductJsonLd(input(product));
+    expect(ld['@type']).toBe('ProductGroup');
+    expect(ld.description).toBe('Fint halsband');
+    const vs = ld.hasVariant as Record<string, unknown>[];
+    expect(vs).toHaveLength(2);
+    for (const v of vs) {
+      expect(v.description).toBe(ld.description);
+      expect(Object.keys(v).slice(0, 3)).toEqual(['@type', 'name', 'description']);
+    }
+    // The other keys keep their order after it.
+    expect(Object.keys(vs[0]!)).toEqual(['@type', 'name', 'description', 'sku', 'image', 'color', 'offers']);
+  });
+
+  it('no description: neither the group nor a variant gets the key', () => {
+    for (const descriptionHtml of ['', '<p>&nbsp;</p>', undefined as unknown as string]) {
+      const ld = buildProductJsonLd(input(product, { descriptionHtml }));
+      expect(ld).not.toHaveProperty('description');
+      for (const v of ld.hasVariant as Record<string, unknown>[]) {
+        expect(v).not.toHaveProperty('description');
+        expect(Object.keys(v).slice(0, 2)).toEqual(['@type', 'name']);
+      }
+    }
+  });
+
+  it('the variant description is the only change to the recorded ProductGroup output', () => {
+    const ld = buildProductJsonLd(LD_FIXTURE_INPUTS.group);
+    const golden = goldenLd as Record<string, string>;
+    expect(JSON.stringify(ld)).toBe(golden.group);
+    const stripped = {
+      ...ld,
+      hasVariant: (ld.hasVariant as Record<string, unknown>[]).map((v) => {
+        const copy = { ...v };
+        delete copy.description;
+        return copy;
+      }),
+    };
+    expect(JSON.stringify(stripped)).toBe(golden.group_pre_m178);
+  });
+
+  // 4,000 characters of plain words.
+  const LONG = Array.from({ length: 500 }, (_, i) => `word${String(i).padStart(3, '0')}`).join(' ');
+  const many = (n: number): Partial<LdProduct> => ({
+    variants: Array.from({ length: n }, (_, i) => variant(`v${i}`, 390, { Storlek: `S${i}` })),
+  });
+
+  it('a description up to the cap is repeated unchanged', () => {
+    // Exactly the cap, without a trailing space.
+    const text = `${LONG.slice(0, VARIANT_DESCRIPTION_MAX - 1)}x`;
+    expect(text).toHaveLength(VARIANT_DESCRIPTION_MAX);
+    const ld = buildProductJsonLd(input(product, { descriptionHtml: `<p>${text}</p>` }));
+    for (const v of ld.hasVariant as Record<string, unknown>[]) expect(v.description).toBe(text);
+  });
+
+  it('a long description is clipped at a word boundary on the variants only', () => {
+    const ld = buildProductJsonLd(input(product, { descriptionHtml: `<p>${LONG}</p>` }));
+    expect(ld.description).toBe(LONG);
+    for (const v of ld.hasVariant as Record<string, unknown>[]) {
+      const d = v.description as string;
+      expect(d.length).toBeLessThanOrEqual(VARIANT_DESCRIPTION_MAX);
+      expect(d.length).toBeGreaterThan(VARIANT_DESCRIPTION_MAX - 20);
+      expect(d.endsWith('…')).toBe(true);
+      // Whole words only: the text before the ellipsis is a prefix that ends a word.
+      const head = d.slice(0, -1);
+      expect(LONG.startsWith(`${head} `)).toBe(true);
+    }
+  });
+
+  it('many variants share a total budget, never below the minimum', () => {
+    const ld = buildProductJsonLd(input(many(MAX_LD_VARIANTS), { descriptionHtml: `<p>${LONG}</p>` }));
+    const vs = ld.hasVariant as Record<string, unknown>[];
+    expect(vs).toHaveLength(MAX_LD_VARIANTS);
+    const lengths = vs.map((v) => (v.description as string).length);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(
+      Math.max(VARIANT_DESCRIPTION_MIN, VARIANT_DESCRIPTION_BUDGET / MAX_LD_VARIANTS),
+    );
+    expect(lengths.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(VARIANT_DESCRIPTION_BUDGET);
+    expect(ld.description).toBe(LONG);
   });
 });
 

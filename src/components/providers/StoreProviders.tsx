@@ -18,6 +18,8 @@ import { CheckoutSettingsProvider } from '@/hooks/useCheckoutSettings';
 import type { CheckoutSettings } from '@/lib/checkoutSettings';
 import { ProductCardProvider } from '@/hooks/useProductCard';
 import type { ProductCardSettings } from '@/lib/productCard/settings';
+import { HandlingDaysProvider } from '@/hooks/useHandlingDays';
+import type { DayRange } from '@/lib/deliveryDays';
 
 function CartProviderWithAuth({
   children,
@@ -78,6 +80,7 @@ export function StoreProviders({
   checkout,
   productCard,
   pathPrefix,
+  handlingDays,
 }: {
   children: ReactNode;
   locale?: string;
@@ -122,6 +125,10 @@ export function StoreProviders({
   /** M156: the request's URL prefix on a locale-path market ('' = root,
    *  '/de-at'); undefined everywhere else (links keep `/<locale>`). */
   pathPrefix?: string;
+  /** M178: the store's handling days (`handling_days` of
+   *  `storefront.getStore`, already normalized). Null / undefined = unset:
+   *  every delivery-day figure stays the shipping method's own days. */
+  handlingDays?: DayRange | null;
 }) {
   const b2bApp = storeApps?.b2b;
   // Stable settings object so the BuyerType context value only changes when
@@ -150,7 +157,7 @@ export function StoreProviders({
                   <StorePrimaryLocaleProvider value={primaryLocale}>
                     <StorePathPrefixProvider value={pathPrefix}>
                       <ProductCardProvider settings={productCard} storeSlug={storeSlug}>
-                        {children}
+                        <HandlingDaysProvider value={handlingDays}>{children}</HandlingDaysProvider>
                       </ProductCardProvider>
                     </StorePathPrefixProvider>
                   </StorePrimaryLocaleProvider>

@@ -62,6 +62,7 @@ import { reviewsClientMessages } from '@/lib/reviewsMessages';
 import { CreativeBoot } from '@/themes/creative/boot.client';
 import { StoreMotionAssets } from '@/themes/creative/primitives/StoreMotionAssets';
 import { productLinkRewriter } from '@/lib/productLinkCanonical.server';
+import { normalizeHandlingDays } from '@/lib/deliveryDays';
 
 // ---------- Type definitions ----------
 
@@ -112,6 +113,8 @@ interface Store {
   markets?: MarketRoute[];
   /** Checkout behaviour overrides (M5.1): absent for stores on the defaults. */
   checkout?: unknown;
+  /** Handling days {min,max} (M178): absent for stores that set none. */
+  handling_days?: unknown;
   /** Tracking ids + consent flag (3.9); always sent, ids null when unset. */
   tracking?: StoreTrackingIds | null;
   custom_domain?: string | null;
@@ -634,9 +637,13 @@ export default async function StoreLayout({
   const creativeCurtainLabel =
     (messages as { creative?: { loadingPage?: string } }).creative?.loadingPage || '';
 
+  // M178: customers see handling + transit as one delivery figure. Null for a
+  // store without handling days, and then no prop is passed at all.
+  const handlingDays = normalizeHandlingDays(store.handling_days);
+
   return (
     <NextIntlClientProvider locale={currentLang} messages={reviewsClientMessages(clientMessages(messages), Boolean(storeApps.reviews))}>
-      <StoreProviders locale={currentLang} storeSlug={storeSlug} storeId={store.id} storeCurrency={store.currency} storeTax={normalizeStoreTax(store.tax)} storeApps={storeApps} market={store.market ?? null} markets={store.markets ?? null} storeCustomDomain={store.custom_domain ?? null} preferredCountry={store.market ? requestRegionCountry(pathCountry, cookieStore.get(REGION_COOKIE)?.value) : null} pathPrefix={pathPrefix} buyerType={buyerType} primaryLocale={primaryLocale} checkout={checkoutSettings} productCard={readProductCard(store.theme_customizations)}>
+      <StoreProviders locale={currentLang} storeSlug={storeSlug} storeId={store.id} storeCurrency={store.currency} storeTax={normalizeStoreTax(store.tax)} storeApps={storeApps} market={store.market ?? null} markets={store.markets ?? null} storeCustomDomain={store.custom_domain ?? null} preferredCountry={store.market ? requestRegionCountry(pathCountry, cookieStore.get(REGION_COOKIE)?.value) : null} pathPrefix={pathPrefix} buyerType={buyerType} primaryLocale={primaryLocale} checkout={checkoutSettings} productCard={readProductCard(store.theme_customizations)} {...(handlingDays ? { handlingDays } : {})}>
         {inlineFonts ? (
           <style dangerouslySetInnerHTML={{ __html: inlineFonts.css }} />
         ) : selfHostedFonts && (

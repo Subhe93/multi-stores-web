@@ -16,6 +16,8 @@ import { PersonalizationForm } from '@/components/product/personalization/Person
 import { visibleFieldsAt } from '@/components/product/personalization/model';
 import { ProductPageStateProvider, useProductPageState, type ProductTabId } from '@/components/product/state/ProductPageState';
 import { StateEarlyShippingLine } from '@/components/product/EarlyShippingLine';
+import { shippingRowsForZone } from '@/components/product/shippingRows';
+import { useHandlingDays } from '@/hooks/useHandlingDays';
 import type { ProductReviewsData } from '@/lib/reviews';
 import { ProductReviews } from '@/components/product/reviews/ProductReviews';
 import { ProductRatingLine, hasRatingLine } from '@/components/product/reviews/ProductRatingLine';
@@ -362,6 +364,8 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
   // Focused storefront: collection pages redirect to the external site, so
   // the collection label above the title is plain text, not a link.
   const focused = useFocusedStorefront();
+  // M178: the store's handling days, added to the shipping table's days.
+  const handlingDays = useHandlingDays();
   const pageState = useProductPageState();
   const {
     variants,
@@ -1034,27 +1038,8 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
                 {product.shipping_profile.zones.flatMap((zone) => {
                   // One row per method; a zone without methods falls back to
                   // its legacy single cost/days so old data still renders.
-                  const rows = zone.methods?.length
-                    ? zone.methods.map((m) => ({
-                        key: m.id,
-                        title: m.translations?.[locale] || m.name,
-                        pickup: m.type === 'PICKUP',
-                        cost: Number(m.base_cost),
-                        freeOver: m.free_threshold != null ? Number(m.free_threshold) : null,
-                        daysMin: m.estimated_days_min,
-                        daysMax: m.estimated_days_max,
-                      }))
-                    : [
-                        {
-                          key: zone.id,
-                          title: zone.name,
-                          pickup: false,
-                          cost: Number(zone.base_cost),
-                          freeOver: zone.free_threshold ? Number(zone.free_threshold) : null,
-                          daysMin: zone.estimated_days_min,
-                          daysMax: zone.estimated_days_max,
-                        },
-                      ];
+                  // The store's handling days are added to the days (M178).
+                  const rows = shippingRowsForZone(zone, locale, handlingDays);
                   const countries =
                     zone.countries.length > 0
                       ? ` · ${zone.countries.slice(0, 3).join(', ')}${zone.countries.length > 3 ? ` +${zone.countries.length - 3}` : ''}`
@@ -1076,12 +1061,22 @@ function ProductDetailBody({ product, locale = 'en', primaryLocale = 'en', curre
                               <span className="text-gray-400 font-normal"> · {zone.name}</span>
                             ) : null}
                           </p>
-                          <p className="text-xs text-gray-500 mt-0.5">
-                            {row.pickup
-                              ? t('product.pickup')
-                              : t('product.estimatedDays', { min: row.daysMin, max: row.daysMax })}
-                            <span className="text-gray-400">{countries}</span>
-                          </p>
+                          {row.daysHidden ? (
+                            // The method's name already states a delivery
+                            // time: no second figure, only the countries.
+                            countries ? (
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                <span className="text-gray-400">{countries.replace(/^ · /, '')}</span>
+                              </p>
+                            ) : null
+                          ) : (
+                            <p className="text-xs text-gray-500 mt-0.5">
+                              {row.pickup
+                                ? t('product.pickup')
+                                : t('product.estimatedDays', { min: row.daysMin, max: row.daysMax })}
+                              <span className="text-gray-400">{countries}</span>
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="text-end shrink-0">

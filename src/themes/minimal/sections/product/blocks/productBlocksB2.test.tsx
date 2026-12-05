@@ -89,6 +89,7 @@ import { ProductBundlesBlock } from './ProductBundlesBlock.client';
 import { ProductPersonalizationBlock } from './ProductPersonalizationBlock.client';
 import { ProductTrustBlock } from './ProductTrustBlock.client';
 import { ProductShippingBlock, shippingRowsForZone } from './ProductShippingBlock.client';
+import { HandlingDaysProvider } from '@/hooks/useHandlingDays';
 import { ProductTabsBlock, formatAttributeText } from './ProductTabsBlock.client';
 import { ProductTabsMagic } from '../ProductTabsMagic.client';
 import { productBlocksB2 } from './registryB2';
@@ -455,8 +456,96 @@ describe('product-shipping', () => {
     expect(screen.queryByRole('heading')).toBeNull();
     const zone = product.shipping_profile!.zones[1];
     expect(shippingRowsForZone(zone, 'en')).toEqual([
-      { key: 'z2', title: 'EU', pickup: false, cost: 99, freeOver: null, daysMin: 3, daysMax: 7 },
+      { key: 'z2', title: 'EU', pickup: false, cost: 99, freeOver: null, daysMin: 3, daysMax: 7, daysHidden: false },
     ]);
+  });
+
+  describe('M178: handling days', () => {
+    const [z1, z2] = product.shipping_profile!.zones;
+    // The rows as they were before M178, plus the new flag.
+    const TODAY_Z1 = [
+      { key: 'm1', title: 'PostNord home', pickup: false, cost: 59, freeOver: 500, daysMin: 1, daysMax: 2, daysHidden: false },
+      { key: 'm2', title: 'Pickup', pickup: true, cost: 0, freeOver: null, daysMin: 0, daysMax: 0, daysHidden: false },
+    ];
+    const named = {
+      ...z1!,
+      methods: [
+        { id: 'm3', name: 'Standard (2–4 days)', type: 'DELIVERY' as const, base_cost: 59, estimated_days_min: 2, estimated_days_max: 4 },
+      ],
+    };
+
+    it('no handling: the rows are exactly the rows of today', () => {
+      expect(shippingRowsForZone(z1!, 'en')).toEqual(TODAY_Z1);
+      expect(shippingRowsForZone(z1!, 'en', null)).toEqual(TODAY_Z1);
+      expect(shippingRowsForZone(z1!, 'en', undefined)).toEqual(TODAY_Z1);
+    });
+
+    it('handling is added to a delivery method (min + min, max + max)', () => {
+      const rows = shippingRowsForZone({ ...z1!, methods: [{ ...z1!.methods![0]!, estimated_days_min: 2, estimated_days_max: 4 }] }, 'en', { min: 1, max: 3 });
+      expect(rows[0]).toMatchObject({ daysMin: 3, daysMax: 7, daysHidden: false });
+    });
+
+    it('a pickup row never shows a figure, with or without handling', () => {
+      const rows = shippingRowsForZone(z1!, 'en', { min: 1, max: 3 });
+      expect(rows[1]).toMatchObject({ pickup: true, daysHidden: false });
+      const html = (handling: { min: number; max: number } | null) =>
+        withState(product, <HandlingDaysProvider value={handling}><ProductShippingBlock {...live()} /></HandlingDaysProvider>)
+          .container.querySelectorAll('[data-shipping-row]')[1]!.outerHTML;
+      const without = html(null);
+      cleanup();
+      expect(html({ min: 1, max: 3 })).toBe(without);
+    });
+
+    it('a method whose name states a delivery time gets no second figure, only with handling', () => {
+      expect(shippingRowsForZone(named, 'en')[0]!.daysHidden).toBe(false);
+      expect(shippingRowsForZone(named, 'en', null)[0]!.daysHidden).toBe(false);
+      expect(shippingRowsForZone(named, 'en', { min: 1, max: 3 })[0]!.daysHidden).toBe(true);
+    });
+
+    it('the legacy zone row gets the sum too', () => {
+      expect(shippingRowsForZone(z2!, 'en', { min: 1, max: 3 })).toEqual([
+        { key: 'z2', title: 'EU', pickup: false, cost: 99, freeOver: null, daysMin: 4, daysMax: 10, daysHidden: false },
+      ]);
+    });
+
+    it('renders identical markup without a provider and with no handling', () => {
+      const bare = withState(product, <ProductShippingBlock {...live()} />).container.innerHTML;
+      cleanup();
+      const unset = withState(
+        product,
+        <HandlingDaysProvider value={null}><ProductShippingBlock {...live()} /></HandlingDaysProvider>,
+      ).container.innerHTML;
+      expect(unset).toBe(bare);
+      expect(bare).toContain('product.estimatedDays {"min":1,"max":2}');
+      expect(bare).toContain('product.estimatedDays {"min":3,"max":7}');
+    });
+
+    it('renders the total when the store has handling days', () => {
+      const { container } = withState(
+        product,
+        <HandlingDaysProvider value={{ min: 1, max: 3 }}><ProductShippingBlock {...live()} /></HandlingDaysProvider>,
+      );
+      const rows = container.querySelectorAll('[data-shipping-row]');
+      expect(rows[0]!.textContent).toContain('product.estimatedDays {"min":2,"max":5}');
+      expect(rows[0]!.textContent).not.toContain('"min":1,"max":2');
+      expect(rows[1]!.textContent).toContain('product.pickup');
+      expect(rows[1]!.textContent).not.toContain('product.estimatedDays');
+      expect(rows[2]!.textContent).toContain('product.estimatedDays {"min":4,"max":10}');
+    });
+
+    it('a name that states a time: the range shows without handling, no figure with it', () => {
+      const p = makeProduct({ shipping_profile: { name: 'Default', zones: [named] } });
+      const row = (handling: { min: number; max: number } | null) =>
+        withState(p, <HandlingDaysProvider value={handling}><ProductShippingBlock {...live()} /></HandlingDaysProvider>)
+          .container.querySelector('[data-shipping-row]')!;
+      expect(row(null).textContent).toContain('product.estimatedDays {"min":2,"max":4} · SE');
+      cleanup();
+      const hidden = row({ min: 1, max: 3 });
+      expect(hidden.textContent).toContain('Standard (2–4 days)');
+      expect(hidden.textContent).not.toContain('product.estimatedDays');
+      // The countries stay, without the leading separator.
+      expect(hidden.querySelector('p.text-xs')!.textContent).toBe('SE');
+    });
   });
 });
 

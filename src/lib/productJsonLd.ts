@@ -7,12 +7,14 @@
 //    is emitted otherwise;
 //  - 2..100 active variants: a ProductGroup with one Product per variant
 //    (its own price, sku, availability and image, else the gallery's first;
+//    the group's description repeated on it, clipped when long, M178;
 //    its offer url preselects it: `<canonical>?variant=<id>`, M170 B);
 //  - more than 100: a Product with an AggregateOffer (bounded payload).
 // Pure: no fetching, no React.
 
 import { buildProduct, ldRef } from './jsonld';
 import { stripHtmlToText } from './htmlText';
+import { clipDescription } from './pageExcerpt';
 import { labelsForLocale, optionNameLabel, optionValueLabel, type LabelRow } from './variantOptionLabels';
 import { productAvailability } from './productAvailability';
 import { requestCountry } from './storeOpenGraph';
@@ -44,6 +46,23 @@ export function shippingRateCountries(
 
 /** Above this many active variants the group becomes an AggregateOffer. */
 export const MAX_LD_VARIANTS = 100;
+
+// M178: the description repeated on every variant is bounded, because the
+// inline payload grows as text length times variant count. A variant gets at
+// most VARIANT_DESCRIPTION_MAX characters, less when the group has so many
+// variants that the repeated text would pass VARIANT_DESCRIPTION_BUDGET
+// (never below VARIANT_DESCRIPTION_MIN). The group keeps the full text.
+export const VARIANT_DESCRIPTION_MAX = 1000;
+export const VARIANT_DESCRIPTION_MIN = 300;
+export const VARIANT_DESCRIPTION_BUDGET = 40000;
+
+/** The group description as one variant carries it (cut at a word boundary). */
+export function variantDescription(description: string | undefined, variantCount: number): string | undefined {
+  if (!description) return undefined;
+  const share = Math.floor(VARIANT_DESCRIPTION_BUDGET / Math.max(1, variantCount));
+  const max = Math.min(VARIANT_DESCRIPTION_MAX, Math.max(VARIANT_DESCRIPTION_MIN, share));
+  return clipDescription(description, max);
+}
 
 export interface ProductShippingRate {
   country: string;
@@ -323,6 +342,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
   const labels = labelsForLocale(product.translations ?? null, input.locale);
   const config = product.variant_option_config ?? [];
   const variesBy = new Set<MappedProperty>();
+  const perVariantDescription = variantDescription(description, variants.length);
 
   const hasVariant = variants.map((v) => {
     const options = v.options && typeof v.options === 'object' ? v.options : {};
@@ -360,6 +380,10 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
     return {
       '@type': 'Product',
       name: valueLabels.length ? `${input.name} – ${valueLabels.join(' / ')}` : input.name,
+      // M178: merchant listings count every variant as an item, so each one
+      // repeats the group's description (same plain text, only when present;
+      // a long one is clipped, see variantDescription).
+      ...(perVariantDescription ? { description: perVariantDescription } : {}),
       ...(variantSku ? { sku: variantSku } : {}),
       ...(variantImage ? { image: variantImage } : {}),
       ...mapped,

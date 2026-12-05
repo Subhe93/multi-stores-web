@@ -13,6 +13,9 @@ describe('nameStatesDeliveryTime', () => {
       'Livraison 2 à 4 jours',
       'Standart kargo 2-4 iş günü',
       'شحن عادي ٣ أيام',
+      'Standard (2–4 rojên kar)',
+      'Posta 3 roj',
+      'Express 1 roja kar',
     ]) {
       expect(nameStatesDeliveryTime(name)).toBe(true);
     }

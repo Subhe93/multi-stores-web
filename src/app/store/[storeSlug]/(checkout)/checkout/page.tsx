@@ -54,6 +54,8 @@ import { isLineErrorCode } from '@/lib/checkoutLineErrors';
 import { validateEmail, validatePhone } from '@/lib/validators';
 import { useBuyerType } from '@/hooks/useBuyerType';
 import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
+import { useHandlingDays } from '@/hooks/useHandlingDays';
+import { totalDeliveryDays } from '@/lib/deliveryDays';
 import { resolvePayButtonLabel } from '@/lib/checkoutSettings';
 import { useContinueShoppingLink } from '@/hooks/useFocusedStorefront';
 import { CouponAutoApplyNotice } from '@/components/checkout/CouponAutoApplyNotice';
@@ -359,6 +361,8 @@ function CheckoutForm({
   // Store checkout settings (M5.1): phone requirement + pay button label.
   // Defaults (today's behaviour) for stores that never set the card.
   const checkoutSettings = useCheckoutSettings();
+  // M178: the store's handling days; shown added to each method's days.
+  const handlingDays = useHandlingDays();
   // Empty-cart link: the external site (focused storefront: the page the buyer came from).
   const shoppingLink = useContinueShoppingLink(lp('/products'));
   // M2.5: the VAT field validates live and the quote / order carry the
@@ -563,7 +567,9 @@ function CheckoutForm({
     selectedShippingMethod &&
     selectedShippingMethod.type !== 'PICKUP' &&
     !nameStatesDeliveryTime(selectedShippingMethod.name)
-      ? selectedShippingMethod.estimated_days
+      // The customer's total: the method's days plus the store's handling
+      // days when set (M178); the method's own days otherwise.
+      ? totalDeliveryDays(selectedShippingMethod.estimated_days, handlingDays)
       : null;
   // The quote refused the applied coupon (provider-cost floor): the order
   // would not grant it, so the summary drops its discount and free shipping
@@ -2063,12 +2069,14 @@ function CheckoutForm({
                       <div role="radiogroup" aria-label={t('checkout.shippingMethod')} className="space-y-2">
                         {shippingMethods.map((method) => {
                           const isActive = selectedShippingMethod?.id === method.id;
+                          // Handling + transit as one figure (M178).
+                          const days = totalDeliveryDays(method.estimated_days, handlingDays);
                           const daysLabel = method.type === 'PICKUP'
                             ? t('checkout.pickUpInStore')
-                            : method.estimated_days && !nameStatesDeliveryTime(method.name)
-                              ? `${method.estimated_days.min === method.estimated_days.max
-                                  ? method.estimated_days.min
-                                  : `${method.estimated_days.min}–${method.estimated_days.max}`} ${t('checkout.businessDays')}`
+                            : days && !nameStatesDeliveryTime(method.name)
+                              ? `${days.min === days.max
+                                  ? days.min
+                                  : `${days.min}–${days.max}`} ${t('checkout.businessDays')}`
                               : '';
                           return (
                             <label
