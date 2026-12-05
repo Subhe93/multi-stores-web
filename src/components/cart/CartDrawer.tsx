@@ -12,7 +12,7 @@ import { IfApp } from '@/components/IfApp';
 import { BuyerTypeToggle } from '@/components/layout/BuyerTypeToggle';
 import { CartItem } from './CartItem';
 import { lineQuantityCap } from '@/lib/productQuantity';
-import { CartSummary } from './CartSummary';
+import { CartCouponLine, CartSummary } from './CartSummary';
 import { availableLines } from '@/lib/cartAvailability';
 import { cartRequiresShipping } from '@/lib/requiresShipping';
 import { RemoveUnavailableHint } from './UnavailableInMarket';
@@ -201,11 +201,7 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
 
               {/* Footer with summary */}
               <div className="border-t px-6 py-4 space-y-4">
-                {coupon && (
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-green-600 font-medium">{t('cart.couponApplied')}: {coupon.code}</span>
-                  </div>
-                )}
+                {coupon && <CartCouponLine code={coupon.code} translations={coupon.translations} locale={locale} />}
                 {/* Person | Company toggle — b2b app only */}
                 <IfApp app="b2b">
                   <BuyerTypeToggle variant="full" />

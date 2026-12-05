@@ -12,6 +12,7 @@
 //      only for a targeted coupon), fixed face value capped at the base.
 
 import { availableLines, sumLineTotals } from '@/lib/cartAvailability';
+import { parseCouponTranslations, type CouponTranslation } from '@/lib/couponTexts';
 
 /** Applied coupon as the cart keeps it (useCart + localStorage). */
 export interface AppliedCoupon {
@@ -28,6 +29,12 @@ export interface AppliedCoupon {
   targeted?: boolean;
   /** Targeted product / custom product ids when the API sent them. */
   productIds?: string[];
+  /**
+   * Name and description per locale as the store owner wrote them (M182b);
+   * the text is picked at render time (`couponTexts`). Absent on a coupon
+   * stored before the field existed, until its next validation.
+   */
+  translations?: CouponTranslation[];
   /**
    * In memory only: restored from the legacy shared `guest_coupon` key and
    * not yet validated for this store. Shows no discount until it is.
@@ -200,7 +207,13 @@ export function parseStoredCoupon(raw: string | null): AppliedCoupon | null {
     if (!c || typeof c !== 'object' || typeof c.code !== 'string' || c.code === '') return null;
     if (c.type !== 'percentage' && c.type !== 'fixed') return null;
     if (typeof c.discount !== 'number' || !Number.isFinite(c.discount)) return null;
-    return c as AppliedCoupon;
+    // Stored texts are validated like an API answer; a coupon stored before
+    // the field existed (or with a broken value) simply has none.
+    const out = { ...c } as AppliedCoupon;
+    const translations = parseCouponTranslations((c as { translations?: unknown }).translations);
+    if (translations) out.translations = translations;
+    else delete out.translations;
+    return out;
   } catch {
     return null;
   }

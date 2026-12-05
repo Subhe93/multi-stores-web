@@ -13,6 +13,7 @@ import {
   previewShippingVerdict,
   resetPreviewShipping,
   shippingVerdictOf,
+  staticOf,
   subscribePreviewShipping,
   type CouponPreviewStatic,
 } from './couponPreview';
@@ -84,6 +85,17 @@ describe('preview cache', () => {
     expect(readPreviewCache('k2')).toBeNull();
     writePreviewCache('k', null);
     expect(readPreviewCache('k')).toBeNull();
+  });
+
+  it('parsePreviewStatic and staticOf carry the translation rows (M182b), cache included', () => {
+    const rows = [{ locale: 'en', title: 'Summer sale', description: null }];
+    expect(parsePreviewStatic({ ...PCT, translations: [...rows, { title: 'no locale' }] })).toEqual({ ...PCT, translations: rows });
+    expect(parsePreviewStatic({ ...PCT, translations: [] })).toEqual({ ...PCT, translations: [] });
+    // Absent or unusable: no field, the block itself stays valid.
+    expect(parsePreviewStatic({ ...PCT, translations: 'x' })).toEqual(PCT);
+    expect(staticOf({ ...PCT, translations: rows, min_met: true, discount_amount: 20 })).toEqual({ ...PCT, translations: rows });
+    writePreviewCache('k-texts', { ...PCT, translations: rows });
+    expect(readPreviewCache('k-texts')).toEqual({ ...PCT, translations: rows });
   });
 
   it('parsePreviewStatic keeps only the static fields', () => {

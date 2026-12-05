@@ -177,3 +177,49 @@ describe('OrderSummary VAT toggle exceptions', () => {
     expect(screen.getByText(kr('55,00'))).toBeVisible();
   });
 });
+
+// M182b: the coupon's name and description (store owner's plain text).
+describe('OrderSummary coupon texts', () => {
+  const translations = [
+    { locale: 'en', title: 'Spring sale', description: 'English text' },
+    { locale: 'sv', title: 'Sale <b>two</b>', description: 'Line one\nLine two' },
+  ];
+
+  it('shows the title next to the code and the description under it, in the page locale, as text', () => {
+    const { container } = render(<OrderSummary {...props({ coupon: { code: 'SPRING', type: 'percentage', discount: 10, translations } })} />);
+    expect(screen.getByText('SPRING')).toBeTruthy();
+    const title = screen.getByTestId('coupon-title');
+    expect(title.textContent).toBe('Sale <b>two</b>');
+    expect(title.className).toContain('truncate');
+    expect(title.querySelector('b')).toBeNull();
+    const description = screen.getByTestId('coupon-description');
+    expect(description.textContent).toBe('Line one\nLine two');
+    expect(description.className).toContain('line-clamp-3');
+    expect(title.getAttribute('dir')).toBe('auto');
+    expect(description.getAttribute('dir')).toBe('auto');
+    expect(title.parentElement?.className).toContain('flex-wrap');
+    expect(title.className).toContain('max-w-full');
+    expect(container.textContent).not.toContain('Spring sale');
+    expect(screen.getByRole('button', { name: 'cart.removeCoupon' })).toBeTruthy();
+  });
+
+  it('falls back to the first row when the page locale has none', () => {
+    render(<OrderSummary {...props({ coupon: { code: 'SPRING', type: 'percentage', discount: 10, translations: [translations[0]] } })} />);
+    expect(screen.getByTestId('coupon-title').textContent).toBe('Spring sale');
+  });
+
+  it('nothing extra without texts, or when the title just repeats the code', () => {
+    const { unmount } = render(<OrderSummary {...props({ coupon: { code: 'SPRING', type: 'percentage', discount: 10 } })} />);
+    expect(screen.queryByTestId('coupon-title')).toBeNull();
+    expect(screen.queryByTestId('coupon-description')).toBeNull();
+    const plain = screen.getByText('SPRING').parentElement?.innerHTML;
+    unmount();
+    render(<OrderSummary {...props({
+      coupon: { code: 'SPRING', type: 'percentage', discount: 10, translations: [{ locale: 'sv', title: ' spring ', description: '' }] },
+    })} />);
+    expect(screen.queryByTestId('coupon-title')).toBeNull();
+    expect(screen.queryByTestId('coupon-description')).toBeNull();
+    // Same markup as a coupon without texts: no layout shift.
+    expect(screen.getByText('SPRING').parentElement?.innerHTML).toBe(plain);
+  });
+});

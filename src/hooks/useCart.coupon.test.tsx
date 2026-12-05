@@ -25,6 +25,7 @@ function Probe() {
       <span data-testid="subtotal">{cart.subtotal}</span>
       <button data-testid="remove-first" onClick={() => void cart.removeItem(cart.items[0]?.id ?? '').catch(() => {})} />
       <span data-testid="store">{cart.storeId ?? ''}</span>
+      <span data-testid="translations">{cart.coupon?.translations ? JSON.stringify(cart.coupon.translations) : ''}</span>
       <span data-testid="notice">{cart.couponNotice ? `${cart.couponNotice.status}:${cart.couponNotice.code}` : ''}</span>
       <button data-testid="qty2" onClick={() => void cart.updateQuantity(cart.items[0]?.id ?? '', 2).catch(() => {})} />
       <button data-testid="qty1" onClick={() => void cart.updateQuantity(cart.items[0]?.id ?? '', 1).catch(() => {})} />
@@ -336,5 +337,83 @@ describe('useCart coupons', () => {
     fireEvent.click(screen.getByTestId('discard'));
     expect(text('pending')).toBe('');
     expect(localStorage.getItem(pendingCouponStorageKey('s1'))).toBeNull();
+  });
+});
+
+// ── M182b: the coupon's name / description rows travel with the coupon ──
+
+describe('useCart coupon translations', () => {
+  const ROWS = [
+    { locale: 'en', title: 'Spring sale', description: 'Ten percent off.' },
+    { locale: 'sv', title: 'Sale two', description: null },
+  ];
+  const answer = (over: Record<string, unknown> = {}) => ({
+    valid: true, type: 'PERCENTAGE', discount_kind: 'percentage', value: 10, discount_amount: 10, free_shipping: false, ...over,
+  });
+  const stored = () => JSON.parse(localStorage.getItem(couponStorageKey('s1')) ?? 'null') as { translations?: unknown; cartKey?: string } | null;
+
+  beforeEach(() => {
+    localStorage.clear();
+    api.mockReset();
+    window.history.replaceState(null, '', '/cart');
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify([LINE]));
+  });
+
+  it('validation keeps the rows, re-validation refreshes them, storage restores them', async () => {
+    api.mockResolvedValueOnce(answer({ translations: [...ROWS, { title: 'no locale' }, 'junk'] }));
+    const first = mount(ON);
+    await waitFor(() => expect(text('items')).toBe('1'));
+    fireEvent.click(screen.getByTestId('apply'));
+    await waitFor(() => expect(text('coupon')).toBe('TYPED'));
+    // Unusable rows are dropped; the rest is kept as sent.
+    expect(JSON.parse(text('translations') ?? '')).toEqual(ROWS);
+    expect(stored()?.translations).toEqual(ROWS);
+
+    // The cart changes: the re-validation answer replaces the rows.
+    const NEXT = [{ locale: 'en', title: 'Renamed', description: null }];
+    api.mockResolvedValueOnce(answer({ discount_amount: 20, translations: NEXT }));
+    fireEvent.click(screen.getByTestId('qty2'));
+    await waitFor(() => expect(stored()?.cartKey).toBe('p1:100:2'), { timeout: 3000 });
+    expect(JSON.parse(text('translations') ?? '')).toEqual(NEXT);
+    expect(stored()?.translations).toEqual(NEXT);
+
+    // An answer without the field (older API build) keeps the known rows.
+    api.mockResolvedValueOnce(answer({ discount_amount: 10 }));
+    fireEvent.click(screen.getByTestId('qty1'));
+    await waitFor(() => expect(stored()?.cartKey).toBe('p1:100:1'), { timeout: 3000 });
+    expect(validateCalls()).toHaveLength(3);
+    expect(JSON.parse(text('translations') ?? '')).toEqual(NEXT);
+    expect(stored()?.translations).toEqual(NEXT);
+
+    // Reload: the stored coupon comes back with its rows before any request.
+    first.unmount();
+    api.mockReset();
+    api.mockReturnValue(new Promise(() => {}));
+    mount(ON);
+    await waitFor(() => expect(text('coupon')).toBe('TYPED'));
+    expect(JSON.parse(text('translations') ?? '')).toEqual(NEXT);
+  });
+
+  it('a coupon stored before the field existed keeps working and is filled by the next validation', async () => {
+    localStorage.setItem(couponStorageKey('s1'), JSON.stringify({ code: 'OLD', discount: 10, type: 'percentage' }));
+    let release: (v: unknown) => void = () => {};
+    api.mockReturnValueOnce(new Promise((resolve) => { release = resolve; }));
+    mount(ON);
+    await waitFor(() => expect(text('coupon')).toBe('OLD'));
+    expect(text('translations')).toBe('');
+    expect(text('discount')).toBe('10');
+    await waitFor(() => expect(validateCalls()).toHaveLength(1), { timeout: 3000 });
+    release(answer({ translations: ROWS }));
+    await waitFor(() => expect(text('translations')).not.toBe(''));
+    expect(JSON.parse(text('translations') ?? '')).toEqual(ROWS);
+    expect(stored()?.translations).toEqual(ROWS);
+  });
+
+  it('a broken stored value is dropped, not trusted', async () => {
+    localStorage.setItem(couponStorageKey('s1'), JSON.stringify({ code: 'OLD', discount: 10, type: 'percentage', translations: 'x' }));
+    api.mockReturnValue(new Promise(() => {}));
+    mount(ON);
+    await waitFor(() => expect(text('coupon')).toBe('OLD'));
+    expect(text('translations')).toBe('');
   });
 });

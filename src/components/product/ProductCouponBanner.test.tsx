@@ -482,6 +482,74 @@ describe('ProductCouponBanner', () => {
     expect(screen.getByTestId('coupon-banner').querySelector('.line-through')?.textContent).toBe(SEK(80));
   });
 
+  // M182b: the coupon's name and description (store owner's plain text).
+  const ROWS = [
+    { locale: 'en', title: 'Summer sale', description: 'Twenty percent off <b>mugs</b>.' },
+    { locale: 'sv', title: 'Other locale', description: 'Other text' },
+  ];
+
+  it('pending link code: title and description from the preview answer, as text', async () => {
+    apiMock.mockResolvedValue(preview({ translations: ROWS }));
+    renderBanner();
+    await flush();
+    const banner = screen.getByTestId('coupon-banner');
+    expect(banner.textContent).toContain('product.couponPendingCheckout SUMMER20');
+    const title = screen.getByTestId('coupon-title');
+    expect(title.textContent).toBe('Summer sale');
+    expect(title.className).toContain('truncate');
+    const description = screen.getByTestId('coupon-description');
+    expect(description.textContent).toBe('Twenty percent off <b>mugs</b>.');
+    expect(description.querySelector('b')).toBeNull();
+    expect(description.className).toContain('line-clamp-3');
+    expect(title.getAttribute('dir')).toBe('auto');
+    expect(description.getAttribute('dir')).toBe('auto');
+    expect(banner.textContent).not.toContain('Other locale');
+  });
+
+  it('applied coupon: texts from the preview answer; before it lands, from the applied coupon', async () => {
+    cartValue = {
+      ...cartValue,
+      pendingCouponCode: null,
+      coupon: { code: 'SUMMER20', discount: 20, type: 'percentage', translations: [{ locale: 'en', title: 'Cart title', description: null }] },
+    };
+    // A cache written before the texts existed: static fields without them.
+    sessionStorage.setItem(couponPreviewKey('store-1', undefined, 'SUMMER20', 'p1'), JSON.stringify(preview()));
+    apiMock.mockResolvedValue(preview({ translations: ROWS }));
+    renderBanner();
+    expect(screen.getByTestId('coupon-banner').textContent).toContain('product.couponActive SUMMER20');
+    expect(screen.getByTestId('coupon-title').textContent).toBe('Cart title');
+    expect(screen.queryByTestId('coupon-description')).toBeNull();
+    await flush();
+    expect(screen.getByTestId('coupon-title').textContent).toBe('Summer sale');
+    expect(screen.getByTestId('coupon-description').textContent).toBe('Twenty percent off <b>mugs</b>.');
+  });
+
+  it('nothing extra without texts, with an empty list or a title that repeats the code', async () => {
+    apiMock.mockResolvedValue(preview());
+    const plain = renderBanner();
+    await flush();
+    expect(screen.queryByTestId('coupon-title')).toBeNull();
+    expect(screen.queryByTestId('coupon-description')).toBeNull();
+    const html = screen.getByTestId('coupon-banner').innerHTML;
+    plain.unmount();
+
+    sessionStorage.clear();
+    apiMock.mockResolvedValue(preview({ translations: [{ locale: 'en', title: 'summer20', description: '  ' }] }));
+    renderBanner();
+    await flush();
+    expect(screen.queryByTestId('coupon-title')).toBeNull();
+    expect(screen.queryByTestId('coupon-description')).toBeNull();
+    expect(screen.getByTestId('coupon-banner').innerHTML).toBe(html);
+  });
+
+  it('the muted "not applicable" note carries no texts', async () => {
+    apiMock.mockResolvedValue(preview({ applies: false, translations: ROWS }));
+    renderBanner();
+    await flush();
+    expect(screen.getByTestId('coupon-banner-na')).toBeTruthy();
+    expect(screen.queryByTestId('coupon-title')).toBeNull();
+  });
+
   it('nothing without a pending or applied code (no request)', async () => {
     cartValue = { ...cartValue, pendingCouponCode: null, coupon: null };
     const { container } = renderBanner();

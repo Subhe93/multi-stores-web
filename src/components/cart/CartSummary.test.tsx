@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CartSummary } from './CartSummary';
+import { CartCouponLine, CartSummary } from './CartSummary';
 
 // Cart drawer summary (M182): a free-shipping coupon has no line discount,
 // so the shipping row is where the shopper sees what the code gives.
@@ -51,5 +51,48 @@ describe('CartSummary shipping row', () => {
     render(<CartSummary {...base} freeShipping requiresShipping={false} />);
     expect(screen.queryByTestId('summary-free-shipping')).toBeNull();
     expect(screen.queryByText('cart.shipping')).toBeNull();
+  });
+});
+
+// M182b: the drawer's "Coupon applied" line carries the coupon's name and description.
+describe('CartCouponLine', () => {
+  afterEach(() => cleanup());
+
+  const translations = [
+    { locale: 'en', title: 'Spring sale', description: 'English text' },
+    { locale: 'sv', title: 'Sale two', description: '<i>Plain</i> text' },
+  ];
+
+  it('title next to the code, description under it, in the given locale, as text', () => {
+    render(<CartCouponLine code="SPRING" translations={translations} locale="sv" />);
+    const line = screen.getByTestId('cart-coupon-line');
+    expect(line.textContent).toContain('cart.couponApplied: SPRING');
+    expect(screen.getByTestId('coupon-title').textContent).toBe('Sale two');
+    expect(screen.getByTestId('coupon-title').className).toContain('truncate');
+    const description = screen.getByTestId('coupon-description');
+    expect(description.textContent).toBe('<i>Plain</i> text');
+    expect(description.querySelector('i')).toBeNull();
+    expect(description.className).toContain('line-clamp-3');
+    // Direction follows the text itself (a fallback row may be in another script).
+    expect(screen.getByTestId('coupon-title').getAttribute('dir')).toBe('auto');
+    expect(description.getAttribute('dir')).toBe('auto');
+    // A long code pushes the title to its own line instead of squeezing it away.
+    expect(screen.getByTestId('coupon-title').parentElement?.className).toContain('flex-wrap');
+    expect(screen.getByTestId('coupon-title').className).toContain('max-w-full');
+  });
+
+  it('falls back to the first row for a locale without one', () => {
+    render(<CartCouponLine code="SPRING" translations={translations} locale="de" />);
+    expect(screen.getByTestId('coupon-title').textContent).toBe('Spring sale');
+  });
+
+  it('only the code line without texts (absent, empty, title = code)', () => {
+    for (const rows of [undefined, [], [{ locale: 'sv', title: 'spring', description: null }]]) {
+      render(<CartCouponLine code="SPRING" translations={rows} locale="sv" />);
+      expect(screen.getByTestId('cart-coupon-line').textContent).toBe('cart.couponApplied: SPRING');
+      expect(screen.queryByTestId('coupon-title')).toBeNull();
+      expect(screen.queryByTestId('coupon-description')).toBeNull();
+      cleanup();
+    }
   });
 });

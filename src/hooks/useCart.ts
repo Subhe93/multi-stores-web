@@ -78,6 +78,7 @@ import {
   parseStoredCoupon,
   type AppliedCoupon,
 } from '@/lib/couponDiscount';
+import { parseCouponTranslations } from '@/lib/couponTexts';
 
 // ── Types ──────────────────────────────────────────────
 
@@ -1388,6 +1389,8 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
         /** Optional: targeted product ids / flag when the API sends them. */
         product_ids?: unknown;
         targeted?: unknown;
+        /** Name / description rows per locale (M182b); absent from older APIs. */
+        translations?: unknown;
       }>('/promotions/validate-coupon', {
         method: 'POST',
         body: JSON.stringify({
@@ -1426,6 +1429,8 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
             : kind && lineTotals.length > 0
               ? inferTargeted(kind, value, amount, subtotalNow)
               : undefined;
+      // Shown next to the code; the text is picked per locale at render time.
+      const translations = parseCouponTranslations(validation.translations);
       return {
         code,
         discount,
@@ -1435,6 +1440,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
         cartKey: couponCartKey(lines),
         ...(targeted !== undefined ? { targeted } : {}),
         ...(productIds && productIds.length > 0 ? { productIds } : {}),
+        ...(translations ? { translations } : {}),
       };
     },
     [storeId, marketKey, marketPreview],
@@ -1550,7 +1556,9 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
           // Removed or replaced meanwhile: the newer state wins.
           if (couponRef.current?.code !== code) return;
           revalidateRetryRef.current = null;
-          commitCoupon(next);
+          // An answer without the texts (older API build) keeps the known ones.
+          const known = couponRef.current?.translations;
+          commitCoupon(next.translations === undefined && known ? { ...next, translations: known } : next);
         } catch (err) {
           if (couponRef.current?.code !== code) return;
           const kind = classifyCouponError(err);

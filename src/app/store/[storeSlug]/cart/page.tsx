@@ -29,6 +29,7 @@ import { ReverseChargeCartHint } from '@/components/cart/ReverseChargeCartHint';
 import { useCodedApiError } from '@/lib/useApiError';
 import { CouponAutoApplyNotice } from '@/components/checkout/CouponAutoApplyNotice';
 import { couponDiscount } from '@/lib/couponDiscount';
+import { CouponChipLabel } from '@/components/cart/CouponTexts';
 import { insufficientStockAvailable, lineQuantityCap } from '@/lib/productQuantity';
 import { useCartQuote } from '@/hooks/useCartQuote';
 import { migrationDropMessageKey } from '@/lib/guestCart';
@@ -576,14 +577,14 @@ export default function StoreCartPage() {
                     </button>
                   </div>
                 ) : coupon?.code ? (
-                  <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-md px-3 py-2 mb-3">
-                    <div className="flex items-center gap-2">
-                      <Tag className="w-3.5 h-3.5 text-green-600" />
-                      <span className="text-sm font-medium text-green-700">{coupon.code}</span>
+                  <div className="flex items-center justify-between gap-2 bg-green-50 border border-green-200 rounded-md px-3 py-2 mb-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Tag className="w-3.5 h-3.5 text-green-600 shrink-0" />
+                      <CouponChipLabel code={coupon.code} translations={coupon.translations} />
                     </div>
                     <button
                       onClick={() => removeCoupon()}
-                      className="size-11 -me-3 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
+                      className="size-11 -me-3 shrink-0 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
                       aria-label={t('cart.removeCoupon')}
                     >
                       <X className="w-3.5 h-3.5" />

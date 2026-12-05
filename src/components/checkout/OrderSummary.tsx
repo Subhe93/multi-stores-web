@@ -18,6 +18,8 @@ import { PersonalizationSummary, type SummaryDisplayLine } from '@/components/ca
 import { hasPersonalizationGroups } from '@multi-stores/core/personalization';
 import { useBuyerType } from '@/hooks/useBuyerType';
 import { useDisplayPrice } from '@/hooks/useDisplayPrice';
+import { CouponChipLabel } from '@/components/cart/CouponTexts';
+import type { CouponTranslation } from '@/lib/couponTexts';
 
 // ── Order summary (checkout side panel) ──────────────────────────────────────
 // Shared by the classic checkout (read-only line items) and the Kustom-first
@@ -54,7 +56,7 @@ export interface OrderSummaryProps {
   discount: number;
   total: number;
   currency: string;
-  coupon: { code: string; type: string; discount: number; freeShipping?: boolean } | null;
+  coupon: { code: string; type: string; discount: number; freeShipping?: boolean; translations?: CouponTranslation[] } | null;
   couponCode: string;
   setCouponCode: (v: string) => void;
   couponLoading: boolean;
@@ -325,15 +327,15 @@ export function OrderSummary({
       <div className="border-t border-gray-200 pt-4 space-y-1">
         {/* Coupon input */}
         {coupon?.code ? (
-          <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-md px-3 py-2 mb-3">
-            <div className="flex items-center gap-2">
-              <Tag className="w-3.5 h-3.5 text-green-600" />
-              <span className="text-sm font-medium text-green-700">{coupon.code}</span>
+          <div className="flex items-center justify-between gap-2 bg-green-50 border border-green-200 rounded-md px-3 py-2 mb-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <Tag className="w-3.5 h-3.5 text-green-600 shrink-0" />
+              <CouponChipLabel code={coupon.code} translations={coupon.translations} />
             </div>
             <button
               type="button"
               onClick={onRemoveCoupon}
-              className="text-gray-400 hover:text-red-500 transition-colors"
+              className="shrink-0 text-gray-400 hover:text-red-500 transition-colors"
               aria-label={t('cart.removeCoupon')}
             >
               <X className="w-3.5 h-3.5" />

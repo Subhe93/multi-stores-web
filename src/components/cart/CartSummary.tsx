@@ -4,9 +4,45 @@ import { useTranslations } from 'next-intl';
 import { formatPrice } from '@/lib/format';
 import type { B2bNetTotals, TaxLine, TaxPricingMode } from '@/lib/tax';
 import { useBuyerType } from '@/hooks/useBuyerType';
+import { useStorePrimaryLocale } from '@/hooks/useStorePrimaryLocale';
+import { couponTexts, type CouponTranslation } from '@/lib/couponTexts';
 import { TaxLineRows } from './TaxLineRows';
 import { TaxIncludedSummary } from './TaxIncludedSummary';
 import { ReverseChargeCartHint } from './ReverseChargeCartHint';
+
+/**
+ * "Coupon applied: CODE" line above the drawer summary, with the coupon's
+ * name next to the code and its description under it (M182b). Both are the
+ * store owner's plain text; a coupon without them renders the code line only.
+ */
+export function CartCouponLine({
+  code,
+  translations,
+  locale,
+}: {
+  code: string;
+  translations?: readonly CouponTranslation[] | null;
+  locale?: string;
+}) {
+  const t = useTranslations('cart');
+  const primaryLocale = useStorePrimaryLocale();
+  const { title, description } = couponTexts(translations, code, locale, primaryLocale);
+  return (
+    <div className="text-xs" data-testid="cart-coupon-line">
+      <div className="flex items-center justify-between">
+        <span className="text-green-600 font-medium flex flex-wrap items-baseline gap-x-1.5 min-w-0">
+          <span className="shrink-0">{t('couponApplied')}: {code}</span>
+          {title && (
+            <span dir="auto" className="font-normal truncate max-w-full" title={title} data-testid="coupon-title">{title}</span>
+          )}
+        </span>
+      </div>
+      {description && (
+        <p dir="auto" className="text-gray-500 line-clamp-3 break-words mt-0.5" data-testid="coupon-description">{description}</p>
+      )}
+    </div>
+  );
+}
 
 interface CartSummaryProps {
   subtotal: number;

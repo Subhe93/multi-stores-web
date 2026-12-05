@@ -12,6 +12,7 @@
 // the server's amount or a proportional estimate of it.
 
 import { roundMoney2 } from '@/lib/couponDiscount';
+import { parseCouponTranslations, type CouponTranslation } from '@/lib/couponTexts';
 
 /** POST /promotions/coupon-preview response (API `CouponPreview`). */
 export interface CouponPreview {
@@ -37,6 +38,11 @@ export interface CouponPreview {
   min_met: boolean | null;
   /** Server discount on `line_amount` (market currency), when computable. */
   discount_amount: number | null;
+  /**
+   * Name / description rows per locale (M182b), shown in the banner; the
+   * text is picked at render time. Absent from older API answers and caches.
+   */
+  translations?: CouponTranslation[];
 }
 
 /** The fields that do not depend on the line / cart figures. */
@@ -104,6 +110,7 @@ export function staticOf(p: CouponPreview): CouponPreviewStatic {
     ...(p.below_cost === true ? { below_cost: true } : {}),
     min_amount: p.min_amount,
     min_quantity: p.min_quantity,
+    ...(p.translations ? { translations: p.translations } : {}),
   };
 }
 
@@ -129,6 +136,8 @@ export function parsePreviewStatic(raw: unknown): CouponPreviewStatic | null {
   if (s.below_cost !== undefined && s.below_cost !== null && typeof s.below_cost !== 'boolean') return null;
   if (s.discount_kind === 'percentage' && !isNum(s.percent)) return null;
   if (s.discount_kind === 'fixed' && !isNum(s.amount)) return null;
+  // Optional texts: unusable rows are dropped, they never reject the block.
+  const translations = parseCouponTranslations(s.translations);
   return {
     code: s.code,
     discount_kind: s.discount_kind,
@@ -139,6 +148,7 @@ export function parsePreviewStatic(raw: unknown): CouponPreviewStatic | null {
     ...(s.below_cost === true ? { below_cost: true } : {}),
     min_amount: s.min_amount,
     min_quantity: s.min_quantity,
+    ...(translations ? { translations } : {}),
   };
 }
 

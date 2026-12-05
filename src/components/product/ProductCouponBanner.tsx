@@ -22,6 +22,8 @@ import { api } from '@/lib/api';
 import { availableLines, sumLineTotals } from '@/lib/cartAvailability';
 import { formatPrice } from '@/lib/format';
 import { productRequiresShipping } from '@/lib/requiresShipping';
+import { useStorePrimaryLocale } from '@/hooks/useStorePrimaryLocale';
+import { couponTexts } from '@/lib/couponTexts';
 import {
   classifyPreviewError,
   COUPON_PREVIEW_RETRY_MS,
@@ -57,6 +59,7 @@ export function ProductCouponBanner({ className }: { className?: string }) {
   const t = useTranslations();
   const state = useOptionalProductPageState();
   const cart = useCart();
+  const primaryLocale = useStorePrimaryLocale();
 
   const pendingCode = cart.pendingCouponCode || null;
   const appliedCode = cart.coupon?.code || null;
@@ -217,6 +220,15 @@ export function ProductCouponBanner({ className }: { className?: string }) {
   // instead of "is deducted at checkout" followed by a second line.
   const pendingFreeShippingOnly = pendingOnly && view.kind === 'free_shipping' && freeShipping;
 
+  // The coupon's name and description (store owner's plain text): from the
+  // preview answer, else from the applied coupon the cart already holds.
+  const texts = couponTexts(
+    entry.static?.translations ?? (isApplied ? cart.coupon?.translations : undefined),
+    view.code,
+    locale,
+    primaryLocale,
+  );
+
   return (
     <div
       role="status"
@@ -226,6 +238,9 @@ export function ProductCouponBanner({ className }: { className?: string }) {
       <div className="flex items-start gap-2 min-w-0">
         <Tag className="w-3.5 h-3.5 text-green-600 mt-0.5 shrink-0" aria-hidden="true" />
         <div className="flex flex-col gap-0.5 text-sm text-green-700 min-w-0">
+          {texts.title && (
+            <span dir="auto" className="font-medium truncate" title={texts.title} data-testid="coupon-title">{texts.title}</span>
+          )}
           <span>
             {t.rich(pendingFreeShippingOnly ? 'product.couponPendingFreeShipping' : pendingOnly ? 'product.couponPendingCheckout' : 'product.couponActive', {
               code: view.code,
@@ -246,6 +261,9 @@ export function ProductCouponBanner({ className }: { className?: string }) {
             <span>{t('product.couponMinQuantity', { count: view.minQuantity })}</span>
           )}
           {freeShipping && !pendingFreeShippingOnly && <span>{t('product.couponFreeShipping')}</span>}
+          {texts.description && (
+            <span dir="auto" className="text-xs text-gray-600 line-clamp-3 break-words" data-testid="coupon-description">{texts.description}</span>
+          )}
         </div>
       </div>
       <button
