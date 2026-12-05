@@ -442,7 +442,7 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
 
   const publishedSections = template?.snapshot?.sections;
   // M180: the product's content sections, placed at the template's slot (or
-  // after its last section). Only inside a published template, never on a
+  // under its last product section). Only inside a published template, never on a
   // focused storefront; without content the template keeps its sections
   // (a slot row is dropped, nothing else changes).
   const contentSections = focus ? [] : productContentSections(pageContent?.sections);

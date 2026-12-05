@@ -318,9 +318,9 @@ describe('app on', () => {
     expect(getProductPageContent).toHaveBeenCalledWith('demo', 'halsband', 'sv', undefined);
   });
 
-  it('no slot: the content follows the last template section', async () => {
+  it('no slot: the content sits under the product, above the products row', async () => {
     await renderPage();
-    expect(order()).toEqual(['m1', 'm2', 'c1', 'c2']);
+    expect(order()).toEqual(['m1', 'c1', 'c2', 'm2']);
     expect(seen.sections!.map((s) => s.sort_order)).toEqual([0, 1, 2, 3]);
   });
 
@@ -333,8 +333,8 @@ describe('app on', () => {
 
   it('content passes the link rewriter and the preload together with the template', async () => {
     await renderPage();
-    expect(seen.rewritten!.map((s) => s.id)).toEqual(['m1', 'm2', 'c1', 'c2']);
-    expect(seen.preloaded!.map((s) => s.id)).toEqual(['m1', 'm2', 'c1', 'c2']);
+    expect(seen.rewritten!.map((s) => s.id)).toEqual(['m1', 'c1', 'c2', 'm2']);
+    expect(seen.preloaded!.map((s) => s.id)).toEqual(['m1', 'c1', 'c2', 'm2']);
   });
 
   it('an h1 choice in content reaches the renderer as h2', async () => {
@@ -419,9 +419,9 @@ describe('app on, reviews on (decision D1)', () => {
     state.store = BOTH_ON;
   });
 
-  it('monolith template with content: reviews are appended after the content', async () => {
+  it('monolith template with content: reviews are appended after the template', async () => {
     const html = await renderPage();
-    expect(order()).toEqual(['m1', 'm2', 'c1', 'c2']);
+    expect(order()).toEqual(['m1', 'c1', 'c2', 'm2']);
     expect(reviewsSlot()).toBe('append');
     expect(html.match(/data-product-reviews/g) ?? []).toHaveLength(1);
     expect(html.indexOf('data-product-reviews')).toBeGreaterThan(html.indexOf('data-testid="sections"'));

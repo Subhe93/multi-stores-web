@@ -97,8 +97,39 @@ describe('rule 2: a root slot is replaced by the content', () => {
 });
 
 describe('rule 3: no slot', () => {
-  it('appends the content after the last root section', () => {
+  it('places the content under the product, above a products row', () => {
     const template = [sec('t1', 'product-page', 0), sec('t2', 'featured-products', 4)];
+    expect(shape(composeProductSections(template, CONTENT))).toEqual(['t1@0', 'c1@1', 'c2@2', 't2@3']);
+  });
+
+  it('goes after the last product block, a product slider does not count', () => {
+    const template = [
+      sec('row', 'layout-row', 0),
+      sec('g', 'product-gallery', 0, { parent_id: 'row' }),
+      sec('faq', 'product-faq', 1),
+      sec('rel', 'product-slider', 2),
+      sec('txt', 'rich-text', 3),
+    ];
+    expect(shape(composeProductSections(template, CONTENT))).toEqual(['row@0', 'faq@1', 'c1@2', 'c2@3', 'rel@4', 'txt@5', 'g<row']);
+  });
+
+  it('a container holding product blocks counts as a product row', () => {
+    const template = [
+      sec('row', 'layout-row', 0),
+      sec('col', 'layout-column', 0, { parent_id: 'row' }),
+      sec('buy', 'product-buy', 0, { parent_id: 'col' }),
+      sec('rel', 'product-slider', 1),
+    ];
+    expect(shape(composeProductSections(template, CONTENT)).slice(0, 4)).toEqual(['row@0', 'c1@1', 'c2@2', 'rel@3']);
+  });
+
+  it('a hidden product block is not a position', () => {
+    const template = [sec('t1', 'product-page', 0), sec('rel', 'product-slider', 1), sec('h', 'product-faq', 2, { is_hidden: true })];
+    expect(shape(composeProductSections(template, CONTENT))).toEqual(['t1@0', 'c1@1', 'c2@2', 'rel@3', 'h@4']);
+  });
+
+  it('a template without a product section gets the content at the end', () => {
+    const template = [sec('t1', 'rich-text', 0), sec('t2', 'featured-products', 4)];
     expect(shape(composeProductSections(template, CONTENT))).toEqual(['t1@0', 't2@1', 'c1@2', 'c2@3']);
   });
 });
@@ -108,7 +139,7 @@ describe('rule 4: numbering and root rows', () => {
     const template = [sec('t1', 'product-page', 3), sec('t2', 'rich-text', 9)];
     const content = [sec('c2', 'faq-list', 8), sec('c1', 'rich-text', 2, { parent_id: undefined })];
     const out = composeProductSections(template, content);
-    expect(shape(out)).toEqual(['t1@0', 't2@1', 'c1@2', 'c2@3']);
+    expect(shape(out)).toEqual(['t1@0', 'c1@1', 'c2@2', 't2@3']);
     for (const id of ['c1', 'c2']) expect(out.find((s) => s.id === id)?.parent_id).toBeNull();
   });
 

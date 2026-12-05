@@ -124,6 +124,36 @@ export function hasProductContent(content: ProductPageContent | null | undefined
 
 const isSlot = (s: { section_key: string }) => s.section_key === PRODUCT_CONTENT_SLOT_KEY;
 
+// Sections that list other products or are not part of the product itself,
+// although their key starts with `product-`.
+const NOT_PRODUCT_SECTION_KEYS: readonly string[] = [PRODUCT_CONTENT_SLOT_KEY, 'product-slider', 'product-listing'];
+
+/** Whether a section shows a part of the product itself (product page / product blocks). */
+export function isProductSectionKey(key: unknown): boolean {
+  if (typeof key !== 'string') return false;
+  if (key === 'add-to-cart') return true;
+  return key.startsWith('product-') && !NOT_PRODUCT_SECTION_KEYS.includes(key);
+}
+
+/** Ids of the root rows that are a product section or hold one at any depth. */
+function productRootIds(sections: readonly SectionInstance[]): Set<string> {
+  const parentOf = new Map<string, string | null>();
+  for (const s of sections) parentOf.set(s.id, s.parent_id ?? null);
+  const out = new Set<string>();
+  for (const s of sections) {
+    if (!isProductSectionKey(s.section_key) || s.is_hidden === true) continue;
+    let id = s.id;
+    // Walk up to the root row; the step cap guards against a parent cycle.
+    for (let step = 0; step < 32; step++) {
+      const parent = parentOf.get(id);
+      if (parent === null || parent === undefined || !parentOf.has(parent)) break;
+      id = parent;
+    }
+    out.add(id);
+  }
+  return out;
+}
+
 /**
  * The sections of a product page: the published template with the product's
  * content placed at the slot.
@@ -132,7 +162,10 @@ const isSlot = (s: { section_key: string }) => s.section_key === PRODUCT_CONTENT
  *    untouched (a template without a slot is returned as it is).
  * 2. A root slot: the first one is replaced by the content sections; every
  *    other slot row (a second one, a nested one) is removed.
- * 3. No root slot: the content is appended after the last root section.
+ * 3. No root slot: the content goes right after the last root section that
+ *    is a product section or holds one (a container with product blocks),
+ *    so it sits under the product and above rows such as related products.
+ *    A template without any product section gets the content at the end.
  * 4. With content, root rows are renumbered 0..n-1 and the content rows are
  *    root rows (`parent_id` null). Nested template rows keep their parent.
  * 5. Content rows outside the allow-list are dropped and their heading
@@ -165,7 +198,15 @@ export function composeProductSections(
       filled = true;
     }
   }
-  if (!filled) roots.push(...placed);
+  if (!filled) {
+    const productRoots = productRootIds(own);
+    let after = -1;
+    roots.forEach((row, i) => {
+      if (productRoots.has(row.id)) after = i;
+    });
+    if (after === -1) roots.push(...placed);
+    else roots.splice(after + 1, 0, ...placed);
+  }
 
   const nested = own.filter((s) => (s.parent_id ?? null) !== null);
   return [...roots.map((s, i) => ({ ...s, sort_order: i })), ...nested];
