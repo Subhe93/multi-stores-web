@@ -59,6 +59,35 @@ export function parseCouponTranslations(raw: unknown): CouponTranslation[] | und
   return rows;
 }
 
+const ENTITIES: Record<string, string> = {
+  '&nbsp;': ' ',
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+};
+
+/**
+ * Plain text of a stored title or description. The dashboard description
+ * field is a rich-text editor, so the stored value can be HTML ("<p></p>"
+ * for an empty one). Block ends become line breaks, other tags are removed,
+ * the common entities are decoded, and a tag cut in half by the length cap is dropped. The result is still
+ * rendered as a text node.
+ */
+export function couponPlainText(raw: string): string {
+  return raw
+    .replace(/<br\s*\/?>|<\/(?:p|div|li|h[1-6]|blockquote)\s*>/gi, '\n')
+    .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+    .replace(/<\/?[a-zA-Z][^>]*$/, ' ')
+    .replace(/&(?:nbsp|amp|lt|gt|quot|apos|#39);/g, (m) => ENTITIES[m] ?? m)
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}
+
 const sameLocale = (a: string, b: string | null | undefined): boolean =>
   typeof b === 'string' && b.trim() !== '' && a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -80,8 +109,8 @@ export function couponTexts(
     rows.find((r) => sameLocale(r.locale, locale)) ??
     rows.find((r) => sameLocale(r.locale, primaryLocale)) ??
     rows[0];
-  const title = typeof row.title === 'string' ? row.title.trim() : '';
-  const description = typeof row.description === 'string' ? row.description.trim() : '';
+  const title = typeof row.title === 'string' ? couponPlainText(row.title) : '';
+  const description = typeof row.description === 'string' ? couponPlainText(row.description) : '';
   const repeatsCode = title.toLowerCase() === (code ?? '').trim().toLowerCase();
   return {
     title: title !== '' && !repeatsCode ? title : null,

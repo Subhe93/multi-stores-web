@@ -70,7 +70,7 @@ describe('CartCouponLine', () => {
     expect(screen.getByTestId('coupon-title').textContent).toBe('Sale two');
     expect(screen.getByTestId('coupon-title').className).toContain('truncate');
     const description = screen.getByTestId('coupon-description');
-    expect(description.textContent).toBe('<i>Plain</i> text');
+    expect(description.textContent).toBe('Plain text');
     expect(description.querySelector('i')).toBeNull();
     expect(description.className).toContain('line-clamp-3');
     // Direction follows the text itself (a fallback row may be in another script).

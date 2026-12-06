@@ -189,7 +189,7 @@ describe('OrderSummary coupon texts', () => {
     const { container } = render(<OrderSummary {...props({ coupon: { code: 'SPRING', type: 'percentage', discount: 10, translations } })} />);
     expect(screen.getByText('SPRING')).toBeTruthy();
     const title = screen.getByTestId('coupon-title');
-    expect(title.textContent).toBe('Sale <b>two</b>');
+    expect(title.textContent).toBe('Sale two');
     expect(title.className).toContain('truncate');
     expect(title.querySelector('b')).toBeNull();
     const description = screen.getByTestId('coupon-description');

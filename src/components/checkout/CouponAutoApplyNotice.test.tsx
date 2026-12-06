@@ -27,7 +27,7 @@ describe('CouponAutoApplyNotice texts', () => {
     expect(screen.getByText('cart.couponAutoApplied:spring')).toBeTruthy();
     expect(screen.getByTestId('coupon-title').textContent).toBe('Sale two');
     const description = screen.getByTestId('coupon-description');
-    expect(description.textContent).toBe('<u>Plain</u> text');
+    expect(description.textContent).toBe('Plain text');
     expect(description.querySelector('u')).toBeNull();
     expect(description.className).toContain('line-clamp-3');
     expect(screen.getByTestId('coupon-title').getAttribute('dir')).toBe('auto');

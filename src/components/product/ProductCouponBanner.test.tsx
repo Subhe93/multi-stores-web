@@ -498,7 +498,7 @@ describe('ProductCouponBanner', () => {
     expect(title.textContent).toBe('Summer sale');
     expect(title.className).toContain('truncate');
     const description = screen.getByTestId('coupon-description');
-    expect(description.textContent).toBe('Twenty percent off <b>mugs</b>.');
+    expect(description.textContent).toBe('Twenty percent off mugs.');
     expect(description.querySelector('b')).toBeNull();
     expect(description.className).toContain('line-clamp-3');
     expect(title.getAttribute('dir')).toBe('auto');
@@ -521,7 +521,7 @@ describe('ProductCouponBanner', () => {
     expect(screen.queryByTestId('coupon-description')).toBeNull();
     await flush();
     expect(screen.getByTestId('coupon-title').textContent).toBe('Summer sale');
-    expect(screen.getByTestId('coupon-description').textContent).toBe('Twenty percent off <b>mugs</b>.');
+    expect(screen.getByTestId('coupon-description').textContent).toBe('Twenty percent off mugs.');
   });
 
   it('nothing extra without texts, with an empty list or a title that repeats the code', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { couponTexts, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, parseCouponTranslations } from './couponTexts';
+import { couponPlainText, couponTexts, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, parseCouponTranslations } from './couponTexts';
 
 const ROWS = [
   { locale: 'en', title: 'Spring sale', description: 'Ten percent off everything.' },
@@ -45,9 +45,9 @@ describe('couponTexts', () => {
     expect(couponTexts([], 'X', 'en', 'en')).toEqual(none);
   });
 
-  it('keeps markup as plain characters (callers render text nodes)', () => {
+  it('drops markup and returns text only (callers render text nodes)', () => {
     const rows = [{ locale: 'en', title: '<b>Sale</b>', description: '<img src=x onerror=alert(1)>' }];
-    expect(couponTexts(rows, 'X', 'en')).toEqual({ title: '<b>Sale</b>', description: '<img src=x onerror=alert(1)>' });
+    expect(couponTexts(rows, 'X', 'en')).toEqual({ title: 'Sale', description: null });
   });
 });
 
@@ -92,5 +92,25 @@ describe('parseCouponTranslations', () => {
     expect(rows?.[1]).toEqual({ locale: 'sv', title: 'a'.repeat(MAX_TITLE_LENGTH - 1), description: 'Short' });
     expect(rows?.[2].title).toHaveLength(MAX_TITLE_LENGTH);
     expect(rows?.[2].description).toHaveLength(MAX_DESCRIPTION_LENGTH);
+  });
+});
+
+describe('couponPlainText', () => {
+  it('turns editor HTML into plain text', () => {
+    expect(couponPlainText('<p>Fri frakt</p><p>p&aring; <strong>allt</strong> &amp; mer</p>')).toBe('Fri frakt\np&aring; allt & mer');
+    expect(couponPlainText('<p></p>')).toBe('');
+    expect(couponPlainText('<p><br></p>')).toBe('');
+  });
+
+  it('keeps text that only looks like a tag and drops a tag cut in half', () => {
+    expect(couponPlainText('3 < 5 and 7 > 2')).toBe('3 < 5 and 7 > 2');
+    expect(couponPlainText('<p>Text</p><a href="https://exam')).toBe('Text');
+  });
+
+  it('hides an empty editor description and strips tags in couponTexts', () => {
+    const rows = [{ locale: 'sv', title: 'Free Shipping', description: '<p></p>' }];
+    expect(couponTexts(rows, 'CODE', 'sv')).toEqual({ title: 'Free Shipping', description: null });
+    const html = [{ locale: 'sv', title: 'Sale', description: '<p>Hej <em>du</em></p>' }];
+    expect(couponTexts(html, 'CODE', 'sv').description).toBe('Hej du');
   });
 });
