@@ -113,13 +113,20 @@ export function AbExperimentRuntime({ experimentId }: { experimentId: string }) 
 
     const timer = window.setTimeout(() => {
       if (!counted) return;
-      const missing = payload.targets.some((selector) => {
+      const absent = (selector: string): boolean => {
         try {
           return document.querySelector(selector) === null;
         } catch {
           return false;
         }
-      });
+      };
+      // A section id names one section, so each id target must exist. A
+      // section key names a kind of section, and code written for several
+      // templates lists alternative keys (the ready snippets do): the key
+      // targets are missing only when none of them is on the page.
+      const keyTargets = payload.targets.filter((t) => t.startsWith('[data-section-key'));
+      const otherTargets = payload.targets.filter((t) => !t.startsWith('[data-section-key'));
+      const missing = otherTargets.some(absent) || (keyTargets.length > 0 && keyTargets.every(absent));
       if (missing) sendAbEventOnce(slug, experimentId, 'target_missing');
     }, AB_TARGET_CHECK_MS);
 

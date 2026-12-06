@@ -219,6 +219,28 @@ describe('counting', () => {
     present.remove();
   });
 
+  it('no target_missing when one of several alternative section keys is on the page', async () => {
+    vi.useFakeTimers();
+    const present = document.createElement('div');
+    present.setAttribute('data-section-key', 'product-buy');
+    document.body.appendChild(present);
+    visit(payload({ targets: ['[data-section-key="product-buy"]', '[data-section-key="add-to-cart"]'] }), 'B');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(AB_TARGET_CHECK_MS + 20);
+    });
+    expect(events()).toEqual(['visitor']);
+    present.remove();
+  });
+
+  it('target_missing when no targeted section key is on the page', async () => {
+    vi.useFakeTimers();
+    visit(payload({ targets: ['[data-section-key="product-buy"]', '[data-section-key="add-to-cart"]'] }), 'B');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(AB_TARGET_CHECK_MS + 20);
+    });
+    expect(events()).toEqual(['visitor', 'target_missing']);
+  });
+
   it('no target_missing while every target is on the page, or after leaving', async () => {
     vi.useFakeTimers();
     const present = document.createElement('div');
