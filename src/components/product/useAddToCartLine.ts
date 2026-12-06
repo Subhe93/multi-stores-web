@@ -6,6 +6,7 @@ import { useCart, type CartCustomFieldDisplay } from '@/hooks/useCart';
 import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { afterAddDestination } from '@/lib/focusedStorefront';
+import { abRouterPush } from '@/lib/abTesting/navigation';
 import { buildLineMetadata, type LineSource } from '@/lib/cartLine';
 import type { GuestPersonalizationCheck } from '@/components/product/personalization/validateApi';
 import type { DesignedLine } from '@/components/designer/DesignerInline';
@@ -50,7 +51,8 @@ export function useAddToCartLine() {
     if (afterAdd === 'cart' || afterAdd === 'checkout') {
       // Both the personalization path and the designer path end here, so one
       // branch covers them. The toast is skipped: the page is leaving.
-      router.push(lp(afterAdd === 'cart' ? '/cart' : '/checkout'));
+      // M181: a plain router.push unless experiment JS ran on this page.
+      abRouterPush(router, lp(afterAdd === 'cart' ? '/cart' : '/checkout'));
       return;
     }
     if (timer.current) clearTimeout(timer.current);

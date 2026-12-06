@@ -78,6 +78,7 @@ import { readUnavailableError } from '@/lib/cartUnavailable';
 import { InvalidPersonalizationHint, hasInvalidPersonalization } from '@/components/cart/InvalidPersonalizationHint';
 import { availableLines } from '@/lib/cartAvailability';
 import { trackInitiateCheckout, trackingBody } from '@/lib/trackEvents';
+import { abCheckoutBody, abTrackCheckoutStarted } from '@/lib/abTesting/exposure';
 import {
   checkoutCountryOptions, checkoutPrefillCountry, normalizeShippableCountries, restrictToShippable,
   type ShippableCountries,
@@ -1265,6 +1266,9 @@ function CheckoutForm({
         ...(coupon?.code ? { coupon_code: coupon.code } : {}),
         ...(orderNotes ? { notes: orderNotes } : {}),
         ...trackingBody(),
+        // A/B experiments (M181): present only for a browser that was shown
+        // an experiment of this store; otherwise the body is unchanged.
+        ...abCheckoutBody(storeSlug),
       };
       const placeGuest = async (method: 'STRIPE' | 'COD') => {
         guestAttempt = true;
@@ -2353,7 +2357,9 @@ function CheckoutRouter() {
         name: item.title || item.name,
       })),
     });
-  }, [cartLoading, cartItems, cartTotal, cartTotalWithTax, cartCurrency]);
+    // A/B experiments (M181): a no-op without an exposure in this browser.
+    abTrackCheckoutStarted(storeSlug, lines.map((item) => item.customProductId || item.productId));
+  }, [cartLoading, cartItems, cartTotal, cartTotalWithTax, cartCurrency, storeSlug]);
 
   // Store flags of this visit; the payment config part is reloadable
   // (the store's Stripe route can change while the page is open).

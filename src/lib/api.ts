@@ -388,6 +388,21 @@ export const storefront = {
     );
   },
 
+  // M181 (store app `ab_testing`): the RUNNING experiment of one product
+  // page, or null. The answer is the same for every visitor (no cookie, no
+  // market, no locale), so it is one store-tagged cache entry per product.
+  // A preview link (private token) is read uncached. Called only for a store
+  // with the app on or for a well-formed preview token (the API answers a
+  // preview while the app is only available), so every other request of
+  // every other store makes no call.
+  getProductExperiment: async (slug: string, productSlug: string, previewToken?: string | null) =>
+    api<unknown>(
+      `/storefront/${slug}/products/${encodeURIComponent(productSlug)}/experiment${
+        previewToken ? `?preview_token=${encodeURIComponent(previewToken)}` : ''
+      }`,
+      previewToken ? { cache: 'no-store' } : await storefrontOpts(slug),
+    ),
+
   // M171 (store app `reviews`): approved reviews of a product, 10 per page,
   // plus the rating summary. A list read: cached on the store tag like every
   // other one (never the DRAFT-preview options of the product read). Page 1

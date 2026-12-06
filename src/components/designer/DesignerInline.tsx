@@ -30,6 +30,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCart, type CartCustomFieldDisplay } from '@/hooks/useCart';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { useApiError } from '@/lib/useApiError';
+import { abRouterPush } from '@/lib/abTesting/navigation';
 import {
   DEFAULT_ADJ,
   pickI18n,
@@ -847,7 +848,8 @@ export function DesignerSessionHost() {
           }
           requestProof(saved.id, display);
           onDone?.('saved');
-          router.push(lp('/cart'));
+          // M181: a plain router.push unless experiment JS ran on this page.
+          abRouterPush(router, lp('/cart'));
           return;
         }
         await onAddToCart({

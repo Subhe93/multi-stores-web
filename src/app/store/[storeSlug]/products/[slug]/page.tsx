@@ -58,6 +58,8 @@ import { matchedProductSlug, productRedirectSlug } from '@/lib/productRedirect';
 import { isReviewLocale } from '@/lib/storeLocales';
 import { pageLinkPrefix } from '@/lib/localePaths';
 import { collapseWhitespace, stripHtmlToText } from '@/lib/htmlText';
+import { AB_PREVIEW_PARAM, abPreviewToken, normalizeAbPayload, type AbStorefrontPayload } from '@/lib/abTesting/payload';
+import { AbExperiment } from '@/components/abTesting/AbExperiment';
 
 interface ProductDetailProps {
   params: Promise<{ storeSlug: string; slug: string }>;
@@ -149,7 +151,8 @@ export async function generateMetadata({
   const { storeSlug, slug: rawSlug } = await params;
   // Next hands the param percent-encoded; the API gets the decoded lookup form.
   const productSlug = routeSlug(rawSlug);
-  const { lang } = await searchParams;
+  const metaQuery = await searchParams;
+  const { lang } = metaQuery;
   try {
     const marketKey = await getRequestMarket();
     const [product, storeData] = await Promise.all([
@@ -201,7 +204,10 @@ export async function generateMetadata({
       alternates,
       // Owner preview of a DRAFT product: served to the owner only, never
       // indexable (the public answer is a 404).
-      ...(product.status === 'DRAFT' ? { robots: { index: false, follow: false } } : {}),
+      // A/B preview link (M181): a private URL, never indexable either.
+      ...(product.status === 'DRAFT' || abPreviewToken(metaQuery[AB_PREVIEW_PARAM]) !== null
+        ? { robots: { index: false, follow: false } }
+        : {}),
       openGraph,
       twitter: buildTwitterMeta({
         title: tr?.meta_title || tr?.title || undefined,
@@ -239,6 +245,10 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   // content; null with the app off or on a focused storefront (no read at
   // all), for a product without content and on any failure.
   let pageContent: ProductPageContent | null = null;
+  // M181 (store app `ab_testing`): the RUNNING experiment of this product,
+  // as answered by the API; null with the app off or on a focused storefront
+  // (no read at all), without an experiment and on any failure.
+  let abRaw: unknown = null;
   // Focused storefront (src/lib/focusedStorefront.ts): null for every other
   // store. Resolved from the store payload, before the product reads.
   let focus: Awaited<ReturnType<typeof requestFocusedStorefront>> = null;
@@ -256,7 +266,14 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
     // App off or focused storefront: no request, and the page below renders
     // exactly as it does without the feature.
     const contentOn = isAppEnabled(storeData, 'product_content') && !focus;
-    [product, template, shippingRates, reviews, pageContent] = await Promise.all([
+    // App off or focused storefront: no request and no markup. The answer
+    // is the same for every visitor (the variant is picked in the browser).
+    // A well-formed preview token is read with the app off too: the API
+    // answers a preview while the app is only AVAILABLE (contract 4.1), and
+    // null for every token it does not know.
+    const abPreview = abPreviewToken(query[AB_PREVIEW_PARAM]);
+    const abOn = (isAppEnabled(storeData, 'ab_testing') || abPreview !== null) && !focus;
+    [product, template, shippingRates, reviews, pageContent, abRaw] = await Promise.all([
       storefront.getProduct(storeSlug, productSlug, locale, marketKey) as Promise<ProductRecord>,
       storefront.getPublishedProductTemplate(storeSlug).catch(() => null) as Promise<{
         snapshot?: { sections?: SectionInstance[] };
@@ -279,6 +296,15 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
       contentOn
         ? withinTimeLimit(storefront.getProductPageContent(storeSlug, productSlug, locale, marketKey).catch(() => null))
         : Promise.resolve(null),
+      // One store-tagged read per product (a preview link: uncached). A
+      // failed or slow read gives the page without an experiment.
+      abOn
+        ? withinTimeLimit(
+            storefront
+              .getProductExperiment(storeSlug, productSlug, abPreview)
+              .catch(() => null),
+          )
+        : Promise.resolve(null),
     ]);
     storeCurrency = storeData?.currency || 'EUR';
   } catch (err) {
@@ -291,6 +317,11 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   // preview cookie only; everyone else got the 404 above): a sticky banner
   // on top, add-to-cart disabled by the client components via `status`.
   const draftPreview = product.status === 'DRAFT';
+
+  // M181: never on the owner's DRAFT preview. Null = the page renders
+  // exactly as it does without the feature.
+  const abPayload: AbStorefrontPayload | null =
+    abRaw && !draftPreview && !focus ? normalizeAbPayload(abRaw, storeSlug) : null;
 
   const requestNoindex = await getRequestNoindex();
 
@@ -512,6 +543,8 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
     ]);
     return (
       <div dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        {/* M181: first child, so the variant is picked above the product markup. */}
+        {abPayload && <AbExperiment payload={abPayload} />}
         {draftPreview && <ProductPreviewBanner storeSlug={storeSlug} />}
         {focus && <FocusedBackCapture />}
         {/* Markets app: translated slugs for the country switcher / banner. */}
@@ -627,6 +660,8 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
 
   return (
     <div className="container mx-auto px-4 py-6 lg:py-10" dir={locale === 'ar' ? 'rtl' : 'ltr'} {...surface(motion, 'product', true)}>
+      {/* M181: first child, so the variant is picked above the product markup. */}
+      {abPayload && <AbExperiment payload={abPayload} />}
       {draftPreview && <ProductPreviewBanner storeSlug={storeSlug} />}
       {focus && <FocusedBackCapture />}
       {/* Markets app: translated slugs for the country switcher / banner. */}

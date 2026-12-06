@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { trackingBody } from '@/lib/trackEvents';
+import { abCheckoutBody } from '@/lib/abTesting/exposure';
 import { readUnavailableError, unavailableRefKey, type UnavailableRef } from '@/lib/cartUnavailable';
 import { kustomRefusalReason, type KustomRefusalReason } from '@/lib/kustomRefusal';
 import { apiErrorCode } from '@/lib/checkoutPayment';
@@ -491,6 +492,9 @@ export function useKustomCheckout({
           // Meta browser ids for the server-side purchase event; the key is
           // omitted without consent / without a Meta pixel.
           ...trackingBody(),
+          // A/B experiments (M181): present only for a browser that was
+          // shown an experiment of this store; otherwise the body is unchanged.
+          ...abCheckoutBody(storeSlug),
         }),
       }),
     );

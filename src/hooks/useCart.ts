@@ -67,6 +67,7 @@ import {
   type GuestPersonalizationCheck,
 } from '@/components/product/personalization/validateApi';
 import { trackAddToCart } from '@/lib/trackEvents';
+import { abTrackAddToCart } from '@/lib/abTesting/exposure';
 import { useGuestCartDisplay } from '@/hooks/useGuestCartDisplay';
 import {
   classifyCouponError,
@@ -1156,8 +1157,11 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
         currency: storeCurrency || trackedMeta?.currency || 'EUR',
         quantity,
       });
+      // A/B experiments (M181): a no-op unless this browser was shown this
+      // product in an experiment (no request for every other add).
+      abTrackAddToCart(storeSlug, productId);
     },
-    [isAuthenticated, token, localeQuery, locale, ownerHeaders, storeCurrency, adoptServerCart]
+    [isAuthenticated, token, localeQuery, locale, ownerHeaders, storeCurrency, adoptServerCart, storeSlug]
   );
 
   // ── Update quantity ────────────────────────────────
