@@ -290,8 +290,8 @@ export interface ProductsPageParams {
   search?: string;
   /** The filtered listing also sends `name` (A to Z). */
   sort?: ListingApiSort | ExplorerSort;
-  /** Enhanced product card: asks the API for the card fields (`cardQuery`). */
-  card?: '1';
+  /** Enhanced product card: asks the API for the card fields (`cardQuery`); '2' = trimmed card (supplier_sync stores). */
+  card?: '1' | '2';
   /** Filtered listing only: shopper filters and the facet counts. */
   filters?: ApiFilterParams;
   facets?: '1';
@@ -343,7 +343,7 @@ export const storefront = {
     q.set('page', String(params.page));
     q.set('limit', String(params.limit));
     // After `limit`, before the market suffix: absent = the URL of before.
-    if (params.card === '1') q.set('card', '1');
+    if (params.card === '1' || params.card === '2') q.set('card', params.card);
     // Filtered listing only, after `card` (requests without them are unchanged).
     if (params.filters) {
       for (const [k, v] of Object.entries(params.filters)) if (v) q.set(k, v);

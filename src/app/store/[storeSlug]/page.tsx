@@ -9,7 +9,7 @@ import { buildHomeJsonLd } from '@/lib/pageJsonLd';
 import { Truck, RefreshCw, ShieldCheck, Star, ArrowRight, ChevronRight, FolderTree } from 'lucide-react';
 import { StoreProductCard } from '@/components/product/card/StoreProductCard';
 import { toCardExtras, type CardSourceRow } from '@/lib/productCard/model';
-import { cardQuery, readProductCard } from '@/lib/productCard/settings';
+import { cardQuery, readProductCard, unpagedLimitQuery } from '@/lib/productCard/settings';
 import { resolveTheme } from '@/themes/registry';
 import { SectionRenderer } from '@/themes/SectionRenderer';
 import { storeMotionOf } from '@/themes/creative/creativeAttrs';
@@ -50,6 +50,8 @@ interface Store {
   market?: MarketRoute | null;
   theme_key?: string;
   theme_customizations?: ThemeCustomizations;
+  /** Enabled store apps (raw block). */
+  apps?: unknown;
   language_config?: {
     primary_locale?: string;
     secondary_locales?: string[];
@@ -248,7 +250,7 @@ export default async function StoreHomePage({ params, searchParams }: HomeProps)
   ) : null;
 
   // Product card settings of the store (null = the classic card, classic requests).
-  const cardSettings = readProductCard(store.theme_customizations);
+  const cardSettings = readProductCard(store.theme_customizations, store.apps);
 
   // If the creator has published a v2 home, render it through the active theme.
   // CSS variables for the theme are already injected by the parent layout.
@@ -266,6 +268,7 @@ export default async function StoreHomePage({ params, searchParams }: HomeProps)
       fallbackLocale: linkFallbackLocale,
       marketRef: marketKey,
       card: cardSettings,
+      apps: store.apps,
     });
     return (
       <>
@@ -289,7 +292,7 @@ export default async function StoreHomePage({ params, searchParams }: HomeProps)
   // it is not fetched there. Same request as before; still the whole
   // catalogue (`featured` is not a filter of the API).
   const products = (await storefront
-    .getProducts(storeSlug, { featured: 'true', locale, ...cardQuery(cardSettings) }, marketKey)
+    .getProducts(storeSlug, { featured: 'true', locale, ...cardQuery(cardSettings, store.apps), ...unpagedLimitQuery(store.apps) }, marketKey)
     .catch(() => [])) as Product[];
 
   // Pick the resolved translation for a collection in the active locale.

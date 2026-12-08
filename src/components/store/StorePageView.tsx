@@ -321,7 +321,8 @@ export async function StorePageView({ storeSlug, pageSlug, lang, data, path }: S
       fallbackLocale: productLinkFallbackLocale(store?.language_config?.primary_locale, store?.market),
       marketRef: await getRequestMarket(),
       // Product rows of the page carry the card fields when the store has card settings.
-      card: readProductCard((store as { theme_customizations?: unknown } | null | undefined)?.theme_customizations),
+      card: readProductCard((store as { theme_customizations?: unknown; apps?: unknown } | null | undefined)?.theme_customizations, (store as { apps?: unknown } | null | undefined)?.apps),
+      apps: (store as { apps?: unknown } | null | undefined)?.apps,
     });
     const tr =
       v2.snapshot.page.translations.find((x) => x.locale === locale) ||

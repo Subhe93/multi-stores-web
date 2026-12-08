@@ -169,7 +169,7 @@ export function ListingExplorer({
       const marketRef = marketKey ? (marketPreview ? { key: marketKey, preview: true as const } : { key: marketKey }) : undefined;
       const res = await storefront.getProductsPage(
         init.storeSlug,
-        explorerPageParams({ locale, baseCollection: init.baseCollection, state: s, card: init.card, page, limit }),
+        explorerPageParams({ locale, baseCollection: init.baseCollection, state: s, card: init.card, cardPayload: init.cardPayload, page, limit }),
         marketRef,
       );
       return {
@@ -179,7 +179,7 @@ export function ListingExplorer({
         facets: res.facets ?? null,
       };
     },
-    [init.local, init.storeSlug, init.baseCollection, init.card, locale, marketKey, marketPreview, toCard],
+    [init.local, init.storeSlug, init.baseCollection, init.card, init.cardPayload, locale, marketKey, marketPreview, toCard],
   );
 
   const stickyTop = useRef(0);

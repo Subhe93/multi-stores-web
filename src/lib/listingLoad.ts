@@ -26,7 +26,15 @@ export async function loadListing<T>(
     /**
      * Today's request of the route (legacy mode sends exactly this). A route
      * of a store with card settings adds `card: '1'` last (`cardQuery`); the
-     * first page then asks for it too. The probe never does: it only counts.
+     * first page then asks for it too. The probe of such a store never
+     * does: it only counts.
+     * A store with the supplier_sync app sends `card: '2'` and a `limit`
+     * (`unpagedLimitQuery`), which only the legacy request carries. Its
+     * probe asks for the trimmed card too (the one probed product would
+     * otherwise be read with all its variants), and a failed probe does not
+     * fall back to the legacy request: that request is capped for such a
+     * store, so it would render the first 100 products of a large catalogue
+     * as if they were all of it. The paged request is made instead.
      */
     queryParams: Record<string, string>;
     /** The URL `?sort=` value. */
@@ -51,21 +59,25 @@ export async function loadListing<T>(
   if (queryParams.creator_category) request.creator_category = queryParams.creator_category;
   if (queryParams.search) request.search = queryParams.search;
 
+  const trimmed = queryParams.card === '2';
   let probe;
   try {
-    probe = await storefront.getProductsPage(slug, { ...request, page: 1, limit: 1 }, market);
+    probe = await storefront.getProductsPage(slug, { ...request, page: 1, limit: 1, ...(trimmed ? { card: '2' as const } : {}) }, market);
   } catch {
-    return legacy();
+    if (!trimmed) return legacy();
+    probe = null;
   }
-  // An older API ignored `page` and answered the full list: use it as is.
-  if (probe.legacy) return { mode: 'legacy', products: probe.items as T[] };
-  if (probe.total <= LISTING_SERVER_THRESHOLD) return legacy();
+  if (probe) {
+    // An older API ignored `page` and answered the full list: use it as is.
+    if (probe.legacy) return { mode: 'legacy', products: probe.items as T[] };
+    if (probe.total <= LISTING_SERVER_THRESHOLD) return legacy();
+  }
 
   const apiSort = listingApiSort(sort);
   if (apiSort) request.sort = apiSort;
   const first = await storefront.getProductsPage(
     slug,
-    { ...request, page, limit: LISTING_PAGE_SIZE, ...(queryParams.card === '1' ? { card: '1' as const } : {}) },
+    { ...request, page, limit: LISTING_PAGE_SIZE, ...(queryParams.card === '1' || queryParams.card === '2' ? { card: queryParams.card } : {}) },
     market,
   );
   if (first.legacy) return { mode: 'legacy', products: first.items as T[] };

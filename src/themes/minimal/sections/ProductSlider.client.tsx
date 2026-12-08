@@ -19,9 +19,10 @@ import { useDisplayPrice } from '@/hooks/useDisplayPrice';
 import { useMarket } from '@/hooks/useMarket';
 import { productLinkFallbackLocale, productLinkSlug } from '@/lib/productPaths';
 import { useProductCardSettings } from '@/hooks/useProductCard';
+import { useStoreApps } from '@/hooks/useStoreApps';
 import { StoreProductCard } from '@/components/product/card/StoreProductCard';
 import { cardExtrasOf, type CardSourceRow } from '@/lib/productCard/model';
-import { cardQuery } from '@/lib/productCard/settings';
+import { cardQuery, hasSupplierSync } from '@/lib/productCard/settings';
 import { headingTag, textTag } from './_shared/headingLevel';
 import { Heading } from './_shared/Heading';
 import { MotionText } from '../../creative/primitives/Motion';
@@ -90,6 +91,7 @@ export function ProductSlider({ settings, content, locale, primaryLocale, storeS
   // Enhanced product card (store opt-in): the list asks for the card fields
   // and the cards go through the dispatcher. null = everything as today.
   const cardSettings = useProductCardSettings();
+  const supplierSync = hasSupplierSync(useStoreApps());
   const wantsCard = cardSettings !== null;
 
   // Keyed by the request it answers, like FeaturedProducts: server-preloaded
@@ -108,7 +110,7 @@ export function ProductSlider({ settings, content, locale, primaryLocale, storeS
     if (loadedKeyRef.current === requestKey) return;
     let cancelled = false;
     const marketRef = marketKey ? (marketPreview ? { key: marketKey, preview: true as const } : { key: marketKey }) : undefined;
-    const params = { ...productSliderParams({ locale, limit, filter }), ...cardQuery(cardSettings) };
+    const params = { ...productSliderParams({ locale, limit, filter }), ...cardQuery(cardSettings, supplierSync) };
     const settle = (list: ProductRow[]) => {
       if (cancelled) return;
       loadedKeyRef.current = requestKey;
@@ -121,7 +123,7 @@ export function ProductSlider({ settings, content, locale, primaryLocale, storeS
     return () => {
       cancelled = true;
     };
-  }, [requestKey, storeSlug, locale, limit, filter, marketKey, marketPreview, cardSettings]);
+  }, [requestKey, storeSlug, locale, limit, filter, marketKey, marketPreview, cardSettings, supplierSync]);
 
   const c = currency || 'EUR';
   // b2b app: company view shows net amounts.

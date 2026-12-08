@@ -54,6 +54,13 @@ export interface ProductCardSettings {
   low_stock_threshold: number;
   badge: CardBadge;
   quick_add: boolean;
+  /**
+   * Card payload the store's product lists ask for. Absent = `card=1` (the
+   * full rows, as always). '2' = the trimmed card of a store with the
+   * supplier_sync app (`card_summary` instead of the variant list); set by
+   * `readProductCard` only, never stored.
+   */
+  payload?: '2';
 }
 
 function oneOf<T extends string>(set: readonly T[], v: unknown, fallback: T): T {
@@ -89,18 +96,58 @@ export function resolveProductCard(stored: unknown): ProductCardSettings | null 
  * The store's card settings from its `theme_customizations` (any shape), or
  * null when the store did not opt in.
  */
-export function readProductCard(customizations: unknown): ProductCardSettings | null {
+export function readProductCard(customizations: unknown, apps?: unknown): ProductCardSettings | null {
   if (!isRecord(customizations) || !isRecord(customizations.product)) return null;
-  return resolveProductCard(customizations.product.card);
+  const settings = resolveProductCard(customizations.product.card);
+  // Without the app the object is returned as resolved (no `payload` key).
+  return settings && hasSupplierSync(apps) ? { ...settings, payload: '2' } : settings;
+}
+
+/**
+ * The store's `apps` block (raw or normalized) has the supplier_sync app on.
+ * Such a store's catalogue is large: its lists ask for trimmed cards and
+ * never for an unbounded list.
+ */
+export function hasSupplierSync(apps: unknown): boolean {
+  return isRecord(apps) && isRecord(apps.supplier_sync) && apps.supplier_sync.enabled === true;
+}
+
+/** The API's cap of one product list answer (LIST_LIMIT_MAX, a cross-repo invariant). */
+export const UNPAGED_LIST_LIMIT = 100;
+
+/**
+ * `{ limit }` for a list request that would otherwise ask for the whole
+ * catalogue, only for a store with the supplier_sync app; `{}` for every
+ * other store, so their request does not move. Spread it after `cardQuery`.
+ *
+ * The API's per-store setting `listing_unpaged_cap` (default 100) bounds
+ * only a request WITHOUT `page` / `limit` (a third-party or old caller).
+ * This explicit limit is not reduced by a lower cap: storefront requests
+ * are bounded by LIST_LIMIT_MAX here.
+ */
+export function unpagedLimitQuery(apps: unknown): { limit?: string } {
+  return hasSupplierSync(apps) ? { limit: String(UNPAGED_LIST_LIMIT) } : {};
 }
 
 /**
  * Query parameters a product list request gains for the enhanced card:
  * `{ card: '1' }` with settings, `{}` without (the request stays as today).
  * Spread it LAST into the params object so the default URL does not move.
+ * A store with the supplier_sync app asks for the trimmed card (`'2'`),
+ * and it does so WITH OR WITHOUT card settings when the caller passes the
+ * store's `apps`: the size of its list answers must not depend on a theme
+ * setting (the classic card reads only fields a trimmed row has).
  */
-export function cardQuery(settings: ProductCardSettings | null | undefined): { card?: '1' } {
-  return settings ? { card: '1' } : {};
+export function cardQuery(settings: ProductCardSettings | null | undefined, apps?: unknown): { card?: '1' | '2' } {
+  // `true` = the caller already tested `hasSupplierSync` (client components
+  // keep that boolean, not the apps object, in their effect dependencies).
+  if (apps === true || hasSupplierSync(apps)) return { card: '2' };
+  return settings ? { card: settings.payload ?? '1' } : {};
+}
+
+/** `cardPayload` of an explorer request / init: '2' for a supplier_sync store, absent otherwise. */
+export function cardPayloadOf(settings: ProductCardSettings | null | undefined, apps?: unknown): { cardPayload?: '2' } {
+  return cardQuery(settings, apps).card === '2' ? { cardPayload: '2' } : {};
 }
 
 /** Tailwind aspect class of the `aspect` setting (callers with their own aspect keep theirs). */

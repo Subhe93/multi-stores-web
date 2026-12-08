@@ -15,8 +15,9 @@ import { toListingCard, type StorefrontProductRow } from '@/lib/listing';
 import type { ListingPagination } from '@/lib/listingPaging';
 import { useMarket } from '@/hooks/useMarket';
 import { useProductCardSettings } from '@/hooks/useProductCard';
+import { useStoreApps } from '@/hooks/useStoreApps';
 import { withCardExtras, type CardSourceRow } from '@/lib/productCard/model';
-import { cardQuery } from '@/lib/productCard/settings';
+import { cardQuery, hasSupplierSync } from '@/lib/productCard/settings';
 import type { ListingProduct } from '@/themes/types';
 
 interface PagesState {
@@ -64,6 +65,7 @@ export function useListingPages({
   const marketPreview = market?.preview === true;
   // Enhanced card: the next pages carry the card fields like the first one.
   const cardSettings = useProductCardSettings();
+  const supplierSync = hasSupplierSync(useStoreApps());
 
   // A new request (sort, search, collection, locale) or a new first page
   // yields a new key, which drops the appended pages without an effect.
@@ -101,7 +103,7 @@ export function useListingPages({
     setState({ ...base, loading: true, error: false });
     const marketRef = marketKey ? (marketPreview ? { key: marketKey, preview: true as const } : { key: marketKey }) : undefined;
     storefront
-      .getProductsPage(storeSlug, { ...pagination.request, page, limit: pagination.pageSize, ...cardQuery(cardSettings) }, marketRef)
+      .getProductsPage(storeSlug, { ...pagination.request, page, limit: pagination.pageSize, ...cardQuery(cardSettings, supplierSync) }, marketRef)
       .then((res) => {
         if (keyRef.current !== requestKey) return;
         const cards = (res.items as StorefrontProductRow[]).map((row) =>

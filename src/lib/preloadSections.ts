@@ -204,6 +204,8 @@ export async function preloadSectionData(
     refSlug?: (id: string) => Promise<string | null>;
     /** The store's card settings (`readProductCard`): the lists then carry the card fields, as the sections ask. */
     card?: ProductCardSettings | null;
+    /** The store's `apps` block: a supplier_sync store asks for trimmed cards with or without card settings. */
+    apps?: unknown;
   },
 ): Promise<Record<string, unknown>> {
   const targets = sections.flatMap((s) => {
@@ -217,7 +219,7 @@ export async function preloadSectionData(
   const results = await Promise.allSettled(
     targets.map(async ({ params, limit }) => {
       // `card` last, exactly as the sections build their own request.
-      const list = (await storefront.getProducts(storeSlug, { ...params, ...cardQuery(opts.card) }, opts.marketRef)) as unknown;
+      const list = (await storefront.getProducts(storeSlug, { ...params, ...cardQuery(opts.card, opts.apps) }, opts.marketRef)) as unknown;
       return Array.isArray(list) ? list.slice(0, limit) : [];
     }),
   );

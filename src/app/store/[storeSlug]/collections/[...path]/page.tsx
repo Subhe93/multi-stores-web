@@ -11,7 +11,7 @@ import { buildCollectionPage, buildBreadcrumb, ldJsonSafe } from '@/lib/jsonld';
 import { collectionHref, collectionPathInChain, resolveCollectionChain } from '@/lib/collectionPath';
 import { StoreProductCard } from '@/components/product/card/StoreProductCard';
 import { toCardExtras, type CardSourceRow } from '@/lib/productCard/model';
-import { cardQuery, readProductCard } from '@/lib/productCard/settings';
+import { cardPayloadOf, cardQuery, readProductCard, unpagedLimitQuery } from '@/lib/productCard/settings';
 import { StoreImage } from '@/components/StoreImage';
 import { isSvgSrc } from '@/lib/storeMedia';
 import { resolveHero, type StoreHero } from '@/lib/hero';
@@ -153,12 +153,14 @@ export default async function CollectionPage({
       theme?: { hero?: StoreHero };
       theme_key?: string;
       theme_customizations?: unknown;
+      /** Enabled store apps (raw block). */
+      apps?: unknown;
     };
   const locale = lang || storeData?.language_config?.primary_locale || 'en';
   // Product links take the canonical slug of this locale (M163).
   const linkFallbackLocale = productLinkFallbackLocale(storeData?.language_config?.primary_locale, storeData?.market);
   // Product card settings of the store (null = the classic card, classic requests).
-  const cardSettings = readProductCard(storeData?.theme_customizations);
+  const cardSettings = readProductCard(storeData?.theme_customizations, storeData?.apps);
   // Filtered listing (opt-in per store). Null = the listing as before.
   const listingSettings = readListingSettings(storeData?.theme_customizations);
   const explorerState = listingSettings ? parseFilterState(query) : null;
@@ -222,13 +224,15 @@ export default async function CollectionPage({
   const queryParams: Record<string, string> = { locale, creator_category: handle };
   if (search) queryParams.search = search;
   // Last key, only with card settings: the default request does not move.
-  Object.assign(queryParams, cardQuery(cardSettings));
+  Object.assign(queryParams, cardQuery(cardSettings, storeData?.apps));
+  // supplier_sync stores only: the full-list request is bounded (no key otherwise).
+  Object.assign(queryParams, unpagedLimitQuery(storeData?.apps));
   // The filtered listing renders when its first page loaded; otherwise (or
   // without the setting) the listing is loaded exactly as before.
   const explorerPage = explorerState
     ? await loadExplorerPage<Product>(
         storeSlug,
-        { locale, baseCollection: handle, state: explorerState, card: Boolean(cardSettings), page },
+        { locale, baseCollection: handle, state: explorerState, card: Boolean(cardSettings), ...cardPayloadOf(cardSettings, storeData?.apps), page },
         marketRef,
       )
     : null;
@@ -298,6 +302,7 @@ export default async function CollectionPage({
           hasMore: explorerPage.hasMore,
           facets: explorerPage.facets,
           card: Boolean(cardSettings),
+          ...cardPayloadOf(cardSettings, storeData?.apps),
           priorityFirst: !(hero.enabled && heroImage),
         }
       : null;
@@ -376,6 +381,7 @@ export default async function CollectionPage({
       fallbackLocale: linkFallbackLocale,
       marketRef,
       card: cardSettings,
+      apps: storeData?.apps,
     });
     const listing: ListingContext = {
       kind: 'collection',

@@ -11,7 +11,7 @@ import { buildCollectionPage, buildBreadcrumb, ldJsonSafe } from '@/lib/jsonld';
 import { Search, ArrowUpDown } from 'lucide-react';
 import { StoreProductCard } from '@/components/product/card/StoreProductCard';
 import { toCardExtras, type CardSourceRow } from '@/lib/productCard/model';
-import { cardQuery, readProductCard } from '@/lib/productCard/settings';
+import { cardPayloadOf, cardQuery, readProductCard, unpagedLimitQuery } from '@/lib/productCard/settings';
 import { resolveHero, type StoreHero } from '@/lib/hero';
 import { buildStoreOpenGraph, ogFallbackImage, requestCountry } from '@/lib/storeOpenGraph';
 import { metaDescriptionFallback } from '@/lib/pageExcerpt';
@@ -211,12 +211,14 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
     theme_key?: string;
     theme_customizations?: unknown;
     market?: MarketRoute | null;
+    /** Enabled store apps (raw block). */
+    apps?: unknown;
   };
   const locale = lang || storeData?.language_config?.primary_locale || 'en';
   // Product links take the canonical slug of this locale (M163).
   const linkFallbackLocale = productLinkFallbackLocale(storeData?.language_config?.primary_locale, storeData?.market);
   // Product card settings of the store (null = the classic card, classic requests).
-  const cardSettings = readProductCard(storeData?.theme_customizations);
+  const cardSettings = readProductCard(storeData?.theme_customizations, storeData?.apps);
   // Filtered listing (opt-in per store). Null = the listing as before.
   const listingSettings = readListingSettings(storeData?.theme_customizations);
   const explorerState = listingSettings ? parseFilterState(query, { legacyCollection: true }) : null;
@@ -226,7 +228,9 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
   if (category) queryParams.category = category;
   if (creator_category) queryParams.creator_category = creator_category;
   // Last key, only with card settings: the default request does not move.
-  Object.assign(queryParams, cardQuery(cardSettings));
+  Object.assign(queryParams, cardQuery(cardSettings, storeData?.apps));
+  // supplier_sync stores only: the full-list request is bounded (no key otherwise).
+  Object.assign(queryParams, unpagedLimitQuery(storeData?.apps));
 
   // Only the creator's own collections are shown on the storefront — admin/provider
   // taxonomy categories live at the platform level and don't belong on the store page.
@@ -235,7 +239,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
   // route makes today's exact request and renders as before.
   const [first, creatorCategories, template] = await Promise.all([
     explorerState
-      ? loadExplorerPage<Product>(storeSlug, { locale, state: explorerState, card: Boolean(cardSettings), page }, marketKey).then(
+      ? loadExplorerPage<Product>(storeSlug, { locale, state: explorerState, card: Boolean(cardSettings), ...cardPayloadOf(cardSettings, storeData?.apps), page }, marketKey).then(
           (explorerPage) => ({ explorerPage }),
         )
       : loadListing<Product>(storeSlug, { queryParams, sort, page }, marketKey).then((loaded) => ({ loaded })),
@@ -322,6 +326,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
           hasMore: explorerPage.hasMore,
           facets: explorerPage.facets,
           card: Boolean(cardSettings),
+          ...cardPayloadOf(cardSettings, storeData?.apps),
           priorityFirst: !hero.enabled || !heroImage,
         }
       : null;
@@ -378,6 +383,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
       fallbackLocale: linkFallbackLocale,
       marketRef: marketKey,
       card: cardSettings,
+      apps: storeData?.apps,
     });
     const listing: ListingContext = {
       kind: 'catalog',

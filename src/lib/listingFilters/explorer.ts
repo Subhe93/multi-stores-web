@@ -40,6 +40,8 @@ export interface ExplorerInit {
   facets: ListingFacets | null;
   /** The store has enhanced card settings (requests send `card=1`). */
   card: boolean;
+  /** Trimmed card payload of a supplier_sync store (requests send `card=2`). */
+  cardPayload?: '2';
   /** Collection page: the first cards are the LCP (no banner image). */
   priorityFirst?: boolean;
   /** Dev demo only: rows filtered in the browser instead of the API. */
@@ -51,6 +53,8 @@ export interface ExplorerRequest {
   baseCollection?: string;
   state: FilterState;
   card: boolean;
+  /** The payload asked for: '2' is sent with or without `card`; absent = '1' with `card`. */
+  cardPayload?: '2';
   page: number;
   limit: number;
 }
@@ -64,7 +68,7 @@ export function explorerPageParams(r: ExplorerRequest) {
     ...(r.state.sort ? { sort: r.state.sort } : {}),
     page: r.page,
     limit: r.limit,
-    ...(r.card ? { card: '1' as const } : {}),
+    ...(r.cardPayload ? { card: r.cardPayload } : r.card ? { card: '1' as const } : {}),
     filters: toApiFilters(r.state),
     facets: '1' as const,
   };

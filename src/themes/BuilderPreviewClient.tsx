@@ -422,7 +422,7 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
   // Product card settings, live from the customizations the dashboard posts:
   // a toggle in Design > Product card shows at once (the sample listing of
   // this route always carries the card fields).
-  const productCard = useMemo(() => readProductCard(state.customizations), [state.customizations]);
+  const productCard = useMemo(() => readProductCard(state.customizations, state.apps), [state.customizations, state.apps]);
 
   // Product content page: the same heading rule as the live product page
   // (lib/productContent.ts), so an h1 choice never previews as an <h1>.

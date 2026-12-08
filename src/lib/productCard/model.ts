@@ -11,6 +11,7 @@ import type { ListingProduct } from '@/themes/types';
 import { labelsForLocale, type LabelRow, type VariantOptionLabels } from '@/lib/variantOptionLabels';
 import { cardSizes, cardSwatches } from './options';
 import { cardStock } from './stock';
+import { cardExtrasFromSummary } from './summary';
 
 /** A variant as the list payload carries it (own and imported products). */
 export interface CardVariantRow {
@@ -28,6 +29,8 @@ export interface CardSourceRow {
   variants?: CardVariantRow[] | null;
   /** Option display config (array or keyed object, as the product page reads it). */
   variant_option_config?: unknown;
+  /** Trimmed card (`card=2`, supplier_sync stores): read by summary.ts instead of the fields above. */
+  card_summary?: unknown;
   track_inventory?: boolean | null;
   stock_quantity?: number | null;
   [extra: string]: unknown;
@@ -80,6 +83,12 @@ export interface CardExtras {
   stock: CardStock | null;
   /** The product has selectable variants (quick add opens the picker). */
   has_variants: boolean;
+  /**
+   * Trimmed card only (`card_summary`): lowest / highest variant price in
+   * the request market. Carried for a later "from" prefix; not drawn yet.
+   */
+  price_from?: number;
+  price_to?: number;
 }
 
 export const CARD_SWATCH_MAX = 5;
@@ -104,6 +113,10 @@ export function cardOptionLabels(row: CardSourceRow, locale?: string | null): Va
 
 /** `locale` (M159): swatch / size names in that language when labelled. */
 export function toCardExtras(row: CardSourceRow, locale?: string | null): CardExtras {
+  // Trimmed card of a supplier_sync store: the API already computed the
+  // model (labels in the request locale included). No other row has the field.
+  const trimmed = cardExtrasFromSummary(row);
+  if (trimmed) return trimmed;
   const second = row.images?.[1]?.url;
   const labels = cardOptionLabels(row, locale);
   return {

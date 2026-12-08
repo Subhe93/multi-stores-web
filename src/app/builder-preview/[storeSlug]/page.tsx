@@ -8,6 +8,7 @@ import { BuilderPreviewClient } from '@/themes/BuilderPreviewClient';
 import { StoreProviders } from '@/components/providers/StoreProviders';
 import { normalizeStoreTax, type StoreTaxConfig } from '@/lib/tax';
 import { normalizeStoreApps } from '@/lib/storeApps';
+import { hasSupplierSync } from '@/lib/productCard/settings';
 import { adoptPreviewBrand } from '@/themes/builderPreviewHelpers';
 import { PRODUCT_CONTENT_PAGE_TYPE } from '@multi-stores/core/product-content';
 import { storeLocales, defaultLocale } from '@/i18n/config';
@@ -108,7 +109,8 @@ export default async function BuilderPreviewPage({
         // Always with the card fields and the card model: the owner toggles
         // the product card in the customizer and the preview follows without
         // a new request (the classic card ignores both).
-        params.card = '1';
+        // A supplier_sync store asks for the trimmed card, as its live routes do.
+        params.card = hasSupplierSync(store.apps) ? '2' : '1';
         const products = (((await storefront.getProducts(storeSlug, params)) as StorefrontProductRow[] | null) || [])
           .slice(0, 12)
           .map(listingProjector(true, undefined, previewLocale));

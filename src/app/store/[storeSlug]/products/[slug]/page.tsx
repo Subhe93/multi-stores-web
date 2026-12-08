@@ -499,7 +499,8 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
       fallbackLocale: productLinkFallbackLocale(storeData?.language_config?.primary_locale, storeData?.market),
       marketRef: marketKey,
       // Product rows of the template carry the card fields when the store has card settings.
-      card: readProductCard((storeData as { theme_customizations?: unknown } | null | undefined)?.theme_customizations),
+      card: readProductCard((storeData as { theme_customizations?: unknown } | null | undefined)?.theme_customizations, storeData?.apps),
+      apps: storeData?.apps,
     });
     const primaryLocale = storeData?.language_config?.primary_locale || 'en';
     const tr =
