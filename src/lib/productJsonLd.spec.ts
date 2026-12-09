@@ -735,3 +735,66 @@ describe('shippingRateCountries', () => {
     expect(shippingRateCountries(null, undefined, null)).toEqual([]);
   });
 });
+
+describe('mpn (manufacturer part number)', () => {
+  const two = (a: Record<string, unknown>, b: Record<string, unknown>) => [
+    variant('v1', 390, { Färg: 'Guld' }, a),
+    variant('v2', 510, { Färg: 'Silver' }, b),
+  ];
+
+  it('each variant carries its own mpn (trimmed), right after its sku', () => {
+    const ld = buildProductJsonLd(input({ mpn: 'P-MPN', variants: two({ sku: 'S1', mpn: ' V1-MPN ' }, { mpn: 'V2-MPN' }) }));
+    const vs = ld.hasVariant as Record<string, unknown>[];
+    expect(vs[0].mpn).toBe('V1-MPN');
+    expect(vs[1].mpn).toBe('V2-MPN');
+    const keys = Object.keys(vs[0]);
+    expect(keys.indexOf('mpn')).toBe(keys.indexOf('sku') + 1);
+  });
+
+  it('a variant without its own mpn (absent, null or blank) falls back to the product mpn', () => {
+    const ld = buildProductJsonLd(input({ mpn: ' P-MPN ', variants: two({ mpn: null }, { mpn: '   ' }) }));
+    for (const v of ld.hasVariant as Record<string, unknown>[]) expect(v.mpn).toBe('P-MPN');
+    const absent = buildProductJsonLd(input({ mpn: 'P-MPN', variants: two({}, {}) }));
+    for (const v of absent.hasVariant as Record<string, unknown>[]) expect(v.mpn).toBe('P-MPN');
+  });
+
+  it('blank everywhere: no mpn key on the group or any variant', () => {
+    const ld = buildProductJsonLd(input({ mpn: '  ', variants: two({ mpn: '' }, { mpn: null }) }));
+    expect(ld).not.toHaveProperty('mpn');
+    for (const v of ld.hasVariant as Record<string, unknown>[]) expect(v).not.toHaveProperty('mpn');
+  });
+
+  it('the ProductGroup itself carries no mpn (it lives on the variants)', () => {
+    const ld = buildProductJsonLd(input({ mpn: 'P-MPN', variants: two({}, {}) }));
+    expect(ld).not.toHaveProperty('mpn');
+  });
+
+  it('simple product: the product mpn (trimmed) right after sku; omitted when blank', () => {
+    const ld = buildProductJsonLd(input({ sku: 'NZ', mpn: ' P-MPN ' }));
+    expect(ld.mpn).toBe('P-MPN');
+    const keys = Object.keys(ld);
+    expect(keys.indexOf('mpn')).toBe(keys.indexOf('sku') + 1);
+    expect(buildProductJsonLd(input({ mpn: ' ' }))).not.toHaveProperty('mpn');
+    expect(buildProductJsonLd(input({ mpn: null }))).not.toHaveProperty('mpn');
+    expect(buildProductJsonLd(input({}))).not.toHaveProperty('mpn');
+  });
+
+  it('single active variant: the product mpn on the one Product', () => {
+    const ld = buildProductJsonLd(input({ mpn: 'P-MPN', variants: [variant('v1', 390, { Färg: 'Guld' }, { mpn: 'V1' })] }));
+    expect(ld['@type']).toBe('Product');
+    expect(ld.mpn).toBe('P-MPN');
+  });
+
+  it(`more than ${MAX_LD_VARIANTS} variants: the product mpn on the AggregateOffer Product`, () => {
+    const many = Array.from({ length: MAX_LD_VARIANTS + 1 }, (_, i) => variant(`v${i}`, 100 + i, { Antal: String(i) }));
+    const ld = buildProductJsonLd(input({ mpn: 'P-MPN', variants: many }));
+    expect((ld.offers as Record<string, unknown>)['@type']).toBe('AggregateOffer');
+    expect(ld.mpn).toBe('P-MPN');
+  });
+
+  it('no mpn anywhere: the recorded outputs of all three shapes are unchanged', () => {
+    for (const shape of ['product', 'group', 'aggregate'] as const) {
+      expect(JSON.stringify(buildProductJsonLd(LD_FIXTURE_INPUTS[shape]))).not.toContain('"mpn"');
+    }
+  });
+});

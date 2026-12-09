@@ -67,9 +67,10 @@ interface ProductDetailProps {
 }
 
 // The storefront product payload: everything ProductDetailClient renders plus
-// the SEO-only fields (meta title/description, sku) this route reads itself.
+// the SEO-only fields (meta title/description, sku, mpn) this route reads itself.
 type ProductRecord = Omit<ProductData, 'translations'> & {
   sku?: string | null;
+  mpn?: string | null;
   translations: Array<ProductData['translations'][number] & { meta_title?: string; meta_desc?: string }>;
 };
 
