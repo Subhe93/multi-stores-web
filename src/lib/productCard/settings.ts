@@ -39,6 +39,8 @@ export interface ProductCardStored {
   low_stock_threshold?: number;
   badge?: CardBadge;
   quick_add?: boolean;
+  /** Only the word 'from' counts: "From" before the card price. Anything else = no prefix. */
+  price_prefix?: 'from';
 }
 
 /** The settings with every default applied. */
@@ -61,6 +63,8 @@ export interface ProductCardSettings {
    * `readProductCard` only, never stored.
    */
   payload?: '2';
+  /** Present only when stored as 'from' (a store without the key gets the object without it). */
+  price_prefix?: 'from';
 }
 
 function oneOf<T extends string>(set: readonly T[], v: unknown, fallback: T): T {
@@ -89,6 +93,7 @@ export function resolveProductCard(stored: unknown): ProductCardSettings | null 
     low_stock_threshold: threshold,
     badge: oneOf(CARD_BADGES, stored.badge, 'percent'),
     quick_add: stored.quick_add === true,
+    ...(stored.price_prefix === 'from' ? { price_prefix: 'from' as const } : null),
   };
 }
 

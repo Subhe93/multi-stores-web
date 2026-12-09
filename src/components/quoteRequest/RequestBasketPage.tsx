@@ -2,13 +2,15 @@
 
 // The request basket page (store app `catalog_quote`, phase 6): the lines
 // grouped by model with the names and prices of the server preview, then the
-// contact form. Nothing here is priced in the browser.
+// contact form. Nothing here is priced in the browser: a quantity band shows
+// as the server applied it (unit price, listed price, band label).
 
 import { useRouter } from 'next/navigation';
 import { useMarket } from '@/hooks/useMarket';
 import { useHydrated } from '@/hooks/useHydrated';
 import { formatPrice } from '@/lib/format';
 import type { QuoteSubmitAnswer } from '@/lib/quoteRequest/api';
+import { formatPct, isBanded, sharedBand } from '@/lib/quoteRequest/bands';
 import { QUOTE_BASKET_MAX_QTY, useQuoteBasket } from '@/lib/quoteRequest/basketStore';
 import { cleanQuoteNumber } from '@/lib/quoteRequest/form';
 import type { CatalogQuoteSettings } from '@/lib/quoteRequest/settings';
@@ -96,6 +98,9 @@ export function RequestBasketPage({
   const groups = groupByProduct(priced);
   const unavailable = (data?.unavailable ?? []).filter((id) => quantityOf.has(id));
   const money = (amount: number) => formatPrice(amount, currency, locale);
+  // One band for the whole request (scope `basket`), else one per model.
+  const requestBand = sharedBand(priced);
+  const bandText = (band: { label: string; pct: number }) => fill(t.band, { label: band.label, pct: formatPct(band.pct, locale) });
 
   return (
     <div data-quote-basket="">
@@ -134,50 +139,70 @@ export function RequestBasketPage({
           </p>
         )}
         <div className="space-y-6">
-          {groups.map((group) => (
-            <div key={group.product_id} className="rounded-xl border border-gray-200" data-quote-group="">
-              <h2 className="border-b border-gray-200 px-4 py-3 text-base font-semibold text-gray-900">{group.title}</h2>
-              <ul className="divide-y divide-gray-100">
-                {group.lines.map((line) => {
-                  const detail = lineDetail(line);
-                  const name = detail ? `${line.title} – ${detail}` : line.title;
-                  return (
-                    <li key={line.variant_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" data-quote-line="">
-                      <div className="min-w-0 flex-1 basis-48">
-                        <p className="text-sm font-medium text-gray-900">{detail || line.title}</p>
-                        {line.supplier_ref && <p className="text-xs text-gray-500">{fill(t.article, { ref: line.supplier_ref })}</p>}
-                      </div>
-                      <QuantityField
-                        value={quantityOf.get(line.variant_id) ?? line.quantity}
-                        max={QUOTE_BASKET_MAX_QTY}
-                        label={fill(t.quantityOf, { title: name })}
-                        onCommit={(quantity) => basket.setQuantity(line.variant_id, quantity)}
-                        className="h-10 w-24 rounded-lg border border-gray-300 px-3 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-gray-900/30"
-                      />
-                      <dl className="flex gap-6 text-sm tabular-nums">
-                        <div>
-                          <dt className="text-xs text-gray-500">{t.unitPrice}</dt>
-                          <dd className="text-gray-900">{money(line.unit_price)}</dd>
+          {groups.map((group) => {
+            const groupBand = requestBand ? null : sharedBand(group.lines);
+            return (
+              <div key={group.product_id} className="rounded-xl border border-gray-200" data-quote-group="">
+                <h2 className="border-b border-gray-200 px-4 py-3 text-base font-semibold text-gray-900">
+                  {group.title}
+                  {groupBand && (
+                    <span className="mt-1 block text-xs font-medium text-gray-600" data-quote-band="group">
+                      {bandText(groupBand)}
+                    </span>
+                  )}
+                </h2>
+                <ul className="divide-y divide-gray-100">
+                  {group.lines.map((line) => {
+                    const detail = lineDetail(line);
+                    const name = detail ? `${line.title} – ${detail}` : line.title;
+                    return (
+                      <li key={line.variant_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" data-quote-line="">
+                        <div className="min-w-0 flex-1 basis-48">
+                          <p className="text-sm font-medium text-gray-900">{detail || line.title}</p>
+                          {line.supplier_ref && <p className="text-xs text-gray-500">{fill(t.article, { ref: line.supplier_ref })}</p>}
                         </div>
-                        <div>
-                          <dt className="text-xs text-gray-500">{t.lineTotal}</dt>
-                          <dd className="font-medium text-gray-900">{money(line.line_total)}</dd>
-                        </div>
-                      </dl>
-                      <button
-                        type="button"
-                        onClick={() => basket.remove(line.variant_id)}
-                        aria-label={fill(t.removeOf, { title: name })}
-                        className="rounded text-sm text-gray-500 underline hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/40"
-                      >
-                        {t.remove}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                        <QuantityField
+                          value={quantityOf.get(line.variant_id) ?? line.quantity}
+                          max={QUOTE_BASKET_MAX_QTY}
+                          label={fill(t.quantityOf, { title: name })}
+                          onCommit={(quantity) => basket.setQuantity(line.variant_id, quantity)}
+                          className="h-10 w-24 rounded-lg border border-gray-300 px-3 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-gray-900/30"
+                        />
+                        <dl className="flex gap-6 text-sm tabular-nums">
+                          <div>
+                            <dt className="text-xs text-gray-500">{t.unitPrice}</dt>
+                            <dd className="text-gray-900">
+                              <span data-quote-unit="">{money(line.unit_price)}</span>
+                              {isBanded(line) && (
+                                <>
+                                  <span className="sr-only">{fill(t.listPrice, { price: money(line.list_unit_price) })}</span>
+                                  <s aria-hidden="true" className="ms-1.5 text-xs text-gray-500" data-quote-list="">
+                                    {money(line.list_unit_price)}
+                                  </s>
+                                </>
+                              )}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-gray-500">{t.lineTotal}</dt>
+                            <dd className="font-medium text-gray-900">{money(line.line_total)}</dd>
+                          </div>
+                        </dl>
+                        <button
+                          type="button"
+                          onClick={() => basket.remove(line.variant_id)}
+                          aria-label={fill(t.removeOf, { title: name })}
+                          className="rounded text-sm text-gray-500 underline hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/40"
+                        >
+                          {t.remove}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </div>
 
         <dl className="mt-6 space-y-1 text-sm" aria-live="polite" data-quote-totals="">
@@ -185,6 +210,12 @@ export function RequestBasketPage({
             <dt className="text-gray-600">{t.totalPieces}</dt>
             <dd className="font-medium tabular-nums text-gray-900">{data ? data.total_pieces : basket.totalPieces}</dd>
           </div>
+          {data && requestBand && (
+            <div className="flex justify-between" data-quote-band="request">
+              <dt className="sr-only">{t.bandLabel}</dt>
+              <dd className="font-medium text-gray-900">{bandText(requestBand)}</dd>
+            </div>
+          )}
           {data && (
             <div className="flex justify-between">
               <dt className="text-gray-600">

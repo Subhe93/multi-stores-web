@@ -24,23 +24,51 @@ import { composeProductSections } from './productContent';
 // never allowed (or hidden) by accident. Every allowed section must render
 // inside a product page without a second <h1> and without competing with the
 // product gallery for the LCP (no high-priority image).
+//
+// One exemption: a section of a store app (its schema carries `requiresApp`)
+// is on neither list. The lists classify the sections every store has; an app
+// section exists for stores with the app only and is not product content
+// (the allow-list refuses whatever it does not name). The exemption is
+// decided by that schema field alone, so a new section without it is still
+// caught here.
 
 const THEMES: Theme[] = [minimalTheme, classicTheme, boldTheme];
 const allowed = new Set<string>(PRODUCT_CONTENT_ALLOWED_KEYS);
 const excluded = new Set<string>(PRODUCT_CONTENT_EXCLUDED_KEYS);
 
+/** Only the schema field decides; the key's name or its place in the map never does. */
+type Classified = Record<string, { schema: object }>;
+
+function classify(sections: Classified): { unclassified: string[]; both: string[]; appOnly: string[] } {
+  const unclassified: string[] = [];
+  const both: string[] = [];
+  const appOnly: string[] = [];
+  for (const [key, def] of Object.entries(sections)) {
+    if (key === PRODUCT_CONTENT_SLOT_KEY) continue;
+    if (allowed.has(key) && excluded.has(key)) both.push(key);
+    if (allowed.has(key) || excluded.has(key)) continue;
+    const app = (def.schema as { requiresApp?: unknown }).requiresApp;
+    if (typeof app === 'string' && app !== '') appOnly.push(key);
+    else unclassified.push(key);
+  }
+  return { unclassified, both, appOnly };
+}
+
 describe('every registered section key is classified', () => {
   for (const theme of THEMES) {
-    it(`${theme.key}: each key is on exactly one list (the slot on neither)`, () => {
-      const unclassified: string[] = [];
-      const both: string[] = [];
-      for (const key of Object.keys(theme.sections)) {
-        if (key === PRODUCT_CONTENT_SLOT_KEY) continue;
-        if (allowed.has(key) && excluded.has(key)) both.push(key);
-        if (!allowed.has(key) && !excluded.has(key)) unclassified.push(key);
-      }
+    it(`${theme.key}: each key is on exactly one list (the slot and the app sections on neither)`, () => {
+      const { unclassified, both, appOnly } = classify(theme.sections);
       expect(unclassified).toEqual([]);
       expect(both).toEqual([]);
+      // Who is exempt is stated, not implied: every exempt key names its app
+      // and is not product content.
+      for (const key of appOnly) {
+        expect(theme.sections[key].schema.requiresApp, key).toBeTruthy();
+        expect(allowed.has(key), key).toBe(false);
+      }
+      // The sections of the `catalog_quote` app, and nothing else, are exempt today.
+      expect(appOnly.sort()).toEqual(['catalog-facts', 'catalog-grid', 'catalog-header', 'catalog-tiers', 'catalog-versions']);
+      expect(appOnly.map((key) => theme.sections[key].schema.requiresApp)).toEqual(Array(5).fill('catalog_quote'));
     });
 
     it(`${theme.key}: registers the slot and every allowed key`, () => {
@@ -48,6 +76,26 @@ describe('every registered section key is classified', () => {
       for (const key of PRODUCT_CONTENT_ALLOWED_KEYS) expect(theme.sections[key]?.Component, key).toBeTruthy();
     });
   }
+
+  it('the exemption is the schema field only: a new section without it is still caught', () => {
+    const real = minimalTheme.sections;
+    const listed = PRODUCT_CONTENT_ALLOWED_KEYS[0];
+    const result = classify({
+      [listed]: real[listed],
+      'brand-new-section': { schema: {} },
+      'catalog-lookalike': { schema: {} },
+      'empty-app-name': { schema: { requiresApp: '' } },
+      'new-app-section': { schema: { requiresApp: 'some_app' } },
+    });
+    expect(result.unclassified).toEqual(['brand-new-section', 'catalog-lookalike', 'empty-app-name']);
+    expect(result.appOnly).toEqual(['new-app-section']);
+    expect(result.both).toEqual([]);
+    // An app section whose flag is removed is caught as well.
+    const grid = real['catalog-grid'];
+    const { requiresApp: _dropped, ...schema } = grid.schema;
+    expect(_dropped).toBe('catalog_quote');
+    expect(classify({ 'catalog-grid': { schema } }).unclassified).toEqual(['catalog-grid']);
+  });
 
   it('the slot key is on neither list', () => {
     expect(allowed.has(PRODUCT_CONTENT_SLOT_KEY)).toBe(false);

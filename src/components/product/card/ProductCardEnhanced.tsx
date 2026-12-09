@@ -50,6 +50,8 @@ export function ProductCardEnhanced({
   arriving,
 }: EnhancedCardProps) {
   const t = useTranslations('product');
+  // Only read for the optional "From" prefix of the price (existing text).
+  const tList = useTranslations('listing');
   // The same price path as the classic card: company buyers see net amounts
   // and the tax suffix follows the store's settings.
   const display = useDisplayPrice();
@@ -190,6 +192,7 @@ export function ProductCardEnhanced({
         </h3>
         {vendorName ? <p className="pcard-vendor">{t('soldBy', { name: vendorName })}</p> : null}
         <div className="pcard-price" data-sale={onSale ? '' : undefined}>
+          {settings.price_prefix === 'from' ? <span className="pcard-price-from">{tList('priceFrom')} </span> : null}
           <span className="pcard-price-now">{fmt(price)}</span>
           {onSale ? <span className="pcard-price-was">{fmt(comparePrice)}</span> : null}
           <PriceTaxSuffix className="pcard-tax" taxRateBp={taxRateBp} />

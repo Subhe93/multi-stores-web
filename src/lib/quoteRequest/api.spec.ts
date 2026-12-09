@@ -111,7 +111,17 @@ describe('normalizeCatalogQuoteSettings', () => {
         form: { phone: 'required', needed_by: false, print_choice: false },
         privacy_path: '/integritet',
       }),
-    ).toEqual({ org_number_required: true, form: { phone: 'required', needed_by: false, print_choice: false }, privacy_path: '/integritet' });
+    ).toEqual({
+      org_number_required: true,
+      form: { phone: 'required', needed_by: false, print_choice: false },
+      privacy_path: '/integritet',
+      // Phase 7 keys absent from the payload: their defaults.
+      tiers: CATALOG_QUOTE_DEFAULTS.tiers,
+      tier_scope: 'basket',
+      from_basis: 'single',
+      stock_display: 'exact',
+      stock_note: {},
+    });
   });
 
   it('the privacy link is always a path of the store itself', () => {

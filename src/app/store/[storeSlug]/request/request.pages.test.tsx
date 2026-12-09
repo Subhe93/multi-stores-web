@@ -98,7 +98,23 @@ describe('app on: the basket page', () => {
     expect(props.storeSlug).toBe('demo');
     expect(props.locale).toBe('sv');
     expect(props.linkPrefix).toBe('');
-    expect(props.settings).toEqual({ org_number_required: true, form: { phone: 'required', needed_by: true, print_choice: true }, privacy_path: '/integritet' });
+    // The phase 7 keys are absent from this store's payload: their defaults.
+    expect(props.settings).toEqual({
+      org_number_required: true,
+      form: { phone: 'required', needed_by: true, print_choice: true },
+      privacy_path: '/integritet',
+      tiers: [
+        { min: 1, max: 7, pct: 0 },
+        { min: 8, max: 23, pct: 10 },
+        { min: 24, max: 71, pct: 20 },
+        { min: 72, max: 143, pct: 25 },
+        { min: 144, max: 0, pct: 30 },
+      ],
+      tier_scope: 'basket',
+      from_basis: 'single',
+      stock_display: 'exact',
+      stock_note: {},
+    });
     expect(props.vatNote).toBe('exkl. moms');
     const labels = props.labels as Record<string, Record<string, string>>;
     expect(Object.keys(labels).sort()).toEqual(['basket', 'errors', 'form']);

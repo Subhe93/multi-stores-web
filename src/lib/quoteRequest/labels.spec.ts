@@ -53,6 +53,17 @@ describe('locale files', () => {
     }
   });
 
+  it('the band term for screen readers is its own text, the same in the three places, without a slot', () => {
+    for (const locale of QUOTE_LABEL_LOCALES) {
+      const labels = loadQuoteLabels(locale);
+      const terms = [labels.grid.bandLabel, labels.drawer.bandLabel, labels.basket.bandLabel];
+      expect(new Set(terms).size, locale).toBe(1);
+      expect(terms[0], locale).not.toMatch(/[{}:]/);
+      // The neutral "could not add" text is not the "request is full" text.
+      expect(labels.grid.addFailed, locale).not.toBe(labels.grid.linesLimit);
+    }
+  });
+
   it('the privacy line has exactly one link slot', () => {
     for (const locale of QUOTE_LABEL_LOCALES) {
       expect(loadQuoteLabels(locale).form.privacy.split('{link}')).toHaveLength(2);

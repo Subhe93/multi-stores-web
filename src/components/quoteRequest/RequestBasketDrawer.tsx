@@ -1,8 +1,8 @@
 'use client';
 
 // Request basket drawer (store app `catalog_quote`, phase 6): the lines with
-// their server prices, quantity edit, remove, totals and the link to the
-// basket page. Loaded on its first opening (next/dynamic in the bar).
+// their server prices (with the quantity band the server applied), quantity
+// edit, remove, totals and the link to the basket page. Loaded on its first opening (next/dynamic in the bar).
 //
 // A modal dialog: focus moves in, Tab stays inside, Escape and the backdrop
 // close it, and the opener gets the focus back (done by the caller). Rendered
@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useMarket } from '@/hooks/useMarket';
 import { formatPrice } from '@/lib/format';
+import { formatPct, isBanded, sharedBand } from '@/lib/quoteRequest/bands';
 import { QUOTE_BASKET_MAX_QTY, useQuoteBasket } from '@/lib/quoteRequest/basketStore';
 import { fill, type QuoteLabels } from '@/lib/quoteRequest/text';
 import { lineDetail } from './lineText';
@@ -87,6 +88,8 @@ export function RequestBasketDrawer({
   const byVariant = new Map((preview.data?.lines ?? []).map((line) => [line.variant_id, line]));
   const unavailable = new Set(preview.data?.unavailable ?? []);
   const currency = preview.data?.currency;
+  // Shown only when every line of the request is in the same band.
+  const band = sharedBand((preview.data?.lines ?? []).filter((line) => !unavailable.has(line.variant_id)));
 
   return createPortal(
     <div className="fixed inset-0 z-[70]" dir={rtl ? 'rtl' : 'ltr'} lang={locale} data-quote-drawer="">
@@ -144,7 +147,16 @@ export function RequestBasketDrawer({
                         {gone && priced && <p className="text-xs text-red-600">{labels.unavailable}</p>}
                         {priced && !gone && (
                           <p className="mt-1 text-xs text-gray-600 tabular-nums">
-                            {formatPrice(priced.line_total, currency, locale)}
+                            {isBanded(priced) && (
+                              <>
+                                <span data-quote-unit="">{formatPrice(priced.unit_price, currency, locale)}</span>
+                                <span className="sr-only">{fill(labels.listPrice, { price: formatPrice(priced.list_unit_price, currency, locale) })}</span>
+                                <s aria-hidden="true" className="mx-1.5 text-gray-400" data-quote-list="">
+                                  {formatPrice(priced.list_unit_price, currency, locale)}
+                                </s>
+                              </>
+                            )}
+                            <span data-quote-line-total="">{formatPrice(priced.line_total, currency, locale)}</span>
                           </p>
                         )}
                       </div>
@@ -181,6 +193,12 @@ export function RequestBasketDrawer({
               <dt className="text-gray-600">{labels.totalPieces}</dt>
               <dd className="font-medium tabular-nums">{basket.totalPieces}</dd>
             </div>
+            {preview.data && band && (
+              <div className="flex justify-between" data-quote-band="request">
+                <dt className="sr-only">{labels.bandLabel}</dt>
+                <dd className="font-medium">{fill(labels.band, { label: band.label, pct: formatPct(band.pct, locale) })}</dd>
+              </div>
+            )}
             {preview.data && (
               <div className="flex justify-between">
                 <dt className="text-gray-600">{labels.estimatedTotal}</dt>

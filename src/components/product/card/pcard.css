@@ -324,6 +324,12 @@
   font-size: 0.75rem;
   text-decoration: line-through;
 }
+/* Optional "From" before the price (card setting price_prefix). */
+.pcard-price-from {
+  margin-inline-end: -0.25rem;
+  color: var(--pcard-muted);
+  font-size: 0.75rem;
+}
 .pcard-tax {
   color: color-mix(in srgb, var(--pcard-muted) 80%, var(--pcard-surface));
   font-size: 0.6875rem;

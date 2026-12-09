@@ -1,0 +1,639 @@
+/* Catalog product blocks of the store app `catalog_quote` (size x quantity
+   grid, tier table, product facts, other versions). Loaded with the blocks'
+   own chunk only: a store without these sections never gets this file.
+   Logical properties throughout, so the same rules serve RTL. Colours come
+   from the theme tokens (accent = the store's primary colour). */
+
+.cq-grid,
+.cq-tiers,
+.cq-facts,
+.cq-versions,
+.cq-placeholder {
+  --cq-accent: var(--theme-colors-primary, var(--store-primary, #111));
+  --cq-on-accent: var(--theme-colors-primaryContrast, var(--store-primary-contrast, #fff));
+  --cq-ink: var(--theme-colors-text, #111);
+  --cq-muted: var(--theme-colors-muted, #6b7280);
+  --cq-line: var(--theme-colors-border, #e5e7eb);
+  --cq-surface: var(--theme-colors-surface, #f9fafb);
+  --cq-paper: var(--theme-colors-background, #fff);
+  --cq-radius: var(--theme-radius-md, 0.5rem);
+  color: var(--cq-ink);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.cq-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cq-placeholder {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cq-muted);
+  background: var(--cq-surface);
+  border: 1px dashed var(--cq-line);
+  border-radius: var(--cq-radius);
+}
+
+.cq-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cq-note {
+  margin: 0.625rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--cq-muted);
+}
+
+.cq-note-warn {
+  color: #b45309;
+}
+
+/* ── Grid ───────────────────────────────────────────────────────────────── */
+
+.cq-grid {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.cq-from {
+  margin: 0 0 1rem;
+  line-height: 1.2;
+}
+
+.cq-from-price {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cq-from-vat {
+  font-size: 0.8125rem;
+  color: var(--cq-muted);
+}
+
+.cq-colours {
+  margin: 0 0 1rem;
+}
+
+.cq-colours-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.cq-colours-name {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cq-muted);
+}
+
+.cq-colours-chosen {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* 44 px tiles with 8 px gaps: six per row on a 360 px phone. */
+.cq-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cq-tile {
+  position: relative;
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cq-radius);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cq-tile-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--cq-surface);
+  /* Always a visible edge: a white or very light colour still reads as a tile. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+}
+
+.cq-tile-face img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.cq-tile-letters {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cq-muted);
+}
+
+/* The chosen tile: a ring in the ink colour with a gap, never colour alone
+   (its name is printed above the tiles). */
+.cq-tile[aria-checked='true'] {
+  outline: 2px solid var(--cq-ink);
+  outline-offset: 2px;
+}
+
+.cq-tile:focus-visible {
+  outline: 3px solid var(--cq-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--cq-paper), 0 0 0 7px var(--cq-accent);
+}
+
+.cq-tile-count {
+  position: absolute;
+  inset-block-start: -0.375rem;
+  inset-inline-end: -0.375rem;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-inline: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cq-on-accent);
+  background: var(--cq-accent);
+  box-shadow: 0 0 0 2px var(--cq-paper);
+}
+
+.cq-rows {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  border-block-start: 2px solid var(--cq-ink);
+}
+
+.cq-head,
+.cq-row {
+  display: grid;
+  grid-template-columns: minmax(3rem, auto) minmax(0, 1fr) 5.5rem;
+  column-gap: 0.75rem;
+  align-items: center;
+}
+
+.cq-head {
+  padding-block: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cq-muted);
+  border-block-end: 1px solid var(--cq-line);
+}
+
+.cq-head-end {
+  text-align: end;
+}
+
+.cq-row {
+  min-block-size: 3.25rem;
+  padding-block: 0.25rem;
+  border-block-end: 1px solid var(--cq-line);
+}
+
+.cq-row[data-filled] {
+  background: color-mix(in srgb, var(--cq-accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--cq-accent);
+}
+
+[dir='rtl'] .cq-row[data-filled] {
+  box-shadow: inset -3px 0 0 var(--cq-accent);
+}
+
+.cq-row-size {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-inline-start: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.cq-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.cq-row-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.375rem;
+}
+
+.cq-price {
+  font-weight: 700;
+}
+
+.cq-list {
+  font-size: 0.75rem;
+  color: var(--cq-muted);
+}
+
+.cq-on-request {
+  font-size: 0.8125rem;
+  color: var(--cq-muted);
+}
+
+.cq-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--cq-muted);
+}
+
+.cq-stock[data-empty] {
+  color: #b45309;
+}
+
+.cq-article {
+  overflow-wrap: anywhere;
+}
+
+/* 16 px text keeps iOS from zooming the page when the field gets the focus. */
+.cq-field {
+  inline-size: 5.5rem;
+  block-size: 2.75rem;
+  padding-inline: 0.5rem;
+  border: 1px solid #9ca3af;
+  border-radius: var(--cq-radius);
+  background: var(--cq-paper);
+  color: var(--cq-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  appearance: none;
+}
+
+.cq-field::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.cq-field:focus {
+  outline: 2px solid var(--cq-ink);
+  outline-offset: 1px;
+  border-color: var(--cq-ink);
+}
+
+.cq-row[data-filled] .cq-field {
+  border-color: var(--cq-ink);
+}
+
+.cq-summary {
+  margin-block-start: 1rem;
+  padding: 0.875rem;
+  border: 1px solid var(--cq-line);
+  border-radius: var(--cq-radius);
+  background: var(--cq-surface);
+}
+
+.cq-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.cq-totals > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.cq-totals dt,
+.cq-totals dd {
+  margin: 0;
+}
+
+.cq-total-pieces dd {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.cq-total-band dd {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cq-on-accent);
+  background: var(--cq-accent);
+}
+
+.cq-total-sum {
+  flex: 1 1 100%;
+  justify-content: space-between;
+  margin-block-start: 0.375rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--cq-line);
+}
+
+.cq-total-sum dt {
+  font-size: 0.8125rem;
+  color: var(--cq-muted);
+}
+
+.cq-total-sum dd {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cq-hint {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cq-hint-quiet {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--cq-muted);
+}
+
+.cq-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  margin-block-start: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: var(--cq-radius);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--cq-on-accent);
+  background: var(--cq-accent);
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.cq-add:hover {
+  filter: brightness(0.95);
+}
+
+.cq-add[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+.cq-add:focus-visible,
+.cq-show:focus-visible,
+.cq-version:focus-visible {
+  outline: 3px solid var(--cq-ink);
+  outline-offset: 2px;
+}
+
+.cq-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.cq-status[data-kind] {
+  margin-block-start: 0.625rem;
+}
+
+.cq-status[data-kind='error'] {
+  color: #b91c1c;
+}
+
+.cq-show {
+  min-block-size: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Phones: with pieces typed the summary stays at the bottom of the screen
+   while the grid is in view, above the cookie banner. */
+@media (max-width: 767px) {
+  .cq-summary[data-sticky] {
+    position: sticky;
+    inset-block-end: calc(0.5rem + var(--ms-consent-inset, 0px));
+    z-index: 20;
+    background: var(--cq-paper);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.12);
+  }
+}
+
+/* The phase 6 "add to request" bar steps aside where a grid is on the page:
+   by the rule for current browsers and by the flag the grid sets on <html>. */
+body:has([data-catalog-grid]) [data-quote-bar],
+html[data-catalog-grid] [data-quote-bar] {
+  display: none;
+}
+
+/* ── Tier table ─────────────────────────────────────────────────────────── */
+
+.cq-tiers {
+  font-variant-numeric: tabular-nums;
+}
+
+.cq-tiers-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.875rem;
+}
+
+.cq-tiers-caption {
+  padding-block-end: 0.5rem;
+  text-align: start;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  caption-side: top;
+}
+
+.cq-tiers-table th,
+.cq-tiers-table td {
+  padding: 0.5rem 0.5rem;
+  text-align: start;
+  border-block-end: 1px solid var(--cq-line);
+  overflow-wrap: anywhere;
+}
+
+.cq-tiers-table thead th {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cq-muted);
+  border-block-end: 2px solid var(--cq-ink);
+}
+
+.cq-tiers-table tbody th {
+  font-weight: 700;
+}
+
+.cq-tiers-table td:last-child,
+.cq-tiers-table thead th:last-child {
+  text-align: end;
+}
+
+.cq-tiers-table tr[data-current] > * {
+  background: color-mix(in srgb, var(--cq-accent) 18%, transparent);
+}
+
+.cq-tiers-table tr[data-current] > th {
+  box-shadow: inset 3px 0 0 var(--cq-accent);
+}
+
+[dir='rtl'] .cq-tiers-table tr[data-current] > th {
+  box-shadow: inset -3px 0 0 var(--cq-accent);
+}
+
+.cq-tiers-current {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--cq-muted);
+}
+
+/* ── Product facts ──────────────────────────────────────────────────────── */
+
+.cq-facts-list {
+  margin: 0;
+  border-block-start: 2px solid var(--cq-ink);
+}
+
+.cq-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--cq-line);
+  font-size: 0.875rem;
+}
+
+.cq-fact dt {
+  color: var(--cq-muted);
+}
+
+.cq-fact dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cq-chart {
+  margin-block-start: 1rem;
+}
+
+.cq-chart-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.cq-chart img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* ── Other versions ─────────────────────────────────────────────────────── */
+
+.cq-versions-title {
+  margin: 0 0 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cq-muted);
+}
+
+.cq-versions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cq-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--cq-ink);
+  border-radius: var(--cq-radius);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--cq-ink);
+  text-decoration: none;
+  background: var(--cq-paper);
+}
+
+.cq-version:hover {
+  background: var(--cq-accent);
+  color: var(--cq-on-accent);
+}
+
+.cq-version img {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cq-add {
+    transition: none;
+  }
+}

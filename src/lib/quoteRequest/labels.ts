@@ -9,6 +9,13 @@
 // SERVER SIDE ONLY: never import this file from a client component (it would
 // put all six locale files into a client chunk). Client code imports the
 // type and the `fill` helper from `./text`.
+//
+// One accepted exception: the builder preview (`/builder-preview/[storeSlug]`,
+// opened by the dashboard's page builder only). Its client entry imports the
+// whole theme map, so the server-safe section wrappers of the app, and with
+// them this file and the six locale files, are part of that one client
+// bundle. No storefront route carries them: `scripts/check-catalog-bundle.mjs`
+// asserts that on a finished build (run it after `next build`).
 
 import en from '@/i18n/quoteRequest/en.json';
 import ar from '@/i18n/quoteRequest/ar.json';

@@ -6,7 +6,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { HeroPageConfig } from '@/lib/hero';
 import type { ListingPagination } from '@/lib/listingPaging';
 import type { ExplorerInit } from '@/lib/listingFilters/explorer';
-import type { StorefrontApps } from '@/lib/storeApps';
+import type { StoreAppKey, StorefrontApps } from '@/lib/storeApps';
 import type { MarketRoute } from '@/lib/market';
 import type { CardExtras } from '@/lib/productCard/model';
 import type { ProductCardStored } from '@/lib/productCard/settings';
@@ -242,6 +242,10 @@ export interface SectionSchema {
   // above (or of the default when `pageTypes` is omitted). For sections that
   // make sense both in page content and in the store chrome (embed-code).
   chrome?: boolean;
+  // Store app the section belongs to. Data for the builder palette and for
+  // tests only: the storefront renderer does not read it (such a section
+  // gates itself). Absent on every section that needs no app.
+  requiresApp?: StoreAppKey;
 }
 
 export interface SectionInstance {

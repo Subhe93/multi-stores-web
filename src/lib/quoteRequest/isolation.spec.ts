@@ -28,20 +28,25 @@ const isTest = (path: string) => /\.(spec|test)\.tsx?$/.test(path) || path.inclu
 const OWN = [/^lib\/quoteRequest\//, /^components\/quoteRequest\//, /^i18n\/quoteRequest\//, /^app\/store\/\[storeSlug\]\/request\//];
 const isOwn = (path: string) => OWN.some((re) => re.test(path));
 
-/** The five shared files the design allows to know the app (W1 to W5). */
+/**
+ * The shared files the designs allow to know the app: the five of phase 6
+ * (W1 to W5) and, since phase 7, the theme's section map, which imports the
+ * one map of the app's sections (PHASE7-DESIGN.md, S2).
+ */
 const SHARED = [
   'lib/storeApps.ts',
   'app/store/[storeSlug]/cart/layout.tsx',
   'app/store/[storeSlug]/(checkout)/layout.tsx',
   'lib/productJsonLd.ts',
   'app/store/[storeSlug]/products/[slug]/page.tsx',
+  'themes/minimal/theme.ts',
 ];
 
 // (`QuoteRequest` alone is not a mark: the cart price quote has a type of that name.)
 const MENTION = /catalog_quote|quoteRequest\/|QuoteRequestForm|catalogMode|AddToRequest|RequestBasket|ms-quote-basket|\/request\/(basket|sent)/;
 
 describe('who knows the app', () => {
-  it('outside its own folders, exactly the five shared files of the design mention it', () => {
+  it('outside its own folders, exactly the shared files of the designs mention it', () => {
     const knowing = ALL.filter((f) => !isOwn(f.path) && !isTest(f.path) && MENTION.test(f.text)).map((f) => f.path).sort();
     expect(knowing).toEqual([...SHARED].sort());
   });
@@ -56,6 +61,15 @@ describe('who knows the app', () => {
     expect(imports('app/store/[storeSlug]/cart/layout.tsx')).toEqual(['@/lib/quoteRequest/redirect']);
     expect(imports('app/store/[storeSlug]/(checkout)/layout.tsx')).toEqual(['@/lib/quoteRequest/redirect']);
     expect(imports('app/store/[storeSlug]/products/[slug]/page.tsx')).toEqual(['@/components/quoteRequest/AddToRequestSlot']);
+    expect(imports('themes/minimal/theme.ts')).toEqual(['@/components/quoteRequest/sections/registry']);
+  });
+
+  it('the theme map: one import and one spread of the sections, nothing else of the app', () => {
+    const theme = ALL.find((f) => f.path === 'themes/minimal/theme.ts')!.text;
+    expect(theme.match(/catalogQuoteSections/g)).toHaveLength(2);
+    expect(theme).toContain("import { catalogQuoteSections } from '@/components/quoteRequest/sections/registry';");
+    expect(theme).toContain('    ...catalogQuoteSections,');
+    expect(theme.match(/quoteRequest\//g)).toHaveLength(1);
   });
 
   it('the files the design says are not edited do not mention it', () => {
@@ -67,6 +81,13 @@ describe('who knows the app', () => {
       'app/store/[storeSlug]/cart/page.tsx',
       'components/cart/CartDrawer.tsx',
       'themes/SectionRenderer.tsx',
+      'themes/minimal/sections/product/blocks/productBlocks.client.tsx',
+      'themes/minimal/sections/product/blocks/productBlockKeys.ts',
+      'themes/minimal/sections/chrome/HeaderBar.tsx',
+      'components/product/ProductDetailClient.tsx',
+      'components/product/state/ProductPageState.tsx',
+      'lib/productCard/settings.ts',
+      'components/product/card/ProductCardEnhanced.tsx',
       'lib/api.ts',
       'proxy.ts',
     ];
@@ -75,9 +96,16 @@ describe('who knows the app', () => {
       expect(file, path).toBeDefined();
       expect(MENTION.test(file!.text), path).toBe(false);
     }
+    // Every other theme file (the renderer, the types, the block maps, the
+    // other themes) still does not know the app. Spec files are not shipped.
     for (const file of ALL.filter((f) => f.path.startsWith('i18n/messages/') || f.path.startsWith('themes/'))) {
+      if (file.path === 'themes/minimal/theme.ts' || isTest(file.path)) continue;
       expect(MENTION.test(file.text), file.path).toBe(false);
     }
+    // The optional schema field is typed by the app-key union, not by this app.
+    const types = ALL.find((f) => f.path === 'themes/types.ts')!.text;
+    expect(types.match(/requiresApp/g)).toHaveLength(1);
+    expect(types).toContain('  requiresApp?: StoreAppKey;');
   });
 });
 
@@ -149,13 +177,75 @@ describe('what the shared edits may do', () => {
   });
 });
 
+describe('the card prefix and the code page stay outside the app', () => {
+  const text = (path: string) => ALL.find((f) => f.path === path)!.text.replace(/\r\n/g, '\n');
+
+  it('the shared card gained one optional key and one conditional element, nothing of the app', () => {
+    const settings = text('lib/productCard/settings.ts');
+    const card = text('components/product/card/ProductCardEnhanced.tsx');
+    expect(settings.match(/price_prefix/g)).toHaveLength(4);
+    expect(settings).toContain("    ...(stored.price_prefix === 'from' ? { price_prefix: 'from' as const } : null),");
+    expect(card.match(/price_prefix/g)).toHaveLength(1);
+    expect(card).toContain(`{settings.price_prefix === 'from' ? <span className="pcard-price-from">{tList('priceFrom')} </span> : null}`);
+    // The word comes from the existing listing text; no band maths and no app setting in the card.
+    expect(card).toContain("const tList = useTranslations('listing');");
+    for (const file of [settings, card]) expect(file).not.toMatch(/quote|tier|supplierGo|useStoreApp/i);
+    // The classic card is not touched by the prefix.
+    expect(text('components/product/ProductCard.tsx')).not.toMatch(/price_prefix|pcard-price-from/);
+  });
+
+  it('the code page and its helpers belong to the supplier app and do not know this one', () => {
+    const files = ALL.filter((f) => f.path.startsWith('lib/supplierGo/') || f.path.startsWith('app/store/[storeSlug]/go/'));
+    expect(files.filter((f) => !isTest(f.path)).map((f) => f.path).sort()).toEqual([
+      'app/store/[storeSlug]/go/[code]/page.tsx',
+      'lib/supplierGo/api.ts',
+      'lib/supplierGo/code.ts',
+      'lib/supplierGo/go.ts',
+      'lib/supplierGo/useSupplierFacts.ts',
+    ]);
+    for (const file of files.filter((f) => !isTest(f.path))) expect(MENTION.test(file.text), file.path).toBe(false);
+    const page = text('app/store/[storeSlug]/go/[code]/page.tsx');
+    expect(page).toContain("if (!store || !isAppEnabled(store, 'supplier_sync')) notFound();");
+    // The app gate stands before the one read of the code.
+    expect(page.indexOf("isAppEnabled(store, 'supplier_sync')")).toBeLessThan(page.indexOf('await fetchSupplierGo('));
+    expect(page.match(/fetchSupplierGo\(/g)).toHaveLength(1);
+    // Only GET reads of the two public supplier routes, without credentials.
+    const api = text('lib/supplierGo/api.ts');
+    const lookup = text('lib/supplierGo/go.ts');
+    for (const source of [api, lookup]) {
+      expect(source.match(/\bfetch\(/g)).toHaveLength(1);
+      expect(source).not.toMatch(/POST|PUT|PATCH|DELETE|Authorization|credentials: /);
+    }
+    // The code lookup uses the server cache: the code page is its only
+    // importer, and the browser read (`api.ts`) stays free of server code.
+    expect(api).not.toMatch(/next\/cache|unstable_cache|\.\/go'/);
+    const importers = ALL.filter((f) => !isTest(f.path) && /supplierGo\/go'|from '\.\/go'/.test(f.text)).map((f) => f.path);
+    expect(importers).toEqual(['app/store/[storeSlug]/go/[code]/page.tsx']);
+    expect(page).not.toMatch(/^'use client'/);
+    // Outside the app and these files, nothing of the storefront reads or links to the code page.
+    const others = ALL.filter((f) => !isOwn(f.path) && !isTest(f.path) && !files.includes(f) && /supplierGo|supplier\/go\//.test(f.text)).map((f) => f.path);
+    expect(others).toEqual([]);
+  });
+});
+
 describe('inside the app', () => {
-  const own = ALL.filter((f) => isOwn(f.path) && !isTest(f.path));
+  const own =ALL.filter((f) => isOwn(f.path) && !isTest(f.path));
 
   it('never touches the shopping cart', () => {
+    // One exception since phase 7: `lib/quoteRequest/storeKey.ts` reads the
+    // store id the cart context holds (the product blocks get no store
+    // payload). It reads that single value and nothing else.
+    const KEY_FILE = 'lib/quoteRequest/storeKey.ts';
     for (const file of own) {
+      if (file.path === KEY_FILE) continue;
       expect(file.text, file.path).not.toMatch(/useCart|guestCart|guest_cart|CartProvider|@\/components\/cart\//);
     }
+    const key = own.find((f) => f.path === KEY_FILE)!.text.replace(/\r\n/g, '\n');
+    const code = key.replace(/^\s*\/\/.*$/gm, '');
+    expect(code.match(/useCart/g)).toHaveLength(3);
+    expect(code).toContain("import { useCart } from '@/hooks/useCart';");
+    expect(code).toContain('const { storeId } = useCart();');
+    expect(code).not.toMatch(/guestCart|guest_cart|CartProvider|addItem|items|coupon/i);
   });
 
   it('the locale files are imported by the server-side label loader only', () => {
@@ -166,6 +256,91 @@ describe('inside the app', () => {
       expect(file.text, file.path).not.toContain('quoteRequest/labels');
       expect(file.text, file.path).not.toMatch(/import (?!type )[^;]*from '@\/i18n\/quoteRequest\//);
     }
+  });
+
+  it('the product blocks: definitions reach the client code through the lazy boundary only', () => {
+    const text = (path: string) => own.find((f) => f.path === path)!.text.replace(/\r\n/g, '\n');
+    const registry = text('components/quoteRequest/sections/registry.ts');
+    const wrappers = text('components/quoteRequest/sections/CatalogSections.tsx');
+    const lazy = text('components/quoteRequest/sections/lazyCatalog.tsx');
+    const header = text('components/quoteRequest/sections/CatalogHeader.tsx');
+    // Server-safe files: no client directive, no value import of a block.
+    for (const file of [registry, wrappers, header]) {
+      expect(file.startsWith("'use client'")).toBe(false);
+      expect(file).not.toMatch(/from '\.\/(Catalog\w+\.client|catalogSections\.client|catalogHeader\.client|gridStore|catalogShared)'/);
+    }
+    expect([...registry.matchAll(/^import (?!type ).*$/gm)].map((m) => m[0])).toEqual([
+      "import { CatalogHeaderSection } from './CatalogHeader';",
+      "import { CatalogFactsSection, CatalogGridSection, CatalogTiersSection, CatalogVersionsSection } from './CatalogSections';",
+    ]);
+    expect([...wrappers.matchAll(/^import (?!type ).*$/gm)].map((m) => m[0])).toEqual([
+      "import { loadQuoteLabels } from '@/lib/quoteRequest/labels';",
+      "import { CatalogFactsLazy, CatalogGridLazy, CatalogTiersLazy, CatalogVersionsLazy } from './lazyCatalog';",
+    ]);
+    // The whole product never crosses the boundary: the blocks read the page state.
+    expect(wrappers).not.toMatch(/product=\{|\{\.\.\.props\}/);
+    // The boundary: dynamic imports of the one grouped module, nothing else.
+    expect(lazy.startsWith("'use client';")).toBe(true);
+    expect([...lazy.matchAll(/^import .*$/gm)].map((m) => m[0])).toEqual(["import dynamic from 'next/dynamic';"]);
+    expect(lazy.match(/import\('\.\/catalogSections\.client'\)/g)).toHaveLength(4);
+    // The header islands are a second module: a catalog store loads them on
+    // every page, the grid only on product pages.
+    expect(lazy.match(/import\('\.\/catalogHeader\.client'\)/g)).toHaveLength(2);
+    expect(lazy.match(/import\(/g)).toHaveLength(6);
+    expect(lazy).not.toMatch(/basketStore|labels|useQuoteBasket|quote-bands/);
+    // Each block gates itself on the app before anything else is rendered.
+    for (const name of ['CatalogGrid', 'CatalogTierTable', 'CatalogFacts', 'CatalogVersions']) {
+      const block = text(`components/quoteRequest/sections/${name}.client.tsx`);
+      expect(block, name).toContain("const app = useStoreApp('catalog_quote');");
+      expect(block, name).toContain('if (!app) return null;');
+    }
+  });
+
+  it('the catalog header: its own section, gated, without any cart code', () => {
+    const text = (path: string) => own.find((f) => f.path === path)!.text.replace(/\r\n/g, '\n');
+    const header = text('components/quoteRequest/sections/CatalogHeader.tsx');
+    // Comments may say "no cart button"; the code may not hold the word.
+    const code = (source: string) => source.replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    // The gate stands before anything is read or rendered.
+    expect(header).toContain('const app = ctx?.apps?.catalog_quote;');
+    expect(header).toContain('if (!ctx || !app || app.enabled !== true) return null;');
+    expect(header.indexOf('return null;')).toBeLessThan(header.indexOf('loadQuoteLabels(locale)'));
+    // Server-safe markup: no hook and no stylesheet (a stylesheet imported
+    // here would be attached to every store page through the theme map).
+    expect(code(header)).not.toMatch(/\buse[A-Z]\w*\(/);
+    expect(header).not.toMatch(/import '[^']+\.css'/);
+    // From the existing header only the two menu islands and two pure helpers
+    // are reused; the header bar itself and its cart button never.
+    const chrome = [...header.matchAll(/from '@\/themes\/minimal\/sections\/chrome\/([^']+)'/g)].map((m) => m[1]).sort();
+    expect(chrome).toEqual(['HeaderBarDesktopNav.client', 'HeaderBarMobileMenu.client', 'headerLogo', 'navActiveLook']);
+    // The islands are reached through the lazy boundary only.
+    expect(header).toContain("import { CatalogBasketButtonLazy, CatalogHeaderSearchLazy } from './lazyCatalog';");
+    const islands = ['CatalogHeaderSearch', 'CatalogBasketButton'].map((name) => text(`components/quoteRequest/sections/${name}.client.tsx`));
+    for (const island of islands) {
+      expect(island.startsWith("'use client';")).toBe(true);
+      expect(island).toContain("const app = useStoreApp('catalog_quote');");
+      expect(island).toContain('if (!app) return null;');
+    }
+    // No cart: no link, no component, no hook, no icon of it in the code.
+    for (const source of [header, ...islands]) {
+      expect(code(source)).not.toMatch(/cart|checkout|ShoppingBag|ShoppingCart/i);
+    }
+    // The code search knows the supplier app by its switch only and asks nothing itself.
+    expect(islands[0]).toContain("useStoreApp('supplier_sync')");
+    expect(islands[0]).toContain("import { looksLikeArticleCode } from '@/lib/supplierGo/code';");
+    expect(islands[0]).not.toMatch(/\bfetch\(/);
+  });
+
+  it('the band maths comes from the shared package only', () => {
+    const importers = own.filter((f) => f.text.includes('@multi-stores/core/quote-bands')).map((f) => f.path).sort();
+    expect(importers).toEqual(['lib/quoteRequest/bands.ts', 'lib/quoteRequest/settings.ts']);
+    // No file of the app computes a discount itself.
+    for (const file of own) {
+      expect(file.text, file.path).not.toMatch(/1 - \w*pct|pct \/ 100|\* ?\(100 - /i);
+    }
+    // No shared file of the storefront imports the band module.
+    const outside = ALL.filter((f) => !isOwn(f.path) && !isTest(f.path) && f.text.includes('quote-bands')).map((f) => f.path);
+    expect(outside).toEqual([]);
   });
 
   it('talks to the two public routes of the app only, and sends no price', () => {
