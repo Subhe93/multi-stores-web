@@ -112,6 +112,8 @@ export interface LdProduct {
   variants?: LdVariant[] | null;
   variant_option_config?: { name: string; imageMap?: Record<string, string> }[] | null;
   translations?: readonly LabelRow[] | null;
+  /** Manufacturer part number; read only in catalog mode, when the payload carries it. */
+  mpn?: string | null;
 }
 
 export interface ProductJsonLdInput {
@@ -138,6 +140,12 @@ export interface ProductJsonLdInput {
    * (never to its `hasVariant` items). Absent / null / no review = no key.
    */
   reviews?: Pick<ProductReviewsPage, 'summary' | 'items'> | null;
+  /**
+   * Store app `catalog_quote` (catalog mode): the store takes quote requests,
+   * not orders, so the markup is a Product without any Offer. Absent / false
+   * = the output is exactly what it was before the app existed.
+   */
+  catalogMode?: boolean;
 }
 
 // Option name synonyms (keys and localized names, lower-cased) of the
@@ -293,6 +301,26 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
   const returnPolicy = returnPolicyLd(input.shipping);
   const variants = activeVariants(product);
   const reviewMarkup = reviewsLd(input.reviews) ?? undefined;
+
+  // Catalog mode (store app `catalog_quote`): nothing can be bought on the
+  // page, so no Offer, AggregateOffer or per-variant offer is stated. One
+  // Product with what describes it. Taken only when the caller asks for it.
+  if (input.catalogMode === true) {
+    const mpn = product.mpn?.trim() || undefined;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: input.name,
+      ...(description ? { description } : {}),
+      ...(input.images.length ? { image: input.images } : {}),
+      url: canonical,
+      ...(sku ? { sku } : {}),
+      ...(mpn ? { mpn } : {}),
+      ...(input.brand ? { brand: { '@type': 'Brand', name: input.brand } } : {}),
+      ...(reviewMarkup ? { aggregateRating: reviewMarkup.aggregateRating, review: reviewMarkup.review } : {}),
+      ...(input.videos?.length ? { subjectOf: input.videos } : {}),
+    };
+  }
 
   // Simple product, or a single variant: one Offer as before.
   if (variants.length < 2) {

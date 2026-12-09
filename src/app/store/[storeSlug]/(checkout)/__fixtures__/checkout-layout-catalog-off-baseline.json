@@ -1,0 +1,78 @@
+{
+  "plain": {
+    "html": "<div data-intl=\"sv\"><div data-testid=\"store-providers\" data-props=\"{&quot;locale&quot;:&quot;sv&quot;,&quot;storeSlug&quot;:&quot;demo&quot;,&quot;storeId&quot;:&quot;s1&quot;,&quot;storeCurrency&quot;:&quot;SEK&quot;,&quot;storeTax&quot;:null,&quot;storeApps&quot;:{},&quot;market&quot;:null,&quot;markets&quot;:null,&quot;storeCustomDomain&quot;:null,&quot;preferredCountry&quot;:null,&quot;primaryLocale&quot;:&quot;sv&quot;,&quot;checkout&quot;:{&quot;after_add_to_cart&quot;:&quot;stay&quot;,&quot;phone_required&quot;:false,&quot;pay_button_label&quot;:null,&quot;coupon_param&quot;:[&quot;coupon&quot;],&quot;coupon_autoapply&quot;:false}}\"><style>\n          #store-nav-header,\n          #store-nav-footer {\n            display: none !important;\n          }\n        </style><div dir=\"ltr\" lang=\"sv\" data-clarity-mask=\"True\" class=\"min-h-screen flex flex-col store-page\" style=\"width:100vw;margin-inline:calc(50% - 50vw);--store-primary:#123456;--store-primary-contrast:#ffffff;--store-secondary:#374151\"><div data-testid=\"preview-banner\"></div><header class=\"store-surface store-bd border-b\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between\"><a href=\"/\" class=\"flex items-center gap-2.5 hover:opacity-80 transition-opacity\"><span class=\"w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm\" style=\"background-color:#123456\">D</span><span class=\"font-semibold text-gray-900 text-base\">Demo Store</span></a><div class=\"flex items-center gap-1.5 text-sm text-gray-400\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"w-4 h-4\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z\"></path></svg><span class=\"hidden sm:inline text-xs\">checkout.secureTransaction</span></div></div></header><main class=\"flex-1\"><section id=\"checkout-page\">checkout</section></main><footer class=\"border-t store-bd py-5\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400\"><span>© YEAR Demo Store</span><div class=\"flex items-center gap-4\"><a href=\"/\" class=\"hover:text-gray-600 transition-colors\">checkout.returnToStore</a><span data-testid=\"cookie-link\"></span></div></div></footer></div></div></div>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getRequestNoindex"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getRequestPathPrefix"
+      ]
+    ]
+  },
+  "logo": {
+    "html": "<link rel=\"preload\" as=\"image\" imageSrcSet=\"/_next/image?url=%2Fuploads%2Flogo.png&amp;w=32&amp;q=75 32w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=48&amp;q=75 48w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=64&amp;q=75 64w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=96&amp;q=75 96w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=128&amp;q=75 128w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=256&amp;q=75 256w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=384&amp;q=75 384w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=3840&amp;q=75 3840w\" imageSizes=\"240px\"/><div data-intl=\"sv\"><div data-testid=\"store-providers\" data-props=\"{&quot;locale&quot;:&quot;sv&quot;,&quot;storeSlug&quot;:&quot;demo&quot;,&quot;storeId&quot;:&quot;s1&quot;,&quot;storeCurrency&quot;:&quot;SEK&quot;,&quot;storeTax&quot;:null,&quot;storeApps&quot;:{},&quot;market&quot;:null,&quot;markets&quot;:null,&quot;storeCustomDomain&quot;:null,&quot;preferredCountry&quot;:null,&quot;primaryLocale&quot;:&quot;sv&quot;,&quot;checkout&quot;:{&quot;after_add_to_cart&quot;:&quot;stay&quot;,&quot;phone_required&quot;:false,&quot;pay_button_label&quot;:null,&quot;coupon_param&quot;:[&quot;coupon&quot;],&quot;coupon_autoapply&quot;:false}}\"><style>\n          #store-nav-header,\n          #store-nav-footer {\n            display: none !important;\n          }\n        </style><div dir=\"ltr\" lang=\"sv\" data-clarity-mask=\"True\" class=\"min-h-screen flex flex-col store-page\" style=\"width:100vw;margin-inline:calc(50% - 50vw);--store-primary:#123456;--store-primary-contrast:#ffffff;--store-secondary:#374151\"><div data-testid=\"preview-banner\"></div><header class=\"store-surface store-bd border-b\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between\"><a href=\"/\" class=\"flex items-center gap-2.5 hover:opacity-80 transition-opacity\"><img src=\"/_next/image?url=%2Fuploads%2Flogo.png&amp;w=3840&amp;q=75\" srcSet=\"/_next/image?url=%2Fuploads%2Flogo.png&amp;w=32&amp;q=75 32w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=48&amp;q=75 48w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=64&amp;q=75 64w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=96&amp;q=75 96w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=128&amp;q=75 128w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=256&amp;q=75 256w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=384&amp;q=75 384w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fuploads%2Flogo.png&amp;w=3840&amp;q=75 3840w\" sizes=\"240px\" alt=\"Demo Store\" class=\"h-9 w-auto object-contain\"/></a><div class=\"flex items-center gap-1.5 text-sm text-gray-400\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"w-4 h-4\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z\"></path></svg><span class=\"hidden sm:inline text-xs\">checkout.secureTransaction</span></div></div></header><main class=\"flex-1\"><section id=\"checkout-page\">checkout</section></main><footer class=\"border-t store-bd py-5\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400\"><span>© YEAR Demo Store</span><div class=\"flex items-center gap-4\"><a href=\"/\" class=\"hover:text-gray-600 transition-colors\">checkout.returnToStore</a><span data-testid=\"cookie-link\"></span></div></div></footer></div></div></div>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getRequestNoindex"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getRequestPathPrefix"
+      ]
+    ]
+  },
+  "b2b": {
+    "html": "<div data-intl=\"sv\"><div data-testid=\"store-providers\" data-props=\"{&quot;locale&quot;:&quot;sv&quot;,&quot;storeSlug&quot;:&quot;demo&quot;,&quot;storeId&quot;:&quot;s1&quot;,&quot;storeCurrency&quot;:&quot;SEK&quot;,&quot;storeTax&quot;:null,&quot;storeApps&quot;:{&quot;b2b&quot;:{&quot;enabled&quot;:true,&quot;settings&quot;:{}}},&quot;market&quot;:null,&quot;markets&quot;:null,&quot;storeCustomDomain&quot;:null,&quot;preferredCountry&quot;:null,&quot;primaryLocale&quot;:&quot;sv&quot;,&quot;buyerType&quot;:&quot;person&quot;,&quot;checkout&quot;:{&quot;after_add_to_cart&quot;:&quot;stay&quot;,&quot;phone_required&quot;:false,&quot;pay_button_label&quot;:null,&quot;coupon_param&quot;:[&quot;coupon&quot;],&quot;coupon_autoapply&quot;:false}}\"><style>\n          #store-nav-header,\n          #store-nav-footer {\n            display: none !important;\n          }\n        </style><div dir=\"ltr\" lang=\"sv\" data-clarity-mask=\"True\" class=\"min-h-screen flex flex-col store-page\" style=\"width:100vw;margin-inline:calc(50% - 50vw);--store-primary:#123456;--store-primary-contrast:#ffffff;--store-secondary:#374151\"><div data-testid=\"preview-banner\"></div><header class=\"store-surface store-bd border-b\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between\"><a href=\"/\" class=\"flex items-center gap-2.5 hover:opacity-80 transition-opacity\"><span class=\"w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm\" style=\"background-color:#123456\">D</span><span class=\"font-semibold text-gray-900 text-base\">Demo Store</span></a><div class=\"flex items-center gap-1.5 text-sm text-gray-400\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"w-4 h-4\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z\"></path></svg><span class=\"hidden sm:inline text-xs\">checkout.secureTransaction</span></div></div></header><main class=\"flex-1\"><section id=\"checkout-page\">checkout</section></main><footer class=\"border-t store-bd py-5\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400\"><span>© YEAR Demo Store</span><div class=\"flex items-center gap-4\"><a href=\"/\" class=\"hover:text-gray-600 transition-colors\">checkout.returnToStore</a><span data-testid=\"cookie-link\"></span></div></div></footer></div></div></div>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getRequestNoindex"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getRequestPathPrefix"
+      ]
+    ]
+  },
+  "motion": {
+    "html": "<div data-intl=\"sv\"><div data-testid=\"store-providers\" data-props=\"{&quot;locale&quot;:&quot;sv&quot;,&quot;storeSlug&quot;:&quot;demo&quot;,&quot;storeId&quot;:&quot;s1&quot;,&quot;storeCurrency&quot;:&quot;SEK&quot;,&quot;storeTax&quot;:null,&quot;storeApps&quot;:{},&quot;market&quot;:null,&quot;markets&quot;:null,&quot;storeCustomDomain&quot;:null,&quot;preferredCountry&quot;:null,&quot;primaryLocale&quot;:&quot;sv&quot;,&quot;checkout&quot;:{&quot;after_add_to_cart&quot;:&quot;stay&quot;,&quot;phone_required&quot;:false,&quot;pay_button_label&quot;:null,&quot;coupon_param&quot;:[&quot;coupon&quot;],&quot;coupon_autoapply&quot;:false}}\"><style>\n          #store-nav-header,\n          #store-nav-footer {\n            display: none !important;\n          }\n        </style><div dir=\"ltr\" lang=\"sv\" data-clarity-mask=\"True\" class=\"min-h-screen flex flex-col store-page\" style=\"width:100vw;margin-inline:calc(50% - 50vw);--store-primary:#123456;--store-primary-contrast:#ffffff;--store-secondary:#374151\"><div data-testid=\"preview-banner\"></div><header class=\"store-surface store-bd border-b\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between\"><a href=\"/\" class=\"flex items-center gap-2.5 hover:opacity-80 transition-opacity\"><span class=\"w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm\" style=\"background-color:#123456\">D</span><span class=\"font-semibold text-gray-900 text-base\">Demo Store</span></a><div class=\"flex items-center gap-1.5 text-sm text-gray-400\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"w-4 h-4\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z\"></path></svg><span class=\"hidden sm:inline text-xs\">checkout.secureTransaction</span></div></div></header><main class=\"flex-1\" data-cx-section=\"checkout\" data-cx-tier=\"fast\"><div data-testid=\"flow-motion\"><section id=\"checkout-page\">checkout</section></div></main><footer class=\"border-t store-bd py-5\"><div class=\"max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400\"><span>© YEAR Demo Store</span><div class=\"flex items-center gap-4\"><a href=\"/\" class=\"hover:text-gray-600 transition-colors\">checkout.returnToStore</a><span data-testid=\"cookie-link\"></span></div></div></footer></div></div></div>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getRequestNoindex"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getRequestPathPrefix"
+      ]
+    ]
+  }
+}

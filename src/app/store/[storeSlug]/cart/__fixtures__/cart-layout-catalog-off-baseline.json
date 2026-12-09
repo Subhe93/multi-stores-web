@@ -1,0 +1,54 @@
+{
+  "plain": {
+    "html": "<main id=\"cart-page\">cart</main>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ]
+    ]
+  },
+  "motion": {
+    "html": "<div data-testid=\"flow-motion\"><main id=\"cart-page\">cart</main></div>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ]
+    ]
+  },
+  "other-apps": {
+    "html": "<main id=\"cart-page\">cart</main>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ]
+    ]
+  },
+  "store-read-fails": {
+    "html": "<main id=\"cart-page\">cart</main>",
+    "calls": [
+      [
+        "getRequestMarket"
+      ],
+      [
+        "getStore",
+        "demo",
+        null
+      ]
+    ]
+  }
+}

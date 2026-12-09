@@ -1,0 +1,170 @@
+{
+  "simple/template": {
+    "html": "<div dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"sku\":\"TS-100\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><div data-testid=\"sections\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "simple/builtin": {
+    "html": "<div class=\"container mx-auto px-4 py-6 lg:py-10\" dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"sku\":\"TS-100\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><nav class=\"mb-6 lg:mb-8 flex items-center flex-wrap gap-1 text-sm\" aria-label=\"Breadcrumb\"><a class=\"text-gray-400 hover:text-gray-700 transition-colors\" href=\"/\">common.home</a><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right w-3.5 h-3.5 text-gray-300 shrink-0\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg><a class=\"text-gray-400 hover:text-gray-700 transition-colors\" href=\"/products\">common.products</a><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right w-3.5 h-3.5 text-gray-300 shrink-0\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg><span class=\"text-gray-700 font-medium truncate max-w-50\">Sample</span></nav><div data-testid=\"pdc\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "variants/template": {
+    "html": "<div dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"@id\":\"https://shop.example.com/products/sample#product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"productGroupID\":\"TS-100\",\"variesBy\":[\"https://schema.org/size\"],\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Sample – S\",\"description\":\"Text\",\"sku\":\"TS-100-S\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"S\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a1\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}},{\"@type\":\"Product\",\"name\":\"Sample – M\",\"description\":\"Text\",\"sku\":\"TS-100-M\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"M\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a2\",\"price\":\"419.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/OutOfStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><div data-testid=\"sections\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "variants/builtin": {
+    "html": "<div class=\"container mx-auto px-4 py-6 lg:py-10\" dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"@id\":\"https://shop.example.com/products/sample#product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"productGroupID\":\"TS-100\",\"variesBy\":[\"https://schema.org/size\"],\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Sample – S\",\"description\":\"Text\",\"sku\":\"TS-100-S\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"S\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a1\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}},{\"@type\":\"Product\",\"name\":\"Sample – M\",\"description\":\"Text\",\"sku\":\"TS-100-M\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"M\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a2\",\"price\":\"419.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/OutOfStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><nav class=\"mb-6 lg:mb-8 flex items-center flex-wrap gap-1 text-sm\" aria-label=\"Breadcrumb\"><a class=\"text-gray-400 hover:text-gray-700 transition-colors\" href=\"/\">common.home</a><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right w-3.5 h-3.5 text-gray-300 shrink-0\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg><a class=\"text-gray-400 hover:text-gray-700 transition-colors\" href=\"/products\">common.products</a><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right w-3.5 h-3.5 text-gray-300 shrink-0\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg><span class=\"text-gray-700 font-medium truncate max-w-50\">Sample</span></nav><div data-testid=\"pdc\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "variants/template/lang": {
+    "html": "<div dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"@id\":\"https://shop.example.com/products/sample#product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"productGroupID\":\"TS-100\",\"variesBy\":[\"https://schema.org/size\"],\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Sample – S\",\"description\":\"Text\",\"sku\":\"TS-100-S\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"S\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a1\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}},{\"@type\":\"Product\",\"name\":\"Sample – M\",\"description\":\"Text\",\"sku\":\"TS-100-M\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"M\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a2\",\"price\":\"419.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/OutOfStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><div data-testid=\"sections\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "variants/builtin/variant-url": {
+    "html": "<div class=\"container mx-auto px-4 py-6 lg:py-10\" dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"@id\":\"https://shop.example.com/products/sample#product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"productGroupID\":\"TS-100\",\"variesBy\":[\"https://schema.org/size\"],\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Sample – S\",\"description\":\"Text\",\"sku\":\"TS-100-S\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"S\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a1\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}},{\"@type\":\"Product\",\"name\":\"Sample – M\",\"description\":\"Text\",\"sku\":\"TS-100-M\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"M\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a2\",\"price\":\"419.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/OutOfStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><nav class=\"mb-6 lg:mb-8 flex items-center flex-wrap gap-1 text-sm\" aria-label=\"Breadcrumb\"><a class=\"text-gray-400 hover:text-gray-700 transition-colors\" href=\"/\">common.home</a><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right w-3.5 h-3.5 text-gray-300 shrink-0\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg><a class=\"text-gray-400 hover:text-gray-700 transition-colors\" href=\"/products\">common.products</a><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right w-3.5 h-3.5 text-gray-300 shrink-0\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg><span class=\"text-gray-700 font-medium truncate max-w-50\">Sample</span></nav><div data-testid=\"pdc\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "draft/template": {
+    "html": "<div dir=\"ltr\"><div data-testid=\"draft-banner\"></div><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"@id\":\"https://shop.example.com/products/sample#product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"productGroupID\":\"TS-100\",\"variesBy\":[\"https://schema.org/size\"],\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Sample – S\",\"description\":\"Text\",\"sku\":\"TS-100-S\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"S\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a1\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}},{\"@type\":\"Product\",\"name\":\"Sample – M\",\"description\":\"Text\",\"sku\":\"TS-100-M\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"M\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a2\",\"price\":\"419.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/OutOfStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"common.home\",\"item\":\"https://shop.example.com\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"common.products\",\"item\":\"https://shop.example.com/products\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Sample\",\"item\":\"https://shop.example.com/products/sample\"}]}</script><div data-testid=\"sections\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  },
+  "variants/focused": {
+    "html": "<div dir=\"ltr\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"@id\":\"https://shop.example.com/products/sample#product\",\"name\":\"Sample\",\"description\":\"Text\",\"image\":[\"https://api.example.com/uploads/a.jpg\"],\"url\":\"https://shop.example.com/products/sample\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Demo Store\"},\"productGroupID\":\"TS-100\",\"variesBy\":[\"https://schema.org/size\"],\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Sample – S\",\"description\":\"Text\",\"sku\":\"TS-100-S\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"S\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a1\",\"price\":\"399.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/InStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}},{\"@type\":\"Product\",\"name\":\"Sample – M\",\"description\":\"Text\",\"sku\":\"TS-100-M\",\"image\":\"https://api.example.com/uploads/a.jpg\",\"size\":\"M\",\"offers\":{\"@type\":\"Offer\",\"url\":\"https://shop.example.com/products/sample?variant=3f0c1c1e-0b7e-4a57-9a53-0000000000a2\",\"price\":\"419.00\",\"priceCurrency\":\"SEK\",\"availability\":\"https://schema.org/OutOfStock\",\"seller\":{\"@id\":\"https://shop.example.com/#organization\"}}}]}</script><div data-testid=\"focused\"></div></div>",
+    "calls": [
+      [
+        "getStore",
+        "demo",
+        null
+      ],
+      [
+        "getProduct",
+        "demo",
+        "sample",
+        "sv",
+        null
+      ],
+      [
+        "getPublishedProductTemplate",
+        "demo"
+      ]
+    ]
+  }
+}

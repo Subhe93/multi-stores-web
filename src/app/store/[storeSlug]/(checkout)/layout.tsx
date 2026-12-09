@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { headers, cookies } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
@@ -9,7 +9,8 @@ import { responsiveImgProps } from '@/lib/storeMedia';
 import { StoreProviders } from '@/components/providers/StoreProviders';
 import { REGION_COOKIE, requestRegionCountry } from '@/lib/region';
 import { normalizeStoreTax, type StoreTaxConfig } from '@/lib/tax';
-import { normalizeStoreApps, type StorefrontApps } from '@/lib/storeApps';
+import { isAppEnabled, normalizeStoreApps, type StorefrontApps } from '@/lib/storeApps';
+import { catalogBasketRedirect } from '@/lib/quoteRequest/redirect';
 import { normalizeB2bSettings } from '@/lib/b2bSettings';
 import { BUYER_COOKIE, resolveInitialBuyerType, type BuyerType } from '@/lib/buyerType';
 import { normalizeCheckoutSettings } from '@/lib/checkoutSettings';
@@ -89,6 +90,12 @@ export default async function CheckoutLayout({
   // Same rule as the store layout: a store-only locale this store has not
   // enabled is a 404.
   if (isLocaleNotServed(urlLocale, store)) notFound();
+
+  // Store app `catalog_quote` (catalog mode): the store takes quote requests,
+  // not orders, so every checkout page leads to the request basket. A
+  // property read on the store loaded above: nothing is added for a store
+  // without the app.
+  if (isAppEnabled(store, 'catalog_quote')) redirect(await catalogBasketRedirect());
 
   // Explicit creator colour wins; otherwise follow the active theme's tokens
   // (so "Choose a theme" recolours checkout/account/auth pages too).

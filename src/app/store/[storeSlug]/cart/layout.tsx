@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { storefront } from '@/lib/api';
 import { getRequestMarket } from '@/lib/market.server';
 import { FlowMotionProvider } from '@/components/cart/FlowMotion';
 import { storeMotionOf } from '@/themes/creative/creativeAttrs';
+import { isAppEnabled, type StorefrontApps } from '@/lib/storeApps';
+import { catalogBasketRedirect } from '@/lib/quoteRequest/redirect';
 
 // The cart page itself is a client component and so cannot export metadata.
 // This layout exists only to mark the route noindex: a cart is per-visitor and
@@ -52,10 +55,18 @@ export default async function CartLayout({
 }) {
   const { storeSlug } = await params;
   let motion = false;
+  // Store app `catalog_quote`: read from the store payload this layout
+  // already loads (a property read: no request and no await for other stores).
+  let catalog = false;
   try {
-    motion = storeMotionOf(await storefront.getStore(storeSlug, await getRequestMarket()));
+    const store = await storefront.getStore(storeSlug, await getRequestMarket());
+    motion = storeMotionOf(store);
+    catalog = isAppEnabled(store as { apps?: StorefrontApps | null } | null, 'catalog_quote');
   } catch {
     motion = false;
   }
+  // Catalog mode: the store takes quote requests, not orders, so the cart is
+  // the request basket. Outside the try: a redirect is thrown.
+  if (catalog) redirect(await catalogBasketRedirect());
   return motion ? <FlowMotionProvider>{children}</FlowMotionProvider> : children;
 }

@@ -60,6 +60,7 @@ import { pageLinkPrefix } from '@/lib/localePaths';
 import { collapseWhitespace, stripHtmlToText } from '@/lib/htmlText';
 import { AB_PREVIEW_PARAM, abPreviewToken, normalizeAbPayload, type AbStorefrontPayload } from '@/lib/abTesting/payload';
 import { AbExperiment } from '@/components/abTesting/AbExperiment';
+import { AddToRequestSlot } from '@/components/quoteRequest/AddToRequestSlot';
 
 interface ProductDetailProps {
   params: Promise<{ storeSlug: string; slug: string }>;
@@ -323,6 +324,10 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
   const abPayload: AbStorefrontPayload | null =
     abRaw && !draftPreview && !focus ? normalizeAbPayload(abRaw, storeSlug) : null;
 
+  // Store app `catalog_quote` (catalog mode): a property read on the store
+  // payload loaded above. Off = no prop, no element, the same JSON-LD.
+  const catalogOn = isAppEnabled(storeData, 'catalog_quote');
+
   const requestNoindex = await getRequestNoindex();
 
   // Permanent hop to the canonical slug (M164): the same product requested
@@ -392,6 +397,8 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
       resolveMedia: resolveMediaUrl,
       // M171: the same value the reviews block renders (no block, no markup).
       ...(reviews ? { reviews } : null),
+      // Catalog mode: a Product without offers (the store takes no orders).
+      ...(catalogOn ? { catalogMode: true } : null),
     });
 
   // M171: the client product with its reviews. `reviews` is the one value
@@ -604,6 +611,10 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
             )}
           </ProductPageStateProvider>
         </DesignerSessionProvider>
+        {/* Catalog mode only: the minimal "add to request" bar (last child). */}
+        {catalogOn && (
+          <AddToRequestSlot store={storeData} storeSlug={storeSlug} product={product} locale={locale} currency={storeCurrency} linkPrefix={lp} />
+        )}
       </div>
     );
   }
@@ -729,6 +740,10 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
         {...variantProps}
         {...(motion ? { motion } : null)}
       />
+      {/* Catalog mode only: the minimal "add to request" bar (last child). */}
+      {catalogOn && (
+        <AddToRequestSlot store={storeData} storeSlug={storeSlug} product={product} locale={locale} currency={storeCurrency} linkPrefix={lp} />
+      )}
     </div>
   );
 }
