@@ -117,8 +117,6 @@ export interface LdProduct {
   variants?: LdVariant[] | null;
   variant_option_config?: { name: string; imageMap?: Record<string, string> }[] | null;
   translations?: readonly LabelRow[] | null;
-  /** Manufacturer part number; read only in catalog mode, when the payload carries it. */
-  mpn?: string | null;
 }
 
 export interface ProductJsonLdInput {
@@ -312,7 +310,6 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
   // page, so no Offer, AggregateOffer or per-variant offer is stated. One
   // Product with what describes it. Taken only when the caller asks for it.
   if (input.catalogMode === true) {
-    const mpn = product.mpn?.trim() || undefined;
     return {
       '@context': 'https://schema.org',
       '@type': 'Product',

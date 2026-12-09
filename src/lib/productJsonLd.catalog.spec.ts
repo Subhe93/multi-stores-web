@@ -47,10 +47,15 @@ describe('without catalog mode: byte-identical to the output before the app', ()
       }
     });
 
-    it(`${shape}: an mpn on the product changes nothing outside catalog mode`, () => {
+    it(`${shape}: an mpn on the product adds only the mpn key outside catalog mode`, () => {
+      // Per-variant MPN (feeds commit) states the product mpn for every store;
+      // apart from that key the output stays byte-identical.
       const input = LD_FIXTURE_INPUTS[shape];
       const withMpn = { ...input, product: { ...input.product, mpn: 'ST2000' } };
-      expect(JSON.stringify(buildProductJsonLd(withMpn))).toBe((golden as Record<string, string>)[shape]);
+      const ld = buildProductJsonLd(withMpn);
+      expect(ld.mpn).toBe('ST2000');
+      const { mpn: _mpn, ...rest } = ld;
+      expect(JSON.stringify(rest)).toBe((golden as Record<string, string>)[shape]);
     });
   }
 });
