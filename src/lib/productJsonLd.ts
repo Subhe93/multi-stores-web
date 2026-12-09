@@ -6,7 +6,8 @@
 //    time and return policy when the owner configured them (M170 C); nothing
 //    is emitted otherwise;
 //  - 2..100 active variants: a ProductGroup with one Product per variant
-//    (its own price, sku, availability and image, else the gallery's first;
+//    (its own price, sku, mpn (else the product's), availability and image,
+//    else the gallery's first;
 //    the group's description repeated on it, clipped when long, M178;
 //    its offer url preselects it: `<canonical>?variant=<id>`, M170 B);
 //  - more than 100: a Product with an AggregateOffer (bounded payload).
@@ -96,6 +97,8 @@ export interface ProductReturnPolicy {
 export interface LdVariant {
   id: string;
   sku?: string | null;
+  /** Manufacturer part number of the variant; else the product's. */
+  mpn?: string | null;
   price: number;
   stock?: number | null;
   options?: Record<string, string> | null;
@@ -106,6 +109,8 @@ export interface LdVariant {
 export interface LdProduct {
   id: string;
   sku?: string | null;
+  /** Manufacturer part number (trimmed; blank = no `mpn` key). */
+  mpn?: string | null;
   base_price: number;
   track_inventory?: boolean | null;
   stock_quantity?: number | null;
@@ -297,6 +302,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
   const { product, canonical } = input;
   const description = stripHtmlToText(input.descriptionHtml) || undefined;
   const sku = product.sku?.trim() || undefined;
+  const mpn = product.mpn?.trim() || undefined;
   const shippingDetails = shippingDetailsLd(input.shipping);
   const returnPolicy = returnPolicyLd(input.shipping);
   const variants = activeVariants(product);
@@ -329,6 +335,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
       description,
       url: canonical,
       sku,
+      mpn,
       brand: input.brand || undefined,
       images: input.images,
       price: Number(product.base_price),
@@ -350,6 +357,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
       description,
       url: canonical,
       sku,
+      mpn,
       brand: input.brand || undefined,
       images: input.images,
       price: Number(product.base_price),
@@ -405,6 +413,8 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
     // the product's first gallery image (already absolute).
     const variantImage = image ? input.resolveMedia(image) : input.images[0];
     const variantSku = v.sku?.trim() || undefined;
+    // The variant's own MPN, else the product's (blank = no key).
+    const variantMpn = v.mpn?.trim() || mpn;
     return {
       '@type': 'Product',
       name: valueLabels.length ? `${input.name} – ${valueLabels.join(' / ')}` : input.name,
@@ -413,6 +423,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
       // a long one is clipped, see variantDescription).
       ...(perVariantDescription ? { description: perVariantDescription } : {}),
       ...(variantSku ? { sku: variantSku } : {}),
+      ...(variantMpn ? { mpn: variantMpn } : {}),
       ...(variantImage ? { image: variantImage } : {}),
       ...mapped,
       ...(extra.length ? { additionalProperty: extra } : {}),

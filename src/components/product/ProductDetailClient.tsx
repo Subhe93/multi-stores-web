@@ -102,6 +102,8 @@ export interface ProductData {
   variants?: {
     id: string;
     sku?: string;
+    /** Manufacturer part number (SEO only); null/absent = the product's. */
+    mpn?: string | null;
     price: number;
     compare_at_price?: number;
     stock: number;

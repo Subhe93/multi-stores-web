@@ -80,6 +80,8 @@ interface ProductInput {
   url: string;
   images: string[];
   sku?: string;
+  /** Manufacturer part number; the key is emitted only when set. */
+  mpn?: string;
   brand?: string;
   price: number;
   priceCurrency: string;
@@ -125,6 +127,7 @@ export function buildProduct(input: ProductInput) {
     // The page URL (the canonical), next to offers.url (M161 B1).
     url: input.url,
     ...(input.sku ? { sku: input.sku } : {}),
+    ...(input.mpn ? { mpn: input.mpn } : {}),
     ...(input.brand ? { brand: { '@type': 'Brand', name: input.brand } } : {}),
     offers: input.offers ?? {
       '@type': 'Offer',
