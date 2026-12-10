@@ -37,9 +37,9 @@ const STORE_ID = '7a1d3c4e-0000-4000-8000-00000000aaaa';
 const TSHIRT = '3f0c1c1e-0b7e-4a57-9a53-000000000001';
 const HOODIE = '3f0c1c1e-0b7e-4a57-9a53-000000000002';
 const V = (n: number) => `3f0c1c1e-0b7e-4a57-9a53-${String(n).padStart(12, '0')}`;
-const CATALOG: Record<string, { product: string; title: string; size: string; price: number }> = {
-  [V(11)]: { product: TSHIRT, title: 'T-shirt Classic', size: 'S', price: 89 },
-  [V(12)]: { product: TSHIRT, title: 'T-shirt Classic', size: 'M', price: 89 },
+const CATALOG: Record<string, { product: string; title: string; size: string; price: number; slug?: string; image?: string }> = {
+  [V(11)]: { product: TSHIRT, title: 'T-shirt Classic', size: 'S', price: 89, slug: 'tshirt-classic', image: 'https://cdn.example/tshirt.jpg' },
+  [V(12)]: { product: TSHIRT, title: 'T-shirt Classic', size: 'M', price: 89, slug: 'tshirt-classic' },
   [V(21)]: { product: HOODIE, title: 'Hoodie Premium', size: 'L', price: 349 },
 };
 const labels = loadQuoteLabels('sv');
@@ -55,13 +55,13 @@ function previewOf(lines: { variant_id: string; quantity: number }[], gone: stri
         product_id: item.product,
         quantity: l.quantity,
         title: item.title,
-        product_slug: null,
+        product_slug: item.slug ?? null,
         supplier_ref: `REF-${item.size}`,
         model_ref: null,
         colour: 'Svart',
         size: item.size,
         options: [],
-        image_url: null,
+        image_url: item.image ?? null,
         list_unit_price: item.price,
         unit_price: item.price,
         tier_pct: 0,
@@ -181,6 +181,53 @@ describe('the lines', () => {
     fireEvent.click(within(notice).getByRole('button', { name: 'Ta bort artiklar som inte finns' }));
     expect(quoteBasket.getSnapshot(STORE_ID).lines.map((l) => l.variant_id)).toEqual([V(11), V(12)]);
     await waitFor(() => expect(document.querySelector('[data-quote-unavailable]')).toBeNull());
+  });
+
+  it('each model shows its thumbnail and links to its product page', async () => {
+    renderPage(CATALOG_QUOTE_DEFAULTS, '/sv');
+    const tshirt = (await screen.findByRole('heading', { level: 2, name: 'T-shirt Classic' })).closest('[data-quote-group]') as HTMLElement;
+    expect(within(tshirt).getByRole('link', { name: 'T-shirt Classic' })).toHaveAttribute('href', '/sv/products/tshirt-classic');
+    expect(tshirt.querySelector('img[data-quote-thumb]')).toHaveAttribute('src', 'https://cdn.example/tshirt.jpg');
+    // No slug and no image: a plain title, no broken image.
+    const hoodie = screen.getByRole('heading', { level: 2, name: 'Hoodie Premium' }).closest('[data-quote-group]') as HTMLElement;
+    expect(within(hoodie).queryByRole('link')).toBeNull();
+    expect(hoodie.querySelector('img')).toBeNull();
+  });
+
+  it('colours come from the theme tokens, not fixed greys', async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 2, name: 'Hoodie Premium' });
+    const root = document.querySelector('[data-quote-basket]') as HTMLElement;
+    expect(root.style.getPropertyValue('--qb-ink')).toContain('--theme-colors-text');
+    expect(root.style.getPropertyValue('--qb-line')).toContain('--theme-colors-border');
+    // The page's own parts (the contact form is its own component).
+    for (const part of [root.querySelector('header'), screen.getByRole('region', { name: 'Artiklar' }), root.querySelector('[data-quote-how]')]) {
+      expect(part?.outerHTML).not.toMatch(/\b(text|bg|border|divide|ring)-gray-/);
+    }
+  });
+
+  it('explains the steps of a quote request', async () => {
+    renderPage();
+    const box = (await screen.findByRole('heading', { level: 2, name: 'Så går det till' })).closest('[data-quote-how]') as HTMLElement;
+    expect(within(box).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      `1${labels.basket.howStep1}`,
+      `2${labels.basket.howStep2}`,
+      `3${labels.basket.howStep3}`,
+    ]);
+  });
+
+  it('a failed first price read still lists the lines with quantity and remove', async () => {
+    api.preview.mockRejectedValue(new Error('offline'));
+    renderPage();
+    await screen.findByText('Priserna kunde inte hämtas.');
+    const box = document.querySelector('[data-quote-unpriced]') as HTMLElement;
+    expect(within(box).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(box).getByLabelText('Antal av Artikel 2')).toHaveValue(4);
+    fireEvent.click(within(box).getByRole('button', { name: 'Ta bort Artikel 2' }));
+    expect(quoteBasket.getSnapshot(STORE_ID).lines.map((l) => l.variant_id)).toEqual([V(11), V(12)]);
+    expect(document.querySelector('[data-quote-totals]')).toHaveTextContent('Antal totalt15');
+    // The submit is not held back by a failed preview: the server prices it.
+    expect(screen.getByRole('button', { name: 'Skicka förfrågan' })).not.toBeDisabled();
   });
 
   it('a failed price read keeps the page usable and offers a retry', async () => {

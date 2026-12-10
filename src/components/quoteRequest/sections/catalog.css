@@ -467,7 +467,103 @@
     z-index: 20;
     background: var(--cq-paper);
     box-shadow: 0 -6px 20px rgb(0 0 0 / 0.12);
+    /* First row: pieces, total, button. The band and the quiet hints stay in
+       the full summary only; the next-band hint, the partial-total warning
+       and a status notice each wrap onto a row of their own below. */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+    padding: 0.5rem 0.625rem;
   }
+
+  .cq-summary[data-sticky] .cq-totals {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.625rem;
+    min-inline-size: 0;
+  }
+
+  .cq-summary[data-sticky] .cq-total-band,
+  .cq-summary[data-sticky] .cq-hint-quiet:not([data-cq-partial]) {
+    display: none;
+  }
+
+  .cq-summary[data-sticky] .cq-hint {
+    flex: 1 1 100%;
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+  }
+
+  .cq-summary[data-sticky] .cq-total-pieces dd {
+    white-space: nowrap;
+  }
+
+  .cq-summary[data-sticky] .cq-total-sum {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The label stays for screen readers; the amount speaks for itself. */
+  .cq-summary[data-sticky] .cq-total-sum dt {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cq-summary[data-sticky] .cq-total-sum dd {
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+
+  .cq-summary[data-sticky] .cq-add {
+    flex: 0 0 auto;
+    inline-size: auto;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .cq-summary[data-sticky] .cq-status {
+    flex: 1 1 100%;
+  }
+
+  .cq-summary[data-sticky] .cq-status[data-kind] {
+    margin-block-start: 0.375rem;
+  }
+}
+
+/* Product gallery on a catalog product page (a grid is on the page): supplier
+   packshots on white would melt into a white page, so the main frame and the
+   thumbnails get the theme's surface colour and the images multiply onto it
+   (white becomes the surface, the garment keeps its colours). Scoped to pages
+   with a grid, so stores without the catalog app never see it; a store can
+   set its own tone with `--cq-gallery-surface` in its custom CSS. The full
+   screen viewer is portalled outside the section and stays as it is. */
+body:has([data-catalog-grid]) [data-section-key='product-gallery'],
+html[data-catalog-grid] [data-section-key='product-gallery'] {
+  --cq-gallery-tone: var(--cq-gallery-surface, var(--theme-colors-surface, #f5f5f4));
+}
+
+body:has([data-catalog-grid]) [data-section-key='product-gallery'] :has(> img),
+html[data-catalog-grid] [data-section-key='product-gallery'] :has(> img) {
+  background-color: var(--cq-gallery-tone);
+}
+
+body:has([data-catalog-grid]) [data-section-key='product-gallery'] img,
+html[data-catalog-grid] [data-section-key='product-gallery'] img,
+body:has([data-catalog-grid]) [data-section-key='product-gallery'] [style*='background-image'],
+html[data-catalog-grid] [data-section-key='product-gallery'] [style*='background-image'] {
+  mix-blend-mode: multiply;
 }
 
 /* The phase 6 "add to request" bar steps aside where a grid is on the page:

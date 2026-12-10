@@ -13,11 +13,12 @@
 
 import Link from 'next/link';
 import { Eye } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { StoreImage } from '@/components/StoreImage';
 import { PriceTaxSuffix } from '@/components/product/PriceTaxSuffix';
 import { useDisplayPrice } from '@/hooks/useDisplayPrice';
 import { resolveMediaUrl } from '@/lib/api';
+import { formatPrice } from '@/lib/format';
 import { isSvgSrc } from '@/lib/storeMedia';
 import { hover, item } from '@/themes/creative/recipes';
 import { CardSizeLine } from './CardSizeLine';
@@ -25,6 +26,14 @@ import { CardSwatchList } from './CardSwatchList';
 import { QuickAddButton } from './QuickAddButton.client';
 import type { EnhancedCardProps } from './types';
 import './pcard.css';
+
+/**
+ * True when the size line tells a buyer something: a product with one size
+ * only ("ONE SIZE ADULT") has no choice to show, so the line is left out.
+ */
+export function hasSizeChoice(sizes: { items: readonly unknown[]; more: number }): boolean {
+  return sizes.items.length + Math.max(0, sizes.more) > 1;
+}
 
 export function ProductCardEnhanced({
   settings,
@@ -55,8 +64,9 @@ export function ProductCardEnhanced({
   // The same price path as the classic card: company buyers see net amounts
   // and the tax suffix follows the store's settings.
   const display = useDisplayPrice();
-  const fmt = (n: number) =>
-    new Intl.NumberFormat('en', { style: 'currency', currency }).format(display(n, taxRateBp, currency).amount);
+  // Page language, as the product page price ("198,00 kr" in Swedish).
+  const locale = useLocale();
+  const fmt = (n: number) => formatPrice(display(n, taxRateBp, currency).amount, currency, locale);
 
   const onSale = typeof comparePrice === 'number' && comparePrice > price;
   const discount = onSale ? Math.round(((comparePrice - price) / comparePrice) * 100) : 0;
@@ -198,7 +208,7 @@ export function ProductCardEnhanced({
           <PriceTaxSuffix className="pcard-tax" taxRateBp={taxRateBp} />
         </div>
         {settings.swatches && card?.swatches ? <CardSwatchList swatches={card.swatches} /> : null}
-        {settings.sizes_line && card?.sizes ? <CardSizeLine sizes={card.sizes} /> : null}
+        {settings.sizes_line && card?.sizes && hasSizeChoice(card.sizes) ? <CardSizeLine sizes={card.sizes} /> : null}
         {soldOut ? (
           <p className="pcard-stock" data-state="sold_out">
             {t('outOfStock')}

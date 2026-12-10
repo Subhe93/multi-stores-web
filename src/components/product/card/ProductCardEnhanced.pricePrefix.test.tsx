@@ -26,6 +26,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: (ns?: string) => (k: string, values?: Record<string, unknown>) =>
     `${ns ? `${ns}.` : ''}${k}${values ? `:${JSON.stringify(values)}` : ''}`,
 }));

@@ -563,6 +563,35 @@ describe('keyboard and screen reader', () => {
     expect(document.querySelector(`[data-cq-row="${vid('Röd', 'XS')}"]`)).not.toBeNull();
   });
 
+  it('on load the ticked colour is handed to the page once, so the gallery shows it (X2)', () => {
+    const setOptionSelections = vi.fn();
+    const { rerender } = renderGrid({ state: makeState({ setOptionSelections, optionSelections: { Storlek: 'M' } }) });
+    expect(tile('Svart').getAttribute('aria-checked')).toBe('true');
+    expect(setOptionSelections).toHaveBeenCalledTimes(1);
+    // Other picks of the page are kept.
+    expect(setOptionSelections).toHaveBeenCalledWith({ Storlek: 'M', Färg: 'Svart' });
+    rerender(
+      <Providers apps={APPS_ON}>
+        <CatalogGrid {...baseProps} settings={{}} hasProduct builderPreview={false} labels={gridLabels} vat={vat} />
+      </Providers>,
+    );
+    expect(setOptionSelections).toHaveBeenCalledTimes(1);
+  });
+
+  it('a colour the page already picked is not written again on load (X2)', () => {
+    const setOptionSelections = vi.fn();
+    renderGrid({ state: makeState({ setOptionSelections, optionSelections: { Färg: 'Röd' } }) });
+    expect(setOptionSelections).not.toHaveBeenCalled();
+  });
+
+  it('a model without a colour option writes no selection on load (X2)', () => {
+    const setOptionSelections = vi.fn();
+    const variants = ['S', 'M'].map((size, i) => ({ id: otherVariant(100 + i), price: 120, stock: 5, options: { Storlek: size }, is_active: true }));
+    renderGrid({ state: makeState({ variants, setOptionSelections, productOver: { variant_option_config: [] } }) });
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(setOptionSelections).not.toHaveBeenCalled();
+  });
+
   it('rows: a labelled group, each size names its field, price and stock describe it', () => {
     renderGrid();
     expect(screen.getByRole('group', { name: 'Storlekar, Svart' })).toBeTruthy();

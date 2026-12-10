@@ -10,9 +10,11 @@
 import { useOptionalProductPageState, type ProductPageState } from '@/components/product/state/ProductPageState';
 import { useStoreApp } from '@/hooks/useStoreApps';
 import { resolveMediaUrl } from '@/lib/api';
+import { formatLocale } from '@/lib/storeLocales';
 import { formatAttrValue, yesNoWords, type ProductAttributeLike } from '@/lib/productSpecs';
 import type { SupplierFacts, SupplierFactsRange } from '@/lib/supplierGo/api';
 import { useSupplierFacts } from '@/lib/supplierGo/useSupplierFacts';
+import { fill } from '@/lib/quoteRequest/text';
 import type { CatalogFactsProps } from './catalogProps';
 import { CatalogPlaceholder, contentText } from './catalogShared';
 import './catalog.css';
@@ -35,8 +37,22 @@ const ATTRIBUTE_FACTS: Record<string, FactKey> = {
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 
-function rangeText(range: SupplierFactsRange): string {
-  return range.min === range.max ? String(range.min) : `${range.min}–${range.max}`;
+/**
+ * A range in the page language: locale decimals, at most two of them
+ * ("0,06–0,12" in Swedish), and the unit after it when one is known.
+ */
+export function rangeText(range: SupplierFactsRange, locale: string, unit?: string | null): string {
+  let nf: Intl.NumberFormat;
+  try {
+    nf = new Intl.NumberFormat(formatLocale(locale) || 'en', { maximumFractionDigits: 2 });
+  } catch {
+    nf = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+  }
+  const min = nf.format(range.min);
+  const max = nf.format(range.max);
+  const text = min === max ? min : `${min}–${max}`;
+  const word = clean(unit);
+  return word ? `${text} ${word}` : text;
 }
 
 /**
@@ -47,6 +63,7 @@ export function collectFacts(
   product: { brand?: unknown; attributes?: readonly ProductAttributeLike[] | null },
   supplier: SupplierFacts | null,
   locale: string,
+  packUnitsLabel?: string,
 ): Partial<Record<FactKey, string>> {
   const out: Partial<Record<FactKey, string>> = {};
   const brand = product.brand;
@@ -63,8 +80,11 @@ export function collectFacts(
     if (!out.article) out.article = supplier.model_code;
     if (!out.brand && supplier.brand) out.brand = supplier.brand;
     if (!out.composition && supplier.composition) out.composition = supplier.composition;
-    if (!out.weight && supplier.weight) out.weight = rangeText(supplier.weight);
-    if (!out.packSize && supplier.pack_size) out.packSize = rangeText(supplier.pack_size);
+    if (!out.weight && supplier.weight) out.weight = rangeText(supplier.weight, locale, supplier.weight_unit);
+    if (!out.packSize && supplier.pack_size) {
+      const count = rangeText(supplier.pack_size, locale);
+      out.packSize = packUnitsLabel ? fill(packUnitsLabel, { count }) : count;
+    }
     if (!out.standards && supplier.standards?.length) out.standards = supplier.standards.join(', ');
     if (!out.care && supplier.care) out.care = supplier.care;
   }
@@ -84,7 +104,7 @@ export function CatalogFacts(props: CatalogFactsProps) {
 function FactsBody({ state, settings, content, locale, storeSlug, labels, builderPreview }: CatalogFactsProps & { state: ProductPageState }) {
   const supplierOn = Boolean(useStoreApp('supplier_sync'));
   const supplier = useSupplierFacts(storeSlug, state.product.id, locale, supplierOn);
-  const facts = collectFacts(state.product as { brand?: unknown; attributes?: readonly ProductAttributeLike[] }, supplier, locale);
+  const facts = collectFacts(state.product as { brand?: unknown; attributes?: readonly ProductAttributeLike[] }, supplier, locale, labels.packUnits);
   const keys = FACT_ORDER.filter((key) => facts[key]);
   const charts = supplier?.size_chart ?? [];
   if (keys.length === 0 && charts.length === 0) {

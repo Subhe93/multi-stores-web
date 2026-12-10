@@ -5,10 +5,11 @@
 import type { SectionDefinition, SectionRenderProps } from '../../../types';
 import { colorOr } from '../../../elementStyles';
 import { fade, surface } from '../../../creative/recipes';
+import { CookieSettingsLink } from '@/components/tracking/CookieSettingsLink';
 
 type Alignment = 'start' | 'center' | 'end' | 'between';
 
-function CopyrightBar({ settings, content, locale, storeContext, motion }: SectionRenderProps) {
+function CopyrightBar({ settings, content, storeContext, motion, chrome }: SectionRenderProps) {
   const rawText = (content.text as string) || '';
   const storeName = storeContext?.storeName || '';
   const year = new Date().getFullYear();
@@ -50,7 +51,17 @@ function CopyrightBar({ settings, content, locale, storeContext, motion }: Secti
         className={`mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center gap-3 ${justify}`}
         style={{ maxWidth: 'var(--theme-container-max)' }}
       >
-        <p className="text-xs" {...fade(motion)}>{text}</p>
+        {chrome ? (
+          // Store footer: the permanent cookie settings link (consent v2 D4a)
+          // sits inside the bar, in the bar's own text colour, instead of on
+          // a separate strip under it (the layout's footer row then hides).
+          <div className="flex flex-wrap items-center gap-x-2">
+            <p className="text-xs" {...fade(motion)}>{text}</p>
+            <CookieSettingsLink tone="inherit" inBar />
+          </div>
+        ) : (
+          <p className="text-xs" {...fade(motion)}>{text}</p>
+        )}
         {showPaymentIcons && paymentMethods.length > 0 && (
           <div className="flex items-center gap-2">
             {paymentMethods.map((label, i) => (
@@ -69,7 +80,6 @@ function CopyrightBar({ settings, content, locale, storeContext, motion }: Secti
             ))}
           </div>
         )}
-        {locale === 'ar' ? null : null}
       </div>
     </div>
   );

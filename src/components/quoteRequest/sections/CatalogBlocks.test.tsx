@@ -173,7 +173,7 @@ describe('catalog-facts', () => {
       ['brand', 'Varumärke', 'Roly'],
       ['composition', 'Material och sammansättning', '100 % bomull, 160 g/m²'],
       ['weight', 'Vikt', '160'],
-      ['packSize', 'Förpackning', '50–100'],
+      ['packSize', 'Förpackning', '50–100 st per förpackning'],
       ['standards', 'Standarder', 'OEKO-TEX Standard 100'],
       ['care', 'Skötselråd', 'Maskintvätt 40°'],
     ]);

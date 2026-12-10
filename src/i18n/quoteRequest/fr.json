@@ -53,7 +53,13 @@
     "inclVat": "TTC",
     "band": "Remise quantité {label} pièces : -{pct} %",
     "bandLabel": "Remise quantité",
-    "listPrice": "Prix catalogue {price}"
+    "listPrice": "Prix catalogue {price}",
+    "howTitle": "Comment ça marche",
+    "howStep1": "Choisissez les modèles, les couleurs et les quantités.",
+    "howStep2": "Envoyez la demande avec vos coordonnées. Ce n'est pas une commande.",
+    "howStep3": "Nous étudions la demande et vous envoyons un devis.",
+    "unpricedTitle": "Les prix de ces articles n'ont pas pu être chargés",
+    "unpricedItem": "Article {n}"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -128,6 +134,7 @@
     "composition": "Matière et composition",
     "weight": "Poids",
     "packSize": "Conditionnement",
+    "packUnits": "{count} pièces par conditionnement",
     "standards": "Normes",
     "care": "Conseils d'entretien",
     "sizeChart": "Guide des tailles",

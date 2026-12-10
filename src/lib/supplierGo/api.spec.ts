@@ -41,6 +41,13 @@ describe('parseSupplierFacts', () => {
     });
   });
 
+  it('keeps a short weight unit only next to a weight', () => {
+    const base = { model_code: 'X1', variants: [], versions: [] };
+    expect(parseSupplierFacts({ model_code: 'X1', weight: { min: 1, max: 2 }, weight_unit: ' kg ' })).toEqual({ ...base, weight: { min: 1, max: 2 }, weight_unit: 'kg' });
+    expect(parseSupplierFacts({ model_code: 'X1', weight: { min: 1, max: 2 }, weight_unit: 'kilograms!' })).toEqual({ ...base, weight: { min: 1, max: 2 } });
+    expect(parseSupplierFacts({ model_code: 'X1', weight_unit: 'kg' })).toEqual(base);
+  });
+
   it('partial data: only what is there', () => {
     expect(parseSupplierFacts({ model_code: 'X1' })).toEqual({ model_code: 'X1', variants: [], versions: [] });
     expect(parseSupplierFacts({ model_code: 'X1', weight: { min: 5, max: 1 }, standards: [], size_chart: 'x' })).toEqual({ model_code: 'X1', variants: [], versions: [] });

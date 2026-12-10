@@ -53,7 +53,13 @@
     "inclVat": "incl. VAT",
     "band": "Quantity discount {label} pcs: -{pct} %",
     "bandLabel": "Quantity discount",
-    "listPrice": "List price {price}"
+    "listPrice": "List price {price}",
+    "howTitle": "How it works",
+    "howStep1": "Choose models, colours and quantities.",
+    "howStep2": "Send the request with your details. It is not an order.",
+    "howStep3": "We review the request and send you a quote.",
+    "unpricedTitle": "Prices could not be loaded for these items",
+    "unpricedItem": "Item {n}"
   },
   "header": {
     "openMenu": "Open menu",
@@ -128,6 +134,7 @@
     "composition": "Material",
     "weight": "Weight",
     "packSize": "Pack size",
+    "packUnits": "{count} pcs per pack",
     "standards": "Standards",
     "care": "Care instructions",
     "sizeChart": "Size chart",

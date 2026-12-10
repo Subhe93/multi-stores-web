@@ -53,7 +53,13 @@
     "inclVat": "inkl. moms",
     "band": "Mängdrabatt {label} st: -{pct} %",
     "bandLabel": "Mängdrabatt",
-    "listPrice": "Ordinarie pris {price}"
+    "listPrice": "Ordinarie pris {price}",
+    "howTitle": "Så går det till",
+    "howStep1": "Välj modeller, färger och antal.",
+    "howStep2": "Skicka förfrågan med dina uppgifter. Det är ingen beställning.",
+    "howStep3": "Vi går igenom förfrågan och skickar en offert till dig.",
+    "unpricedTitle": "Priserna kunde inte hämtas för dessa artiklar",
+    "unpricedItem": "Artikel {n}"
   },
   "header": {
     "openMenu": "Öppna menyn",
@@ -128,6 +134,7 @@
     "composition": "Material och sammansättning",
     "weight": "Vikt",
     "packSize": "Förpackning",
+    "packUnits": "{count} st per förpackning",
     "standards": "Standarder",
     "care": "Skötselråd",
     "sizeChart": "Måttabell",

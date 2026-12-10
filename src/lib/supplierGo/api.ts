@@ -38,6 +38,8 @@ export interface SupplierFacts {
   composition?: string;
   care?: string;
   weight?: SupplierFactsRange;
+  /** Unit word of the weight ("kg", "g"), when the answer carries one. */
+  weight_unit?: string;
   pack_size?: SupplierFactsRange;
   standards?: string[];
   /** Addresses inside our own storage only (`/uploads/...`). */
@@ -100,7 +102,11 @@ export function parseSupplierFacts(raw: unknown): SupplierFacts | null {
   const care = text(raw.care);
   if (care) facts.care = care;
   const weight = range(raw.weight);
-  if (weight) facts.weight = weight;
+  if (weight) {
+    facts.weight = weight;
+    const unit = text(raw.weight_unit);
+    if (unit && unit.length <= 8) facts.weight_unit = unit;
+  }
   const pack = range(raw.pack_size);
   if (pack) facts.pack_size = pack;
   const standards = texts(raw.standards);

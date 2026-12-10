@@ -53,7 +53,13 @@
     "inclVat": "KDV dahil",
     "band": "Miktar indirimi {label} adet: -%{pct}",
     "bandLabel": "Miktar indirimi",
-    "listPrice": "Liste fiyatı {price}"
+    "listPrice": "Liste fiyatı {price}",
+    "howTitle": "Nasıl çalışır",
+    "howStep1": "Modelleri, renkleri ve adetleri seçin.",
+    "howStep2": "Talebi bilgilerinizle gönderin. Bu bir sipariş değildir.",
+    "howStep3": "Talebi inceler ve size bir teklif göndeririz.",
+    "unpricedTitle": "Bu ürünlerin fiyatları yüklenemedi",
+    "unpricedItem": "Ürün {n}"
   },
   "header": {
     "openMenu": "Menüyü aç",
@@ -128,6 +134,7 @@
     "composition": "Malzeme ve içerik",
     "weight": "Ağırlık",
     "packSize": "Paket adedi",
+    "packUnits": "Pakette {count} adet",
     "standards": "Standartlar",
     "care": "Bakım talimatları",
     "sizeChart": "Beden tablosu",

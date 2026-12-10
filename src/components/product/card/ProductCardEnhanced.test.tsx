@@ -18,7 +18,9 @@ vi.mock('next/link', () => ({
     </a>
   ),
 }));
+let pageLocale = 'en';
 vi.mock('next-intl', () => ({
+  useLocale: () => pageLocale,
   useTranslations: () => (k: string, values?: Record<string, unknown>) => (values ? `${k}:${JSON.stringify(values)}` : k),
 }));
 vi.mock('@/hooks/useDisplayPrice', () => ({ useDisplayPrice: () => display }));
@@ -232,7 +234,7 @@ describe('ProductCardEnhanced: price and parts', () => {
   it('renders swatches and sizes only with the setting and the model part', () => {
     const card = extras({
       swatches: { items: [{ value: 'Sand', css: '#d8c7a8' }], more: 0, total: 1 },
-      sizes: { items: [{ value: 'M', available: true }], more: 0 },
+      sizes: { items: [{ value: 'M', available: true }, { value: 'L', available: true }], more: 0 },
     });
     const on = draw({ swatches: true, sizes_line: true }, { card });
     expect(on.querySelector('[data-testid="swatches"]')).not.toBeNull();
@@ -243,6 +245,24 @@ describe('ProductCardEnhanced: price and parts', () => {
     const empty = draw({ swatches: true, sizes_line: true }, { card: extras() });
     expect(empty.querySelector('[data-testid="swatches"]')).toBeNull();
     expect(empty.querySelector('[data-testid="sizes"]')).toBeNull();
+  });
+
+  it('leaves out the size line when the product has one size only', () => {
+    const one = extras({ sizes: { items: [{ value: 'ONE SIZE ADULT', available: true }], more: 0 } });
+    expect(draw({ sizes_line: true }, { card: one }).querySelector('[data-testid="sizes"]')).toBeNull();
+    const oneMore = extras({ sizes: { items: [{ value: 'S', available: true }], more: 3 } });
+    expect(draw({ sizes_line: true }, { card: oneMore }).querySelector('[data-testid="sizes"]')).not.toBeNull();
+  });
+
+  it('formats the price in the page language (Swedish kronor)', () => {
+    pageLocale = 'sv';
+    try {
+      const c = draw({}, { price: 198, currency: 'SEK' });
+      const text = c.querySelector('.pcard-price-now')!.textContent!.replace(/\s/g, ' ');
+      expect(text).toBe('198,00 kr');
+    } finally {
+      pageLocale = 'en';
+    }
   });
 
   it('prints the vendor line and a placeholder without an image', () => {

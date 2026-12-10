@@ -55,12 +55,22 @@ export function ogLocale(locale: string | null | undefined, country: string | nu
   return LANGUAGE_DEFAULTS[lang];
 }
 
-/** The universal fallback image: the store logo, absolute. */
+// Social networks (Facebook, LinkedIn, X, messaging apps) do not render SVG
+// share images, so an SVG logo would give a broken or empty preview card.
+const SVG_SRC = /\.svg(?:[?#]|$)/i;
+const isSvg = (url: string) => SVG_SRC.test(url) || url.startsWith('data:image/svg');
+
+/**
+ * The universal fallback image: the store logo, absolute. An SVG logo gives
+ * no fallback (no `og:image`), as share crawlers cannot render it.
+ */
 export function ogFallbackImage(
   store: { logo_url?: string | null } | null | undefined,
   resolve: (url: string) => string,
 ): string | undefined {
-  return store?.logo_url ? resolve(store.logo_url) : undefined;
+  const logo = store?.logo_url;
+  if (!logo || isSvg(logo)) return undefined;
+  return resolve(logo);
 }
 
 export interface StoreOpenGraphInput {

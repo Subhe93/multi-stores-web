@@ -53,7 +53,13 @@
     "inclVat": "inkl. MwSt.",
     "band": "Mengenrabatt {label} Stk.: -{pct} %",
     "bandLabel": "Mengenrabatt",
-    "listPrice": "Listenpreis {price}"
+    "listPrice": "Listenpreis {price}",
+    "howTitle": "So funktioniert es",
+    "howStep1": "Wählen Sie Modelle, Farben und Mengen.",
+    "howStep2": "Senden Sie die Anfrage mit Ihren Angaben. Es ist keine Bestellung.",
+    "howStep3": "Wir prüfen die Anfrage und senden Ihnen ein Angebot.",
+    "unpricedTitle": "Für diese Artikel konnten keine Preise geladen werden",
+    "unpricedItem": "Artikel {n}"
   },
   "header": {
     "openMenu": "Menü öffnen",
@@ -128,6 +134,7 @@
     "composition": "Material und Zusammensetzung",
     "weight": "Gewicht",
     "packSize": "Verpackungseinheit",
+    "packUnits": "{count} Stück pro Packung",
     "standards": "Normen",
     "care": "Pflegehinweise",
     "sizeChart": "Maßtabelle",

@@ -128,6 +128,18 @@ function GridBody({
     },
     [colourKey, setOptionSelections],
   );
+  // On load the grid ticks a colour the page has not picked (the first one):
+  // hand it to the page once, so the gallery opens on that colour too. A
+  // selection the page already has (URL, single variant) is left alone.
+  const initialColour = colour?.value;
+  const syncedRef = useRef(false);
+  useEffect(() => {
+    if (syncedRef.current) return;
+    syncedRef.current = true;
+    if (!colourKey || !initialColour || fromPage || picked !== null) return;
+    setOptionSelections({ ...state.optionSelections, [colourKey]: initialColour });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, with the mount values
+  }, []);
 
   // The band: what is typed now plus what the basket already holds.
   const typed = useGridValue(store, selectTotal);
@@ -335,7 +347,7 @@ function GridBody({
             {countedNote}
           </p>
         )}
-        {summary.hasUnpriced && <p className="cq-hint cq-hint-quiet">{t.partialTotal}</p>}
+        {summary.hasUnpriced && <p className="cq-hint cq-hint-quiet" data-cq-partial="">{t.partialTotal}</p>}
         <button
           type="button"
           className="cq-add"

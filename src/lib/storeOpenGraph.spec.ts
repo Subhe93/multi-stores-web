@@ -59,6 +59,15 @@ describe('buildStoreOpenGraph', () => {
     expect(buildStoreOpenGraph({ fallbackImage: ogFallbackImage({ logo_url: null }, resolve) }).images).toBeUndefined();
     expect(ogFallbackImage(undefined, resolve)).toBeUndefined();
   });
+
+  it('an SVG logo is no share fallback (crawlers cannot render SVG)', () => {
+    expect(ogFallbackImage({ logo_url: '/uploads/logo.svg' }, resolve)).toBeUndefined();
+    expect(ogFallbackImage({ logo_url: 'https://cdn.example.com/Logo.SVG?v=2' }, resolve)).toBeUndefined();
+    expect(ogFallbackImage({ logo_url: 'data:image/svg+xml;base64,AAAA' }, resolve)).toBeUndefined();
+    expect(buildStoreOpenGraph({ fallbackImage: ogFallbackImage({ logo_url: '/uploads/logo.svg' }, resolve) }).images).toBeUndefined();
+    // A raster whose name only contains "svg" stays.
+    expect(ogFallbackImage({ logo_url: '/uploads/svg-logo.png' }, resolve)).toBe('https://api.example.com/uploads/svg-logo.png');
+  });
 });
 
 describe('buildStoreOpenGraph image alt (M170 A)', () => {

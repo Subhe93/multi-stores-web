@@ -8,7 +8,7 @@ import en from '@/i18n/messages/en.json';
 import sv from '@/i18n/messages/sv.json';
 import { CONSENT_OPEN_EVENT } from '@/lib/consent';
 import { CookieSettingsLauncher } from './CookieSettingsLauncher';
-import { CookieSettingsLink } from './CookieSettingsLink';
+import { COOKIE_LINK_IN_BAR_ATTR, CookieSettingsLink } from './CookieSettingsLink';
 
 // Re-open entry points (plans/consent-v2/CONTRACT.md §4.4, D4): neither the
 // footer link nor the desktop pill ever clears a choice; they only open the
@@ -113,5 +113,29 @@ describe('fixed bottom bars sit above the cookie banner', () => {
     const src = readFileSync(join(process.cwd(), file), 'utf8');
     expect(src).not.toMatch(/className="fixed bottom-6 /);
     expect(src.match(/calc\(1\.5rem \+ var\(--ms-consent-inset, 0px\)\)/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+  it('X10: the footer row hides itself when the store footer has the link inside its copyright bar', () => {
+    const { container } = render(wrap(<CookieSettingsLink variant="footer-row" />));
+    const row = container.firstChild as HTMLElement;
+    expect(row.className).toContain('[#store-nav-footer:has([data-consent-link-in-bar])_&]:hidden');
+    expect(COOKIE_LINK_IN_BAR_ATTR).toBe('data-consent-link-in-bar');
+    // The marker is only on the in-bar link.
+    expect(row.querySelector(`[${COOKIE_LINK_IN_BAR_ATTR}]`)).toBeNull();
+  });
+
+  it('X10: tone inherit takes the surrounding colour; inBar adds the marker', () => {
+    render(wrap(<CookieSettingsLink tone="inherit" inBar />));
+    const btn = screen.getByRole('button', { name: 'Cookie settings' });
+    expect(btn.className).toContain('text-inherit');
+    expect(btn.className).not.toContain('opacity-90');
+    expect(btn.className).not.toContain('store-muted');
+    expect(btn.hasAttribute(COOKIE_LINK_IN_BAR_ATTR)).toBe(true);
+  });
+
+  it('X10: the default tone stays muted with no marker', () => {
+    render(wrap(<CookieSettingsLink />));
+    const btn = screen.getByRole('button', { name: 'Cookie settings' });
+    expect(btn.className).toContain('store-muted');
+    expect(btn.hasAttribute(COOKIE_LINK_IN_BAR_ATTR)).toBe(false);
   });
 });

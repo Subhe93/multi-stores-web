@@ -15,6 +15,18 @@ function clampColumns(n: unknown, fallback: number): number {
   return Math.max(2, Math.min(4, v));
 }
 
+// Responsive grid: one step per row on phones, two from `sm`, and the
+// configured count from `md`. Literal class names so Tailwind generates them.
+const MD_COLUMNS: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
+};
+
+export function stepsGridClass(columns: number): string {
+  return `grid-cols-1 sm:grid-cols-2 ${MD_COLUMNS[columns] ?? MD_COLUMNS[3]}`;
+}
+
 // Numbered process / "how it works" section. Each step shows an auto-numbered
 // badge, title and short description, optionally joined by a connector line on
 // wide screens. Composes the shared SectionHeading + staggered reveal.
@@ -67,16 +79,15 @@ function Steps({ settings, content, locale, motion }: SectionRenderProps) {
       )}
 
       <MotionGroup motion={motion}
-        className="grid gap-x-8 gap-y-10"
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        className={`grid gap-x-8 gap-y-10 ${stepsGridClass(columns)}`}
       >
         {items.map((s, i) => (
           <MotionItem motion={motion} index={i} key={i} className="relative flex flex-col items-center text-center gap-3">
-            {/* Connector line to the next step (desktop only). */}
-            {showConnector && i < items.length - 1 && (
+            {/* Connector line to the next step (md+ only; none after the last item of a row). */}
+            {showConnector && i < items.length - 1 && (i + 1) % columns !== 0 && (
               <span
                 aria-hidden
-                className="hidden md:block absolute top-6 left-1/2 w-full h-px"
+                className="hidden md:block absolute top-6 inset-s-1/2 w-full h-px"
                 style={{ backgroundColor: 'var(--theme-colors-border)' }}
                 {...line(motion, { d: 4 })}
               />

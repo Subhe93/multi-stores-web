@@ -33,6 +33,83 @@ export interface GroupContext {
 }
 
 const COLLAPSED_ROWS = 8;
+/** Colour and size values shown before "show more" (a large catalogue has hundreds). */
+export const COLLAPSED_VALUES = 24;
+
+/**
+ * Rank of a letter size: XXS < XS < S < M < L < XL < XXL < 3XL. Also reads
+ * the "2XL" style and a combined "S/M" (by its first part). Null when the
+ * label is not a letter size.
+ */
+export function letterSizeRank(label: string): number | null {
+  const parts = label.toUpperCase().replace(/\s+/g, '').split('/');
+  let first: number | null = null;
+  for (const part of parts) {
+    const m = /^(\d?)(X*)(S|M|L)$/.exec(part);
+    if (!m) return null;
+    const [, digit, xs, base] = m;
+    if (digit && xs.length !== 1) return null;
+    if (base === 'M' && (digit || xs)) return null;
+    const count = digit ? Number(digit) : xs.length;
+    const rank = base === 'S' ? -count : base === 'M' ? 1 : 2 + count;
+    if (first === null) first = rank;
+  }
+  return first;
+}
+
+/** A size that is a measure of goods, not a garment size ("16 GB", "0,5 LITRES", "30 cm"). */
+// A bare single letter (l, m, g, w) counts as a unit only after a space, so
+// garment sizes such as "3L" and "6-12M" stay sizes.
+const UNIT_SIZE =
+  /\d\s+(?:gb|tb|mb|ml|cl|dl|l|litres?|liters?|cm|mm|m|oz|kg|g|w|mah)\b|\d(?:gb|tb|mb|ml|cl|dl|litres?|liters?|cm|mm|oz|kg|mah)\b|\b(?:gb|tb|litres?|liters?)\b/i;
+
+/**
+ * Size values in buying order: letter sizes first (XS..3XL), then one size,
+ * then the other garment sizes in the facet's own order, measures last.
+ * Stable within each group.
+ */
+export function sortSizeOptions<T extends { label: string }>(options: readonly T[]): T[] {
+  const group = (o: T): [number, number] => {
+    const rank = letterSizeRank(o.label);
+    if (rank !== null) return [0, rank];
+    if (UNIT_SIZE.test(o.label)) return [3, 0];
+    if (/one\s*size/i.test(o.label)) return [1, 0];
+    return [2, 0];
+  };
+  return options
+    .map((o, i) => ({ o, i, g: group(o) }))
+    .sort((a, b) => a.g[0] - b.g[0] || a.g[1] - b.g[1] || a.i - b.i)
+    .map((x) => x.o);
+}
+
+/** The values shown while collapsed: the first ones, and every selected one. */
+function collapsedValues<T extends FacetValue>(list: T[], selected: string[], open: boolean): T[] {
+  if (open || list.length <= COLLAPSED_VALUES) return list;
+  return list.filter((o, i) => i < COLLAPSED_VALUES || selected.includes(o.value));
+}
+
+function MoreValues({
+  total,
+  hidden,
+  open,
+  controls,
+  onToggle,
+}: {
+  total: number;
+  /** Values actually hidden while collapsed (selected ones stay visible). */
+  hidden: number;
+  open: boolean;
+  controls: string;
+  onToggle: () => void;
+}) {
+  const t = useTranslations('listing');
+  if (total <= COLLAPSED_VALUES || (hidden <= 0 && !open)) return null;
+  return (
+    <button type="button" className="lx-more" aria-expanded={open} aria-controls={controls} onClick={onToggle}>
+      {open ? t('showLess') : t('showMore', { count: hidden })}
+    </button>
+  );
+}
 
 /** The collection values a page offers, flattened in tree order with depth. */
 export function collectionOptions(
@@ -192,63 +269,87 @@ export function swatchBackground(v: { label: string; swatch?: string; swatch2?: 
 
 function ColorList({ ctx }: { ctx: GroupContext }) {
   const t = useTranslations('listing');
+  const listId = useId();
+  const [open, setOpen] = useState(false);
   const selected = ctx.state.color;
   const list = withSelected(ctx.facets.color, selected, (v) => ({ value: v, label: v, count: 0 }));
   return (
-    <div className="lx-swatches">
-      {list.map((o) => {
-        const checked = selected.includes(o.value);
-        const disabled = !checked && o.count === 0;
-        const bg = swatchBackground(o);
-        return (
-          <label key={o.value} className="lx-swatch-opt" data-disabled={disabled || undefined}>
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={disabled}
-              onChange={() => ctx.onChange(toggleValue(ctx.state, 'color', o.value))}
-              aria-label={t('optionWithCount', { label: o.label, count: o.count })}
-            />
-            <span
-              className={`lx-swatch ${bg ? '' : 'lx-swatch-none'}`}
-              style={bg ? { background: bg } : undefined}
-              aria-hidden="true"
-            />
-            <span className="lx-option-label truncate" aria-hidden="true">
-              {o.label}
-            </span>
-            <span className="lx-option-count" aria-hidden="true">
-              {o.count}
-            </span>
-          </label>
-        );
-      })}
+    <div>
+      <div id={listId} className="lx-swatches">
+        {collapsedValues(list, selected, open).map((o) => {
+          const checked = selected.includes(o.value);
+          const disabled = !checked && o.count === 0;
+          const bg = swatchBackground(o);
+          return (
+            <label key={o.value} className="lx-swatch-opt" data-disabled={disabled || undefined}>
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={disabled}
+                onChange={() => ctx.onChange(toggleValue(ctx.state, 'color', o.value))}
+                aria-label={t('optionWithCount', { label: o.label, count: o.count })}
+              />
+              <span
+                className={`lx-swatch ${bg ? '' : 'lx-swatch-none'}`}
+                style={bg ? { background: bg } : undefined}
+                aria-hidden="true"
+              />
+              <span className="lx-option-label truncate" aria-hidden="true">
+                {o.label}
+              </span>
+              <span className="lx-option-count" aria-hidden="true">
+                {o.count}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <MoreValues
+        total={list.length}
+        hidden={list.length - collapsedValues(list, selected, false).length}
+        open={open}
+        controls={listId}
+        onToggle={() => setOpen((v) => !v)}
+      />
     </div>
   );
 }
 
 function SizeGrid({ ctx }: { ctx: GroupContext }) {
   const t = useTranslations('listing');
+  const listId = useId();
+  const [open, setOpen] = useState(false);
   const selected = ctx.state.size;
-  const list = withSelected(ctx.facets.size, selected, (v) => ({ value: v, label: v.toUpperCase(), count: 0 }));
+  const list = sortSizeOptions(
+    withSelected(ctx.facets.size, selected, (v) => ({ value: v, label: v.toUpperCase(), count: 0 })),
+  );
   return (
-    <div className="lx-sizes">
-      {list.map((o) => {
-        const checked = selected.includes(o.value);
-        const disabled = !checked && o.count === 0;
-        return (
-          <label key={o.value} className="lx-size" data-disabled={disabled || undefined} title={String(o.count)}>
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={disabled}
-              onChange={() => ctx.onChange(toggleValue(ctx.state, 'size', o.value))}
-              aria-label={t('optionWithCount', { label: o.label, count: o.count })}
-            />
-            <span aria-hidden="true">{o.label}</span>
-          </label>
-        );
-      })}
+    <div>
+      <div id={listId} className="lx-sizes">
+        {collapsedValues(list, selected, open).map((o) => {
+          const checked = selected.includes(o.value);
+          const disabled = !checked && o.count === 0;
+          return (
+            <label key={o.value} className="lx-size" data-disabled={disabled || undefined} title={String(o.count)}>
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={disabled}
+                onChange={() => ctx.onChange(toggleValue(ctx.state, 'size', o.value))}
+                aria-label={t('optionWithCount', { label: o.label, count: o.count })}
+              />
+              <span aria-hidden="true">{o.label}</span>
+            </label>
+          );
+        })}
+      </div>
+      <MoreValues
+        total={list.length}
+        hidden={list.length - collapsedValues(list, selected, false).length}
+        open={open}
+        controls={listId}
+        onToggle={() => setOpen((v) => !v)}
+      />
     </div>
   );
 }

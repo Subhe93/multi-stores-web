@@ -24,7 +24,14 @@ export async function StoreNotFoundView({ lp, backToSite }: StoreNotFoundViewPro
   return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center px-4 py-20 text-center">
       <p className="text-sm font-medium store-muted mb-2">404</p>
-      <h1 className="text-2xl sm:text-3xl font-semibold mb-3">{t('notFoundTitle')}</h1>
+      {/* The store heading font, like every section heading; the app-root
+          404 has no theme variables and keeps the inherited font. */}
+      <h1
+        className="text-2xl sm:text-3xl font-semibold mb-3"
+        style={{ fontFamily: 'var(--theme-font-heading, inherit)' }}
+      >
+        {t('notFoundTitle')}
+      </h1>
       <p className="store-muted max-w-md mb-8">{t('notFoundDescription')}</p>
       {backToSite ? (
         <a
