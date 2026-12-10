@@ -53,9 +53,14 @@ describe('without catalog mode: byte-identical to the output before the app', ()
       const input = LD_FIXTURE_INPUTS[shape];
       const withMpn = { ...input, product: { ...input.product, mpn: 'ST2000' } };
       const ld = buildProductJsonLd(withMpn);
-      expect(ld.mpn).toBe('ST2000');
-      const { mpn: _mpn, ...rest } = ld;
-      expect(JSON.stringify(rest)).toBe((golden as Record<string, string>)[shape]);
+      const json = JSON.stringify(ld);
+      // A ProductGroup carries the mpn on each variant, a Product on itself.
+      if (shape === 'group') expect(ld.mpn).toBeUndefined();
+      else expect(ld.mpn).toBe('ST2000');
+      expect(json).toContain('"mpn":"ST2000"');
+      // Removing every mpn key gives back the golden output byte for byte.
+      const stripped = JSON.stringify(JSON.parse(json, (key, value) => (key === 'mpn' ? undefined : value)));
+      expect(stripped).toBe((golden as Record<string, string>)[shape]);
     });
   }
 });
