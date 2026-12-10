@@ -7,6 +7,7 @@
 import { isColorOptionKey, isSizeOptionKey } from '@/lib/optionKeys';
 import { dualColorBackground, swatchConfiguredImage, swatchCssColor, swatchDualColor } from '@/lib/swatches';
 import { optionValueLabel, type VariantOptionLabels } from '@/lib/variantOptionLabels';
+import type { SupplierFactsStock } from '@/lib/supplierGo/api';
 import type { QuoteStockDisplay } from './settings';
 
 export interface GridVariantInput {
@@ -243,6 +244,42 @@ export function stockDisplay(stock: number | null, mode: QuoteStockDisplay): { a
   if (mode === 'exact' || amount === 0) return { amount, plus: false };
   const step = STOCK_BANDS.find((s) => amount >= s) ?? 1;
   return { amount: step, plus: true };
+}
+
+/**
+ * The stock cell of a row on a store with the supplier app
+ * (plans/namez-business/PHASE4-DESIGN.md, section 3.7). The payload number
+ * alone is never trusted there: the API sends 999 for a variant whose stock
+ * is unknown, so a number is shown only for a variant the facts' `stock`
+ * block calls known.
+ *
+ * - `hidden`, or no block (facts not loaded yet, none published, request
+ *   failed): null, no cell.
+ * - block stale, variant unknown or missing from the block: "ask us".
+ * - variant known: the payload number in the chosen mode; at 0 with an
+ *   incoming date, the incoming quantity too (banded in `banded` mode).
+ */
+export type SupplierStockCell =
+  | { kind: 'ask' }
+  | { kind: 'count'; amount: number; plus: boolean; incoming?: { date: string; amount: number; plus: boolean } };
+
+export function supplierStockCell(
+  variantId: string,
+  payloadStock: number | null,
+  mode: QuoteStockDisplay,
+  block: SupplierFactsStock | null | undefined,
+): SupplierStockCell | null {
+  if (mode === 'hidden' || !block) return null;
+  if (block.stale) return { kind: 'ask' };
+  const entry = Object.hasOwn(block.variants, variantId) ? block.variants[variantId] : undefined;
+  if (!entry?.known) return { kind: 'ask' };
+  const shown = stockDisplay(payloadStock, mode);
+  if (!shown) return { kind: 'ask' };
+  if (shown.amount === 0 && entry.incoming) {
+    const incoming = stockDisplay(entry.incoming.qty, mode);
+    if (incoming && incoming.amount > 0) return { kind: 'count', ...shown, incoming: { date: entry.incoming.date, ...incoming } };
+  }
+  return { kind: 'count', ...shown };
 }
 
 /**

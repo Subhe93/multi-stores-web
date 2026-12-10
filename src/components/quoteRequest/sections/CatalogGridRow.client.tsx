@@ -9,7 +9,7 @@
 import { memo, useCallback, useState, type KeyboardEvent } from 'react';
 import { formatPrice } from '@/lib/format';
 import { QUOTE_BASKET_MAX_QTY } from '@/lib/quoteRequest/basketStore';
-import { leadingDigits, parseTypedQuantity, stockDisplay, type GridRow } from '@/lib/quoteRequest/gridModel';
+import { leadingDigits, parseTypedQuantity, stockDisplay, type GridRow, type SupplierStockCell } from '@/lib/quoteRequest/gridModel';
 import type { QuoteStockDisplay } from '@/lib/quoteRequest/settings';
 import { fill, type QuoteLabels } from '@/lib/quoteRequest/text';
 import { useGridValue, type GridQuantityStore } from './gridStore';
@@ -22,6 +22,12 @@ export interface CatalogGridRowProps {
   currency: string;
   locale: string;
   stockMode: QuoteStockDisplay;
+  /**
+   * On a store with the supplier app: the stock cell from the facts' stock
+   * block (null = no cell). Undefined (no supplier app): the payload number
+   * in `stockMode`, the phase 7 behaviour.
+   */
+  supplierStock?: SupplierStockCell | null;
   /** Article number of the variant, when the block shows them and one is known. */
   article?: string;
   /** Prefix of the element ids of this grid. */
@@ -33,7 +39,7 @@ export interface CatalogGridRowProps {
   onLimit: (hit: boolean) => void;
 }
 
-export function CatalogGridRowView({ row, store, unitPrice, currency, locale, stockMode, article, uid, colourLabel, labels, onLimit }: CatalogGridRowProps) {
+export function CatalogGridRowView({ row, store, unitPrice, currency, locale, stockMode, supplierStock, article, uid, colourLabel, labels, onLimit }: CatalogGridRowProps) {
   const select = useCallback((s: GridQuantityStore) => s.get(row.variantId), [row.variantId]);
   const stored = useGridValue(store, select);
   const [text, setText] = useState(stored > 0 ? String(stored) : '');
@@ -49,7 +55,9 @@ export function CatalogGridRowView({ row, store, unitPrice, currency, locale, st
   const infoId = `${uid}-i-${row.variantId}`;
   const priced = row.listPrice > 0;
   const banded = priced && unitPrice < row.listPrice;
-  const stock = stockDisplay(row.stock, stockMode);
+  const stock = supplierStock === undefined ? stockDisplay(row.stock, stockMode) : supplierStock?.kind === 'count' ? supplierStock : null;
+  const askUs = supplierStock?.kind === 'ask';
+  const incoming = supplierStock?.kind === 'count' ? supplierStock.incoming : undefined;
   const name = colourLabel ? `${colourLabel} ${row.label}` : row.label;
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -92,11 +100,21 @@ export function CatalogGridRowView({ row, store, unitPrice, currency, locale, st
             <span className="cq-on-request">{labels.priceOnRequest}</span>
           )}
         </span>
-        {(stock || article) && (
+        {(stock || askUs || article) && (
           <span className="cq-row-meta">
             {stock && (
               <span className="cq-stock" data-cq-stock="" data-empty={stock.amount === 0 ? '' : undefined}>
                 {fill(stock.plus ? labels.inStockPlus : labels.inStock, { count: stock.amount })}
+              </span>
+            )}
+            {incoming && (
+              <span className="cq-stock cq-stock-incoming" data-cq-incoming="">
+                {fill(labels.stockIncoming, { date: dayText(incoming.date, locale), count: `${incoming.amount}${incoming.plus ? '+' : ''}` })}
+              </span>
+            )}
+            {askUs && (
+              <span className="cq-stock" data-cq-stock="" data-cq-stock-ask="">
+                {labels.stockAsk}
               </span>
             )}
             {article && <span className="cq-article">{fill(labels.article, { ref: article })}</span>}
@@ -136,6 +154,15 @@ export function CatalogGridRowView({ row, store, unitPrice, currency, locale, st
       />
     </div>
   );
+}
+
+/** A calendar day (YYYY-MM-DD) as "20 dec" in the page locale; the raw day when the locale is unknown. */
+function dayText(day: string, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  } catch {
+    return day;
+  }
 }
 
 export const CatalogGridRow = memo(CatalogGridRowView);

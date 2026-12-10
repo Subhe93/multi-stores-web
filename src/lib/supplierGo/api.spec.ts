@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchSupplierFacts, parseSupplierFacts } from './api';
+import { fetchSupplierFacts, parseSupplierFacts, parseSupplierFactsStock } from './api';
 
 // The public supplier facts read of a product page: a defensive parse, one
 // GET without credentials, and "nothing" for every answer that is not facts.
@@ -48,6 +48,38 @@ describe('parseSupplierFacts', () => {
 
   it('no model code, or not an object: nothing', () => {
     for (const raw of [null, undefined, 'x', [], {}, { model_code: '' }, { code: 'NOT_AVAILABLE' }]) expect(parseSupplierFacts(raw)).toBeNull();
+  });
+});
+
+describe('stock block (PHASE4-DESIGN 3.7)', () => {
+  const block = {
+    checked_at: '2026-12-09T03:41:07.000Z',
+    stale: false,
+    variants: {
+      v1: { known: true, qty: 120, warehouse: '2010' },
+      v2: { known: true, incoming: { date: '2026-12-20', qty: 1200.7 } },
+      v3: { known: false, incoming: { date: '2026-12-20', qty: 5 } },
+      v4: { known: true, incoming: { date: '20 Dec', qty: 5 } },
+      v5: { known: 'yes' },
+      v6: 'x',
+    },
+    stock_qty: 9,
+  };
+
+  it('keeps flags, the stamp and incoming only; never a quantity on hand or a warehouse', () => {
+    expect(parseSupplierFactsStock(block)).toEqual({
+      checked_at: '2026-12-09T03:41:07.000Z',
+      stale: false,
+      variants: { v1: { known: true }, v2: { known: true, incoming: { date: '2026-12-20', qty: 1200 } }, v3: { known: false }, v4: { known: true } },
+    });
+    expect(parseSupplierFacts({ model_code: 'X1', stock: block })?.stock?.variants.v1).toEqual({ known: true });
+  });
+
+  it('a malformed block is dropped as a whole', () => {
+    for (const raw of [null, 'x', {}, { ...block, stale: 'no' }, { ...block, checked_at: 'never' }, { ...block, variants: [] }]) {
+      expect(parseSupplierFactsStock(raw)).toBeUndefined();
+    }
+    expect(parseSupplierFacts({ model_code: 'X1', stock: { stale: true } })).toEqual({ model_code: 'X1', variants: [], versions: [] });
   });
 });
 

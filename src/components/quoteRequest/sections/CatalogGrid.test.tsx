@@ -419,7 +419,8 @@ describe('prices and missing data', () => {
     await act(async () => undefined);
     expect(harness.facts).not.toHaveBeenCalled();
     cleanup();
-    renderGrid({ apps: appsWith({}, { supplier_sync: { enabled: true } }) });
+    // With stock hidden and no article numbers the grid needs no facts.
+    renderGrid({ apps: appsWith({ stock_display: 'hidden' }, { supplier_sync: { enabled: true } }) });
     await act(async () => undefined);
     expect(harness.facts).not.toHaveBeenCalled();
     cleanup();
@@ -429,6 +430,104 @@ describe('prices and missing data', () => {
     expect(harness.facts.mock.calls[0].slice(0, 3)).toEqual(['demo', PRODUCT_ID, 'sv']);
     expect(text(`[data-cq-row="${vid('Svart', 'XS')}"] .cq-article`)).toBe('Art.nr CA6502-02-1');
     expect(document.querySelector(`[data-cq-row="${vid('Svart', 'S')}"] .cq-article`)).toBeNull();
+  });
+});
+
+describe('stock with the supplier app (PHASE4-DESIGN 3.7, T-U16)', () => {
+  const SUPPLIER = (settings: Record<string, unknown> = {}) => appsWith(settings, { supplier_sync: { enabled: true } });
+  // The payload says 999 for every variant whose stock is unknown.
+  const payload = () => {
+    const state = makeState();
+    state.variants = state.variants.map((v) =>
+      v.id === vid('Svart', 'XS') ? { ...v, stock: 120 } : v.id === vid('Svart', 'S') ? { ...v, stock: 0 } : { ...v, stock: 999 },
+    );
+    return state;
+  };
+  const stockBlock = (stale = false) => ({
+    checked_at: '2026-12-09T03:41:07.000Z',
+    stale,
+    variants: {
+      [vid('Svart', 'XS')]: { known: true },
+      [vid('Svart', 'S')]: { known: true, incoming: { date: '2026-12-20', qty: 1200 } },
+      [vid('Svart', 'M')]: { known: false },
+    },
+  });
+  const cell = (size: string) => text(`[data-cq-row="${vid('Svart', size)}"] [data-cq-stock]`);
+  const noNine = () => expect(document.querySelector('[data-cq-rows]')?.textContent ?? '').not.toContain('999');
+
+  it('before the facts arrive (server markup and first render): no number at all', () => {
+    harness.facts.mockReturnValue(new Promise(() => undefined));
+    harness.state = payload();
+    const html = renderToStaticMarkup(
+      <Providers apps={SUPPLIER()}>
+        <CatalogGrid {...baseProps} settings={{}} hasProduct builderPreview={false} labels={gridLabels} vat={vat} />
+      </Providers>,
+    );
+    expect(html).not.toContain('data-cq-stock=');
+    renderGrid({ state: payload(), apps: SUPPLIER() });
+    expect(document.querySelector('[data-cq-stock]')).toBeNull();
+    noNine();
+  });
+
+  it('known: the payload number; zero with incoming; unknown or missing: "ask us"; stamp under the grid', async () => {
+    harness.facts.mockResolvedValue({ model_code: 'CA6502', variants: [], versions: [], stock: stockBlock() });
+    renderGrid({ state: payload(), apps: SUPPLIER() });
+    await act(async () => undefined);
+    expect(harness.facts).toHaveBeenCalledTimes(1);
+    expect(cell('XS')).toBe('120 i lager');
+    expect(plain(document.querySelector(`[data-cq-row="${vid('Svart', 'S')}"] [data-cq-stock]`)?.textContent)).toBe('0 i lager');
+    expect(text(`[data-cq-row="${vid('Svart', 'S')}"] [data-cq-incoming]`)).toMatch(/^Väntas 20 dec\.? \(\+1200\)$/);
+    expect(cell('M')).toBe('Fråga oss');
+    expect(cell('L')).toBe('Fråga oss');
+    noNine();
+    expect(text('[data-cq-stock-checked]')).toMatch(/^Lager uppdaterat /);
+    expect(text('[data-cq-stock-note]')).toBe('Lager hos leverantör. Leveranstid enligt offert.');
+  });
+
+  it('stale: every cell says "ask us" and no stamp', async () => {
+    harness.facts.mockResolvedValue({ model_code: 'CA6502', variants: [], versions: [], stock: stockBlock(true) });
+    renderGrid({ state: payload(), apps: SUPPLIER() });
+    await act(async () => undefined);
+    expect(['XS', 'S', 'M', 'L'].map(cell)).toEqual(['Fråga oss', 'Fråga oss', 'Fråga oss', 'Fråga oss']);
+    expect(document.querySelector('[data-cq-stock-checked]')).toBeNull();
+    noNine();
+  });
+
+  it('facts without a stock block, or a failed read: no stock cell and no note', async () => {
+    harness.facts.mockResolvedValue({ model_code: 'CA6502', variants: [], versions: [] });
+    renderGrid({ state: payload(), apps: SUPPLIER() });
+    await act(async () => undefined);
+    expect(document.querySelector('[data-cq-stock]')).toBeNull();
+    expect(document.querySelector('[data-cq-stock-note]')).toBeNull();
+    noNine();
+    cleanup();
+    resetSupplierFactsForTest();
+    harness.facts.mockResolvedValue(null);
+    renderGrid({ state: payload(), apps: SUPPLIER() });
+    await act(async () => undefined);
+    expect(document.querySelector('[data-cq-stock]')).toBeNull();
+    noNine();
+  });
+
+  it('banded mode bands the known number and the incoming quantity; hidden asks nothing', async () => {
+    harness.facts.mockResolvedValue({ model_code: 'CA6502', variants: [], versions: [], stock: stockBlock() });
+    renderGrid({ state: payload(), apps: SUPPLIER({ stock_display: 'banded' }) });
+    await act(async () => undefined);
+    expect(cell('XS')).toBe('100+ i lager');
+    expect(text(`[data-cq-row="${vid('Svart', 'S')}"] [data-cq-incoming]`)).toContain('(+1000+)');
+    cleanup();
+    harness.facts.mockClear();
+    renderGrid({ state: payload(), apps: SUPPLIER({ stock_display: 'hidden' }) });
+    await act(async () => undefined);
+    expect(harness.facts).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-cq-stock]')).toBeNull();
+  });
+
+  it('without the supplier app the payload number is shown as before', () => {
+    renderGrid({ state: payload() });
+    expect(cell('XS')).toBe('120 i lager');
+    expect(cell('M')).toBe('999 i lager');
+    expect(harness.facts).not.toHaveBeenCalled();
   });
 });
 

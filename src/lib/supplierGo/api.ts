@@ -19,6 +19,19 @@ export interface SupplierFactsVersion {
   image_url: string | null;
 }
 
+/** Known / unknown and incoming stock of one shop variant (never a quantity on hand). */
+export interface SupplierFactsStockVariant {
+  known: boolean;
+  incoming?: { date: string; qty: number };
+}
+
+/** The `stock` block of the facts (plans/namez-business/PHASE4-DESIGN.md, 3.7). */
+export interface SupplierFactsStock {
+  checked_at: string;
+  stale: boolean;
+  variants: Record<string, SupplierFactsStockVariant>;
+}
+
 export interface SupplierFacts {
   model_code: string;
   brand?: string;
@@ -31,6 +44,8 @@ export interface SupplierFacts {
   size_chart?: string[];
   variants: { variant_id: string; article: string }[];
   versions: SupplierFactsVersion[];
+  /** Absent when the store publishes no stock facts or no stock run ever succeeded. */
+  stock?: SupplierFactsStock;
 }
 
 export const isRecord = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -47,6 +62,26 @@ function texts(v: unknown): string[] | undefined {
   if (!Array.isArray(v)) return undefined;
   const list = v.map(text).filter((t): t is string => t !== undefined);
   return list.length ? list : undefined;
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Defensive read of the `stock` block: a malformed block is dropped as a whole. */
+export function parseSupplierFactsStock(raw: unknown): SupplierFactsStock | undefined {
+  if (!isRecord(raw) || typeof raw.stale !== 'boolean' || typeof raw.checked_at !== 'string') return undefined;
+  if (!Number.isFinite(Date.parse(raw.checked_at)) || !isRecord(raw.variants)) return undefined;
+  const variants: Record<string, SupplierFactsStockVariant> = {};
+  for (const [id, entry] of Object.entries(raw.variants)) {
+    if (id === '__proto__' || !isRecord(entry) || typeof entry.known !== 'boolean') continue;
+    const item: SupplierFactsStockVariant = { known: entry.known };
+    const incoming = entry.incoming;
+    if (entry.known && isRecord(incoming) && typeof incoming.date === 'string' && ISO_DAY.test(incoming.date)) {
+      const qty = Number(incoming.qty);
+      if (Number.isFinite(qty) && qty > 0) item.incoming = { date: incoming.date, qty: Math.floor(qty) };
+    }
+    variants[id] = item;
+  }
+  return { checked_at: raw.checked_at, stale: raw.stale, variants };
 }
 
 /** A product slug as it may stand in a link: no slash, no scheme, no whitespace. */
@@ -89,6 +124,8 @@ export function parseSupplierFacts(raw: unknown): SupplierFacts | null {
       facts.versions.push({ slug: entry.slug, title, gender: text(entry.gender) ?? null, image_url: text(entry.image_url) ?? null });
     }
   }
+  const stock = parseSupplierFactsStock(raw.stock);
+  if (stock) facts.stock = stock;
   return facts;
 }
 

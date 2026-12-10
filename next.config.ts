@@ -9,6 +9,7 @@ import {
   storefrontCspDirectives,
 } from './src/lib/csp';
 import { dashboardOriginsFrom, platformHostsFrom } from './src/lib/platformHosts';
+import { imageDiskCacheCap } from './src/lib/imageCacheCap';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -116,6 +117,9 @@ const nextConfig: NextConfig = {
     // Uploads are capped at 2000px by the API, so the 3840 default is dropped.
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [32, 48, 64, 96, 128, 256, 384],
+    // Optional disk cap of the optimizer cache (IMAGE_DISK_CACHE_MAX_MB, its
+    // own deploy per PHASE5-DESIGN 16.3). Unset: no key, no cap, as before.
+    ...imageDiskCacheCap(process.env.IMAGE_DISK_CACHE_MAX_MB),
   },
 };
 

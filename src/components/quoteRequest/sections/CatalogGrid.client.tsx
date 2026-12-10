@@ -7,7 +7,9 @@
 // typed to the request basket.
 //
 // - Prices and stock come from the product payload; the grid makes no
-//   request. The band and every amount come from the shared band module
+//   request of its own. With the supplier app on, the stock number is shown
+//   only for a variant the supplier facts call known (PHASE4-DESIGN 3.7):
+//   the payload says 999 for an unknown one. The band and every amount come from the shared band module
 //   (lib/quoteRequest/bands.ts), the one the server prices the request with.
 // - Only the rows of the chosen colour are in the DOM (8 rows for a model of
 //   20 colours x 8 sizes); quantities of the other colours live in the
@@ -26,7 +28,7 @@ import { formatPrice } from '@/lib/format';
 import { linkPrefix } from '@/lib/localePaths';
 import { activeBand, formatPct, fromPrice, gridSummary, otherPiecesOf, unitPriceAt } from '@/lib/quoteRequest/bands';
 import { QUOTE_BASKET_MAX_LINES, QUOTE_BASKET_MAX_QTY, QUOTE_BASKET_MAX_TOTAL, useQuoteBasket } from '@/lib/quoteRequest/basketStore';
-import { buildGridModel, type GridColour, type GridModel } from '@/lib/quoteRequest/gridModel';
+import { buildGridModel, supplierStockCell, type GridColour, type GridModel, type SupplierStockCell } from '@/lib/quoteRequest/gridModel';
 import { normalizeCatalogQuoteSettings, STOCK_NOTE_LOCALES, type CatalogQuoteSettings, type StockNoteLocale } from '@/lib/quoteRequest/settings';
 import { useQuoteStoreKey } from '@/lib/quoteRequest/storeKey';
 import { fill, type QuoteLabels } from '@/lib/quoteRequest/text';
@@ -95,8 +97,21 @@ function GridBody({
   const [store] = useState(createGridQuantityStore);
   const showArticles = blockSettings.show_article_numbers === true;
   const supplierOn = Boolean(useStoreApp('supplier_sync'));
-  const facts = useSupplierFacts(storeSlug, productId, locale, supplierOn && showArticles);
+  const stockWanted = supplierOn && settings.stock_display !== 'hidden';
+  const facts = useSupplierFacts(storeSlug, productId, locale, supplierOn && (showArticles || stockWanted));
   const articleOf = useMemo(() => new Map((facts?.variants ?? []).map((v) => [v.variant_id, v.article])), [facts]);
+  // Supplier stores: one stable cell per variant (rows are memoized), built
+  // from the facts' stock block. Null while the facts load or when none.
+  const stockBlock = stockWanted ? facts?.stock : undefined;
+  const supplierCells = useMemo(() => {
+    if (!supplierOn) return null;
+    const cells = new Map<string, SupplierStockCell | null>();
+    for (const c of model.colours) {
+      for (const row of c.rows) cells.set(row.variantId, supplierStockCell(row.variantId, row.stock, settings.stock_display, stockBlock));
+    }
+    return cells;
+  }, [supplierOn, model, settings.stock_display, stockBlock]);
+  const checkedAt = stockBlock && !stockBlock.stale ? stockBlock.checked_at : null;
 
   // The chosen colour: the page selection when it names one, else the first.
   const { colourKey } = model;
@@ -215,8 +230,11 @@ function GridBody({
   if (model.variantCount === 0 || !colour) return null;
 
   const from = blockSettings.show_price_line === false ? null : fromPrice(Object.values(model.priceOf), settings, currency);
-  const stockShown = settings.stock_display !== 'hidden' && colour.rows.some((row) => row.stock !== null);
+  const stockShown =
+    settings.stock_display !== 'hidden' &&
+    (supplierCells ? colour.rows.some((row) => supplierCells.get(row.variantId)) : colour.rows.some((row) => row.stock !== null));
   const stockNote = stockShown ? stockNoteOf(settings, locale, t.stockNote) : '';
+  const stockStamp = stockShown && checkedAt ? fill(t.stockChecked, { when: stampText(checkedAt, locale) }) : '';
   const sticky = blockSettings.sticky_summary !== false && typed > 0;
   const countedNote =
     band.fromBasket > 0 && tiers.length > 0
@@ -261,6 +279,7 @@ function GridBody({
             currency={currency}
             locale={locale}
             stockMode={settings.stock_display}
+            supplierStock={supplierCells ? (supplierCells.get(row.variantId) ?? null) : undefined}
             article={showArticles ? articleOf.get(row.variantId) : undefined}
             uid={uid}
             colourLabel={colour.label}
@@ -278,6 +297,11 @@ function GridBody({
       {stockNote && (
         <p className="cq-note" data-cq-stock-note="">
           {stockNote}
+        </p>
+      )}
+      {stockStamp && (
+        <p className="cq-note" data-cq-stock-checked="">
+          {stockStamp}
         </p>
       )}
 
@@ -369,6 +393,15 @@ function GridBody({
       )}
     </section>
   );
+}
+
+/** "9 dec. 04:41" in the page locale and the reader's time zone (client only: facts load after mount). */
+function stampText(iso: string, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
 }
 
 const selectTotal = (store: GridQuantityStore) => store.total();

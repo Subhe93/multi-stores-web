@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGridModel, colourOptionKey, leadingDigits, orderValues, parseTypedQuantity, sizeRank, stockDisplay, type GridVariantInput } from './gridModel';
+import { buildGridModel, colourOptionKey, leadingDigits, orderValues, parseTypedQuantity, sizeRank, stockDisplay, supplierStockCell, type GridVariantInput } from './gridModel';
 
 // Model of the size x quantity grid (PHASE7-DESIGN.md, section 5.3) on a
 // synthetic model of 20 colours x 8 sizes = 160 variants, and on the odd
@@ -199,6 +199,36 @@ describe('stock display', () => {
     expect(stockDisplay(40, 'hidden')).toBeNull();
     expect(stockDisplay(null, 'exact')).toBeNull();
     expect(stockDisplay(null, 'banded')).toBeNull();
+  });
+});
+
+describe('stock cell with the supplier app (PHASE4-DESIGN 3.7, T-U16)', () => {
+  const block = (stale = false) => ({
+    checked_at: '2026-12-09T03:41:07.000Z',
+    stale,
+    variants: { k: { known: true }, z: { known: true, incoming: { date: '2026-12-20', qty: 1200 } }, u: { known: false } },
+  });
+
+  it('no block (not loaded, none published, failed) or hidden: no cell', () => {
+    expect(supplierStockCell('k', 40, 'exact', null)).toBeNull();
+    expect(supplierStockCell('k', 40, 'exact', undefined)).toBeNull();
+    expect(supplierStockCell('k', 40, 'hidden', block())).toBeNull();
+  });
+
+  it('the payload 999 of an unknown, missing or stale variant never becomes a number', () => {
+    expect(supplierStockCell('u', 999, 'exact', block())).toEqual({ kind: 'ask' });
+    expect(supplierStockCell('missing', 999, 'exact', block())).toEqual({ kind: 'ask' });
+    expect(supplierStockCell('k', 999, 'exact', block(true))).toEqual({ kind: 'ask' });
+    expect(supplierStockCell('k', null, 'exact', block())).toEqual({ kind: 'ask' });
+    expect(supplierStockCell('__proto__', 999, 'exact', block())).toEqual({ kind: 'ask' });
+  });
+
+  it('known: the payload number in the chosen mode; at zero the incoming quantity', () => {
+    expect(supplierStockCell('k', 120, 'exact', block())).toEqual({ kind: 'count', amount: 120, plus: false });
+    expect(supplierStockCell('k', 120, 'banded', block())).toEqual({ kind: 'count', amount: 100, plus: true });
+    expect(supplierStockCell('z', 0, 'exact', block())).toEqual({ kind: 'count', amount: 0, plus: false, incoming: { date: '2026-12-20', amount: 1200, plus: false } });
+    expect(supplierStockCell('z', 0, 'banded', block())).toEqual({ kind: 'count', amount: 0, plus: false, incoming: { date: '2026-12-20', amount: 1000, plus: true } });
+    expect(supplierStockCell('z', 5, 'exact', block())).toEqual({ kind: 'count', amount: 5, plus: false });
   });
 });
 
