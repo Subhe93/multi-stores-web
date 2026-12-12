@@ -89,6 +89,21 @@ describe('blog feed route', () => {
     expect(reads[0]).toEqual({ locale: 'sv', limit: 20 });
   });
 
+  it('M184 review: a locale the API does not serve gets the served locale in language and links', async () => {
+    state.list = { ...structuredClone(LIST), locale: 'sv' };
+    const xml = await (await get('/blog/feed?lang=de')).text();
+    expect(reads[0]).toEqual({ locale: 'de', limit: 20 });
+    expect(xml).toContain('<language>sv</language>');
+    expect(xml).toContain('<link>https://anna.se/blog/hello</link>');
+    expect(xml).not.toContain('https://anna.se/de/');
+  });
+
+  it('M184 review: a store-only locale the store has not enabled is a 404 without a read', async () => {
+    const res = await get('/blog/feed?lang=ku');
+    expect(res.status).toBe(404);
+    expect(reads).toEqual([]);
+  });
+
   it('app off, focused storefront, gated store for the public: 404 without a read', async () => {
     state.gated = { store: { ...STORE, apps: {} }, gate: 'live', preview: false };
     expect((await get()).status).toBe(404);

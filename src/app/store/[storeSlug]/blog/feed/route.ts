@@ -8,7 +8,8 @@ import { focusedStorefront } from '@/lib/focusedStorefront';
 import { requestMarketRef, requestNoindex, requestPathPrefix } from '@/lib/market';
 import { buildStoreOrigin, storeLocalePath } from '@/lib/storeUrl';
 import { storeLocales } from '@/i18n/config';
-import { blogPostPath, BLOG_FEED_PATH, BLOG_PATH } from '@/lib/blog/paths';
+import { isLocaleNotServed } from '@/lib/storeLocales';
+import { blogLocalePrefix, blogPostPath, BLOG_FEED_PATH, BLOG_PATH } from '@/lib/blog/paths';
 import { buildBlogRss, type RssItem } from '@/lib/blog/rss';
 import type { BlogStore } from '@/lib/blog/page.server';
 import type { PublicPostList } from '@/lib/blog/types';
@@ -55,14 +56,17 @@ export async function GET(req: Request, ctx: RouteCtx): Promise<Response> {
   if (!isAppEnabled(store, 'blog')) return notFoundResponse();
   if (focusedStorefront(normalizeCheckoutSettings(store.checkout), req.headers.get('host'))) return notFoundResponse();
 
+  // A store-only locale (`ku`) the store has not enabled: 404 like its pages.
+  if (isLocaleNotServed(langParam, store)) return notFoundResponse();
+
   const primaryLocale = store.language_config?.primary_locale || store.market?.default_locale || 'en';
-  const locale = langParam && (storeLocales as readonly string[]).includes(langParam) ? langParam : primaryLocale;
+  const requested = langParam && (storeLocales as readonly string[]).includes(langParam) ? langParam : primaryLocale;
   const cacheControl = gated.preview ? 'private, no-store' : 'public, s-maxage=900, stale-while-revalidate=3600';
 
   let list: PublicPostList | null = null;
   if (!requestNoindex(req.headers)) {
     try {
-      list = await storefront.getBlogPosts(storeSlug, { locale, limit: FEED_SIZE }, market);
+      list = await storefront.getBlogPosts(storeSlug, { locale: requested, limit: FEED_SIZE }, market);
     } catch (err) {
       const status = (err as { status?: number })?.status;
       if (typeof status === 'number' && status >= 400 && status < 500) return notFoundResponse();
@@ -70,9 +74,14 @@ export async function GET(req: Request, ctx: RouteCtx): Promise<Response> {
     }
   }
 
+  // The API answers a locale it does not serve with its fallback locale: the
+  // channel language, labels and links follow the posts it returned, so no
+  // item links a URL prefix whose page would not show that post.
+  const locale = list?.locale || requested;
+  const prefix = locale === requested ? pathPrefix : blogLocalePrefix(store, locale);
   const t = await getTranslations({ locale, namespace: 'blog' });
   const origin = buildStoreOrigin(storeSlug, store.custom_domain || null, store.market);
-  const abs = (path: string) => storeLocalePath(origin, locale, primaryLocale, path, pathPrefix);
+  const abs = (path: string) => storeLocalePath(origin, locale, primaryLocale, path, prefix);
   const storeName = store.theme?.translations?.[locale]?.name || store.name || '';
   const title = list?.blog.title || t('rssTitle', { name: storeName });
 
