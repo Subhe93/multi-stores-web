@@ -44,6 +44,9 @@ describe('safeStoreReturnPath (M183 B1)', () => {
     '/reviews\u007fwrite',
     '/reviews write',
     `/${'a'.repeat(512)}`,
+    '/.//evil.com',
+    '/a/..//evil.com',
+    '/%2e//evil.com',
   ])('refuses %j', (raw) => {
     expect(safeStoreReturnPath(raw)).toBeNull();
   });

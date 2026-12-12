@@ -36,6 +36,8 @@ export function safeStoreReturnPath(raw: unknown): string | null {
     return null;
   }
   if (url.origin !== PROBE_ORIGIN) return null;
+  // Dot segments can normalise to a protocol-relative path (`/.//host`).
+  if (url.pathname.startsWith('//') || url.pathname.includes('\\')) return null;
   // Normalisation (`/a/../auth/login`) must not reopen the auth loop.
   if (url.pathname === '/auth' || url.pathname.startsWith('/auth/')) return null;
   if (url.pathname === '/store' || url.pathname.startsWith('/store/')) return null;
