@@ -7,6 +7,7 @@ import type { ApiFilterParams, ExplorerSort } from './listingFilters/query';
 import { toListingFacets, type ListingFacets } from './listingFilters/types';
 import type { ProductShippingRates } from './productJsonLd';
 import type { ProductPageContent } from './productContent';
+import type { BlogPostsParams, BlogSidebarData, BlogSitemap, PublicCategory, PublicPost, PublicPostList } from './blog/types';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 export const API_ORIGIN = API_URL.replace(/\/api$/, '');
@@ -213,7 +214,8 @@ export async function getStorePreviewToken(slug: string): Promise<string | null>
 }
 
 /**
- * Fetch options of the SINGLE product read (`GET /storefront/:slug/products/:productSlug`):
+ * Fetch options of a SINGLE-resource read (`GET /storefront/:slug/products/:productSlug`,
+ * M184 also `GET /storefront/:slug/blog/posts/:postSlug`):
  * the store preview options when one is in force, else — on a LIVE store
  * too — the owner token of the `ms_product_preview` cookie bound to this
  * slug, with `cache: 'no-store'`, so the API may answer a DRAFT product to
@@ -221,7 +223,7 @@ export async function getStorePreviewToken(slug: string): Promise<string | null>
  * the store tag. Every other storefront read keeps `storefrontOpts`
  * (lists stay public and cached). Deduped per request on the server.
  */
-const productReadOpts = cache(async (slug: string): Promise<FetchOptions> => {
+const singleReadOpts = cache(async (slug: string): Promise<FetchOptions> => {
   const opts = await storefrontOpts(slug);
   if (opts.token) return opts;
   const token = previewTokenFor(slug, await readPreviewCookie(PRODUCT_PREVIEW_COOKIE));
@@ -234,7 +236,39 @@ const productReadOpts = cache(async (slug: string): Promise<FetchOptions> => {
  * M164: an owner preview never gets the cross-locale product redirect.
  */
 export async function getProductPreviewToken(slug: string): Promise<string | null> {
-  return (await productReadOpts(slug)).token ?? null;
+  return (await singleReadOpts(slug)).token ?? null;
+}
+
+/**
+ * M184: the same token for any single-resource read (a blog post preview
+ * never gets the cross-locale or canonical-slug redirect either).
+ */
+export const getSingleReadPreviewToken = getProductPreviewToken;
+
+/**
+ * Fixed-order query of `GET /storefront/:slug/blog/posts` (M184), so equal
+ * requests share one cache entry under the store tag. Page 1 sends no
+ * `page`; flags are sent only when on.
+ */
+export function blogPostsQuery(params: BlogPostsParams): string {
+  const q = new URLSearchParams();
+  q.set('locale', params.locale);
+  if (params.category) q.set('category', params.category);
+  if (params.tag) q.set('tag', params.tag);
+  if (params.s) q.set('s', params.s);
+  if (params.page && params.page > 1) q.set('page', String(params.page));
+  if (params.limit) q.set('limit', String(params.limit));
+  if (params.featured) q.set('featured', '1');
+  if (params.sticky) q.set('sticky', '1');
+  if (params.exclude) q.set('exclude', params.exclude);
+  return q.toString();
+}
+
+/** Options of an uncached read: no data cache entry, no store tag (search). */
+function uncached(opts: FetchOptions): FetchOptions {
+  const rest = { ...opts };
+  delete rest.next;
+  return { ...rest, cache: 'no-store' };
 }
 
 // Market → `?market=` suffix (markets app, M1-DESIGN §4.2), `marketQuery`
@@ -360,7 +394,7 @@ export const storefront = {
   // they are percent-encoded exactly once here.
   getProduct: async (slug: string, productSlug: string, locale?: string, market?: MarketRef) => {
     const query = locale ? `?locale=${locale}` : '';
-    return api(`/storefront/${slug}/products/${encodeURIComponent(productSlug)}${query}${marketQuery(market, Boolean(query))}`, await productReadOpts(slug));
+    return api(`/storefront/${slug}/products/${encodeURIComponent(productSlug)}${query}${marketQuery(market, Boolean(query))}`, await singleReadOpts(slug));
   },
 
   // M161 B6: cheapest delivery rate per destination country (product JSON-LD
@@ -371,7 +405,7 @@ export const storefront = {
     const query = `?countries=${encodeURIComponent(countries.join(','))}`;
     return api<ProductShippingRates>(
       `/storefront/${slug}/products/${encodeURIComponent(productSlug)}/shipping-rates${query}${marketQuery(market, true)}`,
-      await productReadOpts(slug),
+      await singleReadOpts(slug),
     );
   },
 
@@ -384,7 +418,7 @@ export const storefront = {
     const query = locale ? `?locale=${encodeURIComponent(locale)}` : '';
     return api<ProductPageContent | null>(
       `/storefront/${slug}/products/${encodeURIComponent(productSlug)}/page-content${query}${marketQuery(market, Boolean(query))}`,
-      await productReadOpts(slug),
+      await singleReadOpts(slug),
     );
   },
 
@@ -484,6 +518,49 @@ export const storefront = {
   // Aggregated URL list for the storefront's sitemap.xml route.
   getSitemapData: async (slug: string, market?: MarketRef) =>
     api(`/storefront/${slug}/sitemap-data${marketQuery(market, false)}`, await storefrontOpts(slug)),
+
+  // ── Blog (store app `blog`, M184; plans/blog/BLOG-DESIGN.md 6.2) ──────────
+  // Called only for a store with the app on. Lists, terms and the sidebar are
+  // store-tagged like every list (purged by the API's revalidation); each
+  // URL carries `locale` and the market key, so a market host never shares
+  // another market's entries.
+
+  getBlogPosts: async (slug: string, params: BlogPostsParams, market?: MarketRef) =>
+    api<PublicPostList>(
+      `/storefront/${slug}/blog/posts?${blogPostsQuery(params)}${marketQuery(market, true)}`,
+      await storefrontOpts(slug),
+    ),
+
+  // Search results (`?s=`): never in the Next data cache (unbounded keys).
+  searchBlogPosts: async (slug: string, params: BlogPostsParams & { s: string }, market?: MarketRef) =>
+    api<PublicPostList>(
+      `/storefront/${slug}/blog/posts?${blogPostsQuery(params)}${marketQuery(market, true)}`,
+      uncached(await storefrontOpts(slug)),
+    ),
+
+  // One post (decoded slug, encoded once here). Single-resource options: the
+  // owner's draft preview is read with the owner token and never cached.
+  getBlogPost: async (slug: string, postSlug: string, locale: string, market?: MarketRef) =>
+    api<PublicPost>(
+      `/storefront/${slug}/blog/posts/${encodeURIComponent(postSlug)}?locale=${encodeURIComponent(locale)}${marketQuery(market, true)}`,
+      await singleReadOpts(slug),
+    ),
+
+  getBlogCategories: async (slug: string, locale: string, market?: MarketRef) =>
+    api<PublicCategory[]>(
+      `/storefront/${slug}/blog/categories?locale=${encodeURIComponent(locale)}${marketQuery(market, true)}`,
+      await storefrontOpts(slug),
+    ),
+
+  // One cache entry per (store, locale, market).
+  getBlogSidebar: async (slug: string, locale: string, market?: MarketRef) =>
+    api<BlogSidebarData>(
+      `/storefront/${slug}/blog/sidebar?locale=${encodeURIComponent(locale)}${marketQuery(market, true)}`,
+      await storefrontOpts(slug),
+    ),
+
+  getBlogSitemap: async (slug: string, market?: MarketRef) =>
+    api<BlogSitemap>(`/storefront/${slug}/blog/sitemap${marketQuery(market, false)}`, await storefrontOpts(slug)),
 };
 
 // Platform-wide legal pages (Privacy / Terms / Refund / Shipping). Public,

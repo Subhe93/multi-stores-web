@@ -1355,6 +1355,10 @@
       "categoryTiles": "Noch keine Kacheln. Füge im Seiten-Editor Einträge hinzu.",
       "projectCards": "Noch keine Karten. Füge im Seiten-Editor Einträge hinzu.",
       "progressSpotlight": "Dieser Abschnitt ist leer. Füge im Seiten-Editor eine Überschrift, ein Bild oder ein Ziel hinzu."
+    },
+    "latestPosts": {
+      "seeAll": "Alle Beiträge ansehen",
+      "empty": "Noch keine Blogbeiträge zum Anzeigen."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "Veröffentlicht",
       "REJECTED": "Nicht veröffentlicht"
     }
+  },
+  "blog": {
+    "title": "Blog",
+    "featured": "Hervorgehoben",
+    "pageN": "Seite {n}",
+    "allPosts": "Alle Beiträge",
+    "categories": "Kategorien",
+    "category": "Kategorie",
+    "tag": "Schlagwort",
+    "categoryTitle": "Kategorie: {name}",
+    "tagTitle": "Schlagwort: {name}",
+    "termDescriptionFallback": "Beiträge in {name}",
+    "readMore": "Weiterlesen",
+    "readMoreAbout": ": {title}",
+    "readingTime": "{count, plural, one {# Min. Lesezeit} other {# Min. Lesezeit}}",
+    "publishedOn": "Veröffentlicht am {date}",
+    "by": "Von {name}",
+    "tags": "Schlagwörter",
+    "share": "Teilen",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "shareOn": "Auf {network} teilen",
+    "shareByEmail": "Per E-Mail teilen",
+    "shareNative": "Teilen…",
+    "relatedProducts": "Produkte in diesem Beitrag",
+    "morePosts": "Weitere Beiträge",
+    "viewProduct": "Produkt ansehen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "previousPost": "Vorheriger Beitrag: {title}",
+    "nextPost": "Nächster Beitrag: {title}",
+    "postNavigation": "Beitragsnavigation",
+    "breadcrumb": "Brotkrumen-Navigation",
+    "pagination": "Seitennavigation",
+    "page": "Seite {n}",
+    "empty": "Noch keine Beiträge.",
+    "emptyCategory": "Hier gibt es noch keine Beiträge.",
+    "rssTitle": "{name} Blog",
+    "previewBanner": "Vorschau — dieser Beitrag ist nicht öffentlich; nur Sie können ihn sehen",
+    "exitPreview": "Vorschau beenden",
+    "sidebar": "Blog-Seitenleiste",
+    "search": "Suche",
+    "searchLabel": "Blog durchsuchen",
+    "searchPlaceholder": "Beiträge durchsuchen…",
+    "searchSubmit": "Suchen",
+    "searchTitle": "Suchergebnisse für „{q}“",
+    "searchCount": "{count, plural, =0 {Keine Beiträge gefunden} one {# Beitrag gefunden} other {# Beiträge gefunden}}",
+    "noResults": "Keine Beiträge passen zu Ihrer Suche. Versuchen Sie andere Wörter.",
+    "recentPosts": "Neueste Beiträge",
+    "tagCloud": "Schlagwörter",
+    "tagCount": "{name} ({count, plural, one {# Beitrag} other {# Beiträge}})"
   }
 }

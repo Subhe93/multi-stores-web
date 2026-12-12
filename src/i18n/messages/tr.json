@@ -1355,6 +1355,10 @@
       "categoryTiles": "Henüz kutucuk yok. Sayfa düzenleyicide öğe ekleyin.",
       "projectCards": "Henüz kart yok. Sayfa düzenleyicide öğe ekleyin.",
       "progressSpotlight": "Bu bölüm boş. Sayfa düzenleyicide bir başlık, görsel veya hedef ekleyin."
+    },
+    "latestPosts": {
+      "seeAll": "Tüm yazıları gör",
+      "empty": "Henüz gösterilecek blog yazısı yok."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "Yayınlandı",
       "REJECTED": "Yayınlanmadı"
     }
+  },
+  "blog": {
+    "title": "Blog",
+    "featured": "Öne çıkan",
+    "pageN": "Sayfa {n}",
+    "allPosts": "Tüm yazılar",
+    "categories": "Kategoriler",
+    "category": "Kategori",
+    "tag": "Etiket",
+    "categoryTitle": "Kategori: {name}",
+    "tagTitle": "Etiket: {name}",
+    "termDescriptionFallback": "{name} içindeki yazılar",
+    "readMore": "Devamını oku",
+    "readMoreAbout": ": {title}",
+    "readingTime": "{count, plural, one {# dk okuma} other {# dk okuma}}",
+    "publishedOn": "{date} tarihinde yayımlandı",
+    "by": "Yazar: {name}",
+    "tags": "Etiketler",
+    "share": "Paylaş",
+    "copyLink": "Bağlantıyı kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "shareOn": "{network} üzerinde paylaş",
+    "shareByEmail": "E-posta ile paylaş",
+    "shareNative": "Paylaş…",
+    "relatedProducts": "Bu yazıdaki ürünler",
+    "morePosts": "Diğer yazılar",
+    "viewProduct": "Ürünü görüntüle",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "previousPost": "Önceki yazı: {title}",
+    "nextPost": "Sonraki yazı: {title}",
+    "postNavigation": "Yazı gezinmesi",
+    "breadcrumb": "İçerik yolu",
+    "pagination": "Sayfalama",
+    "page": "Sayfa {n}",
+    "empty": "Henüz yazı yok.",
+    "emptyCategory": "Burada henüz yazı yok.",
+    "rssTitle": "{name} Blog",
+    "previewBanner": "Önizleme — bu yazı herkese açık değil; yalnızca siz görebilirsiniz",
+    "exitPreview": "Önizlemeden çık",
+    "sidebar": "Blog kenar çubuğu",
+    "search": "Ara",
+    "searchLabel": "Blogda ara",
+    "searchPlaceholder": "Yazılarda ara…",
+    "searchSubmit": "Ara",
+    "searchTitle": "“{q}” için arama sonuçları",
+    "searchCount": "{count, plural, =0 {Yazı bulunamadı} one {# yazı bulundu} other {# yazı bulundu}}",
+    "noResults": "Aramanızla eşleşen yazı yok. Başka kelimeler deneyin.",
+    "recentPosts": "Son yazılar",
+    "tagCloud": "Etiketler",
+    "tagCount": "{name} ({count, plural, one {# yazı} other {# yazı}})"
   }
 }

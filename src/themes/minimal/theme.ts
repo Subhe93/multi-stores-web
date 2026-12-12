@@ -61,6 +61,7 @@ import { registryB1 } from './sections/product/blocks/registryB1';
 import { productBlocksB2 } from './sections/product/blocks/registryB2';
 import { productBlocksB3 } from './sections/product/blocks/registryB3';
 import { catalogQuoteSections } from '@/components/quoteRequest/sections/registry';
+import { blogSections } from '@/components/blog/sections/registry';
 import { productListingMagicSection } from './sections/listing/ProductListingMagic';
 import { layoutRowSection } from './sections/layout/LayoutRow';
 import { layoutColumnSection } from './sections/layout/LayoutColumn';
@@ -178,6 +179,8 @@ export const minimalTheme: Theme = {
     ...productBlocksB3,
     // Product blocks of the store app `catalog_quote` (each gates itself).
     ...catalogQuoteSections,
+    // Latest posts of the store app `blog` (M184, gates itself).
+    ...blogSections,
     // Layout containers — hold child sections (parent_id), PRODUCT_TEMPLATE only.
     'layout-row': layoutRowSection,
     'layout-column': layoutColumnSection,

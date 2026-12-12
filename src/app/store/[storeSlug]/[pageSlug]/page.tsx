@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { canonicalRedirectHref, isNonCanonicalSlugForm, routeSlug } from '@/lib/slugRoute';
+import { ROOT_PAGE_RESERVED_SLUGS } from '@/lib/reservedSlugs';
 import { getRequestPathPrefix } from '@/lib/market.server';
 import { redirectFocusedBrowsing } from '@/lib/focusedStorefront.server';
 import { buildStorePageMetadata, fetchStorePage, StorePageView } from '@/components/store/StorePageView';
@@ -17,7 +18,7 @@ interface PageProps {
 
 // Avoid colliding with sibling routes that share the [pageSlug] segment.
 // Compared against the normalized slug, so `/Cart` is reserved like `/cart`.
-const RESERVED_SLUGS = new Set(['products', 'cart', 'checkout', 'auth', 'account', 'collections', 'legal', 'p', 'market-not-found']);
+const RESERVED_SLUGS = ROOT_PAGE_RESERVED_SLUGS;
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { storeSlug, pageSlug: rawSlug } = await params;

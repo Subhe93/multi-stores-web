@@ -17,6 +17,7 @@ import { storefront } from './api';
 import type { MarketRef } from './market';
 import { cardQuery, type ProductCardSettings } from './productCard/settings';
 import type { SectionInstance } from '@/themes/types';
+import type { BlogPostsParams } from './blog/types';
 import {
   PICKED_MAX_SLUGS,
   PICKED_SECTION_KEYS,
@@ -187,6 +188,68 @@ async function preloadPickedProducts(
 }
 
 /**
+ * M184: live products of a blog post page (related products and body
+ * embeds), keyed by lower-case product id. Same steps as the picked products
+ * above: one slug per id through `refSlug` (the id index of the link
+ * rewriter, this store's products only), one cached `getProduct` per id in
+ * parallel, failures and unknown ids dropped (the card is then not shown).
+ * `ids` is already the capped, ordered list (`blogCardProductIds`).
+ */
+export async function preloadBlogProducts(
+  storeSlug: string,
+  ids: readonly string[],
+  opts: { locale: string; fallbackLocale?: string; marketRef?: MarketRef; refSlug?: (id: string) => Promise<string | null> },
+): Promise<Record<string, PickedProduct>> {
+  if (ids.length === 0 || !opts.refSlug) return {};
+  const refSlug = opts.refSlug;
+  const slugs = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        return await refSlug(id);
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const rows = await Promise.allSettled(
+    ids.map((_id, i) => {
+      const slug = slugs[i];
+      return slug ? (storefront.getProduct(storeSlug, slug, opts.locale, opts.marketRef) as Promise<unknown>) : Promise.resolve(null);
+    }),
+  );
+  const out: Record<string, PickedProduct> = {};
+  rows.forEach((r, i) => {
+    if (r.status !== 'fulfilled' || !r.value || typeof r.value !== 'object') return;
+    const row = r.value as PickedSourceRow & { currency?: unknown };
+    const product = toPickedProduct(row, slugs[i]!, opts.locale, opts.fallbackLocale ?? opts.locale, typeof row.currency === 'string' ? row.currency : undefined);
+    if (product) out[ids[i]!] = product;
+  });
+  return out;
+}
+
+export const BLOG_LATEST_POSTS_SECTION_KEY = 'blog-latest-posts';
+
+/** Post limit of a latest-posts section, clamped like the schema (1..12, default 3). */
+export function latestPostsLimit(settings: Record<string, unknown>): number {
+  const raw = Number(settings.limit ?? 3);
+  return clamp(Number.isFinite(raw) ? Math.round(raw) : 3, 1, 12);
+}
+
+/** Request of a latest-posts section (`source: featured` = the sticky posts only). */
+export function latestPostsParams(input: { locale: string; settings: Record<string, unknown> }): BlogPostsParams {
+  return {
+    locale: input.locale,
+    limit: latestPostsLimit(input.settings),
+    ...(input.settings.source === 'featured' ? { featured: true } : null),
+  };
+}
+
+function blogAppOn(apps: unknown): boolean {
+  const entry = apps && typeof apps === 'object' ? (apps as Record<string, unknown>).blog : null;
+  return Boolean(entry && typeof entry === 'object' && (entry as { enabled?: unknown }).enabled === true);
+}
+
+/**
  * Fetch, on the server, the data of every visible section that supports
  * preloading. Returns `{ [section.id]: data }`; sections whose request failed
  * are omitted so they fall back to client fetching.
@@ -213,7 +276,22 @@ export async function preloadSectionData(
     const req = sectionProductsRequest(s, opts.locale);
     return req ? [{ id: s.id, ...req }] : [];
   });
-  const pickedData = await preloadPickedProducts(storeSlug, sections, opts);
+  const pickedData: Record<string, unknown> = { ...(await preloadPickedProducts(storeSlug, sections, opts)) };
+  // M184: latest-posts sections, only for a store with the blog app on (the
+  // section renders nothing otherwise). A failed read is left out.
+  const blogTargets = blogAppOn(opts.apps)
+    ? sections.filter((s) => !s.is_hidden && s.section_key === BLOG_LATEST_POSTS_SECTION_KEY)
+    : [];
+  if (blogTargets.length > 0) {
+    const lists = await Promise.allSettled(
+      blogTargets.map((s) =>
+        storefront.getBlogPosts(storeSlug, latestPostsParams({ locale: opts.locale, settings: s.settings || {} }), opts.marketRef),
+      ),
+    );
+    lists.forEach((r, i) => {
+      if (r.status === 'fulfilled' && r.value) pickedData[blogTargets[i]!.id] = r.value;
+    });
+  }
   if (targets.length === 0) return pickedData;
 
   const results = await Promise.allSettled(

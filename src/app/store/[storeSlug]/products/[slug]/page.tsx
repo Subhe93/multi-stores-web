@@ -752,5 +752,5 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
 // Cached via store-tagged reads (see lib/api.ts); a newly published
 // PRODUCT_TEMPLATE or product edit refreshes on-demand through /api/revalidate.
 // The owner's DRAFT product preview is read with `cache: 'no-store'` (preview
-// cookie token, `productReadOpts`), so a draft render never enters the data
+// cookie token, `singleReadOpts`), so a draft render never enters the data
 // cache; the route itself is dynamic (cookies are read), never statically cached.

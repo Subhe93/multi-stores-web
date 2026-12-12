@@ -1355,6 +1355,10 @@
       "categoryTiles": "Inga rutor ännu. Lägg till objekt i sidbyggaren.",
       "projectCards": "Inga kort ännu. Lägg till objekt i sidbyggaren.",
       "progressSpotlight": "Den här sektionen är tom. Lägg till en rubrik, en bild eller ett mål i sidbyggaren."
+    },
+    "latestPosts": {
+      "seeAll": "Visa alla inlägg",
+      "empty": "Inga blogginlägg att visa ännu."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "Publicerad",
       "REJECTED": "Inte publicerad"
     }
+  },
+  "blog": {
+    "title": "Blogg",
+    "featured": "Utvalt",
+    "pageN": "Sida {n}",
+    "allPosts": "Alla inlägg",
+    "categories": "Kategorier",
+    "category": "Kategori",
+    "tag": "Etikett",
+    "categoryTitle": "Kategori: {name}",
+    "tagTitle": "Etikett: {name}",
+    "termDescriptionFallback": "Inlägg i {name}",
+    "readMore": "Läs mer",
+    "readMoreAbout": ": {title}",
+    "readingTime": "{count, plural, one {# min läsning} other {# min läsning}}",
+    "publishedOn": "Publicerat {date}",
+    "by": "Av {name}",
+    "tags": "Etiketter",
+    "share": "Dela",
+    "copyLink": "Kopiera länk",
+    "linkCopied": "Länken har kopierats",
+    "shareOn": "Dela på {network}",
+    "shareByEmail": "Dela via e-post",
+    "shareNative": "Dela…",
+    "relatedProducts": "Produkter i inlägget",
+    "morePosts": "Fler inlägg",
+    "viewProduct": "Visa produkten",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "previousPost": "Föregående inlägg: {title}",
+    "nextPost": "Nästa inlägg: {title}",
+    "postNavigation": "Inläggsnavigering",
+    "breadcrumb": "Brödsmulor",
+    "pagination": "Sidnumrering",
+    "page": "Sida {n}",
+    "empty": "Inga inlägg ännu.",
+    "emptyCategory": "Inga inlägg här ännu.",
+    "rssTitle": "{name} blogg",
+    "previewBanner": "Förhandsvisning — inlägget är inte publikt; bara du kan se det",
+    "exitPreview": "Avsluta förhandsvisning",
+    "sidebar": "Bloggens sidofält",
+    "search": "Sök",
+    "searchLabel": "Sök i bloggen",
+    "searchPlaceholder": "Sök bland inlägg…",
+    "searchSubmit": "Sök",
+    "searchTitle": "Sökresultat för ”{q}”",
+    "searchCount": "{count, plural, =0 {Inga inlägg hittades} one {# inlägg hittades} other {# inlägg hittades}}",
+    "noResults": "Inga inlägg matchar din sökning. Prova andra ord.",
+    "recentPosts": "Senaste inläggen",
+    "tagCloud": "Etiketter",
+    "tagCount": "{name} ({count, plural, one {# inlägg} other {# inlägg}})"
   }
 }

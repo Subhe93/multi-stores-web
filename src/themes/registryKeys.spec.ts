@@ -29,6 +29,8 @@ const APP_SECTION_KEYS: Record<string, string> = {
   'catalog-tiers': 'catalog_quote',
   'catalog-facts': 'catalog_quote',
   'catalog-versions': 'catalog_quote',
+  // M184: the latest-posts section of the `blog` store app.
+  'blog-latest-posts': 'blog',
 };
 
 const FIXTURE = resolve(dirname(fileURLToPath(import.meta.url)), '__fixtures__/registryKeys.json');
@@ -120,13 +122,23 @@ describe('section registry against the recording', () => {
     expect(minimalTheme.sections['header-bar'].Component).not.toBe(def.Component);
   });
 
-  it('the other app sections are product blocks of a PRODUCT_TEMPLATE', () => {
-    for (const key of Object.keys(APP_SECTION_KEYS).filter((k) => k !== 'catalog-header')) {
+  it('the other catalog sections are product blocks of a PRODUCT_TEMPLATE', () => {
+    for (const key of Object.keys(APP_SECTION_KEYS).filter((k) => k !== 'catalog-header' && APP_SECTION_KEYS[k] === 'catalog_quote')) {
       const def = minimalTheme.sections[key];
       expect(def.schema.id, key).toBe(key);
       expect(def.schema.category, key).toBe('product');
       expect(def.schema.pageTypes, key).toEqual(['PRODUCT_TEMPLATE']);
       expect(def.needsStoreContext, key).toBeUndefined();
     }
+  });
+
+  it('the blog latest-posts section is a content section of home, landing and static pages', () => {
+    const def = minimalTheme.sections['blog-latest-posts'];
+    expect(def.schema.id).toBe('blog-latest-posts');
+    expect(def.schema.category).toBe('content');
+    expect(def.schema.pageTypes).toEqual(['HOME', 'LANDING', 'STATIC']);
+    expect(def.schema.requiresApp).toBe('blog');
+    expect(def.schema.translatable).toEqual(['heading', 'subheading', 'link_label']);
+    expect(def.needsStoreContext).toBeUndefined();
   });
 });

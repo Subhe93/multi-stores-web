@@ -16,7 +16,8 @@ const SHARED_KEYS_FILE = resolve(here, '../../../multi-stores-shared/src/constan
 describe('store app catalog_quote', () => {
   it('is a registered key', () => {
     expect(isStoreAppKey('catalog_quote')).toBe(true);
-    expect(STORE_APP_KEYS[STORE_APP_KEYS.length - 1]).toBe('catalog_quote');
+    // Later apps (M184 `blog`) are appended after it.
+    expect(STORE_APP_KEYS.indexOf('catalog_quote')).toBe(STORE_APP_KEYS.indexOf('supplier_sync') + 1);
   });
 
   it.skipIf(!existsSync(SHARED_KEYS_FILE))('the key list equals the shared list (source of truth), in order', () => {

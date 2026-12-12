@@ -1355,6 +1355,10 @@
       "categoryTiles": "لا توجد بطاقات بعد. أضف عناصر من أداة بناء الصفحات.",
       "projectCards": "لا توجد بطاقات بعد. أضف عناصر من أداة بناء الصفحات.",
       "progressSpotlight": "هذا القسم فارغ. أضف عنواناً أو صورة أو هدفاً من أداة بناء الصفحات."
+    },
+    "latestPosts": {
+      "seeAll": "عرض كل المقالات",
+      "empty": "لا توجد مقالات لعرضها بعد."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "منشورة",
       "REJECTED": "غير منشورة"
     }
+  },
+  "blog": {
+    "title": "المدونة",
+    "featured": "مميّز",
+    "pageN": "الصفحة {n}",
+    "allPosts": "كل المقالات",
+    "categories": "التصنيفات",
+    "category": "التصنيف",
+    "tag": "الوسم",
+    "categoryTitle": "التصنيف: {name}",
+    "tagTitle": "الوسم: {name}",
+    "termDescriptionFallback": "مقالات في {name}",
+    "readMore": "اقرأ المزيد",
+    "readMoreAbout": ": {title}",
+    "readingTime": "{count, plural, zero {قراءة في أقل من دقيقة} one {قراءة في دقيقة واحدة} two {قراءة في دقيقتين} few {قراءة في # دقائق} many {قراءة في # دقيقة} other {قراءة في # دقيقة}}",
+    "publishedOn": "نُشر في {date}",
+    "by": "بقلم {name}",
+    "tags": "الوسوم",
+    "share": "مشاركة",
+    "copyLink": "نسخ الرابط",
+    "linkCopied": "تم نسخ الرابط",
+    "shareOn": "مشاركة عبر {network}",
+    "shareByEmail": "مشاركة عبر البريد الإلكتروني",
+    "shareNative": "مشاركة…",
+    "relatedProducts": "منتجات في هذا المقال",
+    "morePosts": "مقالات أخرى",
+    "viewProduct": "عرض المنتج",
+    "previous": "السابق",
+    "next": "التالي",
+    "previousPost": "المقال السابق: {title}",
+    "nextPost": "المقال التالي: {title}",
+    "postNavigation": "التنقل بين المقالات",
+    "breadcrumb": "مسار التنقل",
+    "pagination": "ترقيم الصفحات",
+    "page": "الصفحة {n}",
+    "empty": "لا توجد مقالات بعد.",
+    "emptyCategory": "لا توجد مقالات هنا بعد.",
+    "rssTitle": "مدونة {name}",
+    "previewBanner": "معاينة — هذا المقال غير منشور للعامة؛ لا يراه أحد غيرك",
+    "exitPreview": "إنهاء المعاينة",
+    "sidebar": "الشريط الجانبي للمدونة",
+    "search": "بحث",
+    "searchLabel": "البحث في المدونة",
+    "searchPlaceholder": "ابحث في المقالات…",
+    "searchSubmit": "بحث",
+    "searchTitle": "نتائج البحث عن «{q}»",
+    "searchCount": "{count, plural, =0 {لم يُعثر على مقالات} one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}}",
+    "noResults": "لا توجد مقالات تطابق بحثك. جرّب كلمات أخرى.",
+    "recentPosts": "أحدث المقالات",
+    "tagCloud": "الوسوم",
+    "tagCount": "{name} ({count, plural, zero {لا مقالات} one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}})"
   }
 }

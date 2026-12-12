@@ -4,8 +4,8 @@
 // a product page, adds to the cart, pays and goes back. In this mode
 //   - the header is logo + "back to site" + cart, the footer is legal links
 //     only (`FocusedHeader` / `FocusedFooter`, chosen in the store layout);
-//   - the browsing pages (home, collections, product listing, content pages)
-//     redirect to the external site (`focusRedirectTarget`);
+//   - the browsing pages (home, collections, product listing, content pages,
+//     the blog) redirect to the external site (`focusRedirectTarget`);
 //   - the product page drops every link into a listing, and "add to cart"
 //     leads to the cart page (`afterAddDestination`).
 //
@@ -92,6 +92,8 @@ export type FocusRouteKind =
   | 'product-listing'
   /** A builder / static content page at the store root (`/{pageSlug}`). */
   | 'content-page'
+  /** M184: every blog route (`/blog`, posts, category / tag archives, search, feed). */
+  | 'blog'
   /** Everything that is never redirected. */
   | 'keep';
 
@@ -125,6 +127,8 @@ export function focusRouteKind(path: string): FocusRouteKind {
   if (segments.length === 0) return 'home';
   const [first] = segments as [string, ...string[]];
   if (first === 'collections') return 'collections';
+  // Every blog path is a browsing page (BLOG-DESIGN D12), the feed included.
+  if (first === 'blog') return 'blog';
   if (first === 'products') return segments.length === 1 ? 'product-listing' : 'keep';
   if (KEPT_SEGMENTS.has(first)) return 'keep';
   // robots.txt, sitemap.xml and every other file-like path.

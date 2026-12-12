@@ -134,7 +134,7 @@ describe('product route: reviews wiring', () => {
     const api = read('lib/api.ts');
     const fn = api.slice(api.indexOf('getProductReviews:'), api.indexOf('getCategories:'));
     expect(fn).toContain('await storefrontOpts(slug)');
-    expect(fn).not.toContain('productReadOpts');
+    expect(fn).not.toContain('singleReadOpts');
     expect(fn).not.toContain('marketQuery');
   });
 

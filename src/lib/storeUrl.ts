@@ -237,6 +237,21 @@ export function buildStoreAlternates(opts: {
   /** Per-locale sub-path (translated product slugs); `path` is the fallback. */
   pathByLocale?: Record<string, string | undefined> | null;
   /**
+   * M184: advertise only these locales (hreflang entries of other locales
+   * are dropped in both branches; `x-default` moves to the first listed
+   * locale when its own locale is not listed). Used by the blog, whose pages
+   * exist only in the locales with a public translation. Undefined = every
+   * locale, exactly as before.
+   */
+  onlyLocales?: readonly string[] | null;
+  /**
+   * M184: the single-origin branch (no indexable market) reads `pathByLocale`
+   * too, for the canonical, every language and `x-default`. Off by default:
+   * products pass a map on market stores and keep one path there, exactly
+   * as before. The blog, whose slugs differ per locale, turns it on.
+   */
+  perLocalePaths?: boolean;
+  /**
    * The request market. On a market PREVIEW (`preview: true`) the page is
    * noindex: the canonical points at the market's real hostname (origin,
    * i.e. its configured primary, else the preview host itself) and no
@@ -289,21 +304,28 @@ export function buildStoreAlternates(opts: {
       storeCustomDomain,
       pathByLocale: opts.pathByLocale ?? {},
       selfPrefix: selfPrefixFor,
+      onlyLocales: opts.onlyLocales ?? null,
     });
   }
 
+  // M184: per-locale paths (blog slugs) here too, only when asked for:
+  // every other caller keeps one path for all locales.
+  const pathFor = (l: string) => (opts.perLocalePaths ? opts.pathByLocale?.[l] : undefined) ?? path;
+  const listed = (l: string) => !opts.onlyLocales || opts.onlyLocales.includes(l);
   const languages: Record<string, string> = {};
   // Locales in review are served but never advertised as alternates.
   for (const l of publicLocales(allLocales)) {
-    languages[l] = storeLocalePath(origin, l, primaryLocale, path);
+    if (!listed(l)) continue;
+    languages[l] = storeLocalePath(origin, l, primaryLocale, pathFor(l));
   }
-  languages['x-default'] = storeLocalePath(origin, primaryLocale, primaryLocale, path);
+  const xLocale = listed(primaryLocale) ? primaryLocale : publicLocales(allLocales).find(listed);
+  if (xLocale) languages['x-default'] = storeLocalePath(origin, xLocale, primaryLocale, pathFor(xLocale));
 
   // Only advertise a locale we actually serve — an unknown `?lang=` must not
   // mint a canonical for a page that does not exist.
   const selfLocale = allLocales.includes(locale) ? locale : primaryLocale;
   return {
-    canonical: storeLocalePath(origin, selfLocale, primaryLocale, path, selfPrefixFor(selfLocale)),
+    canonical: storeLocalePath(origin, selfLocale, primaryLocale, pathFor(selfLocale), selfPrefixFor(selfLocale)),
     languages,
   };
 }
@@ -396,8 +418,11 @@ function buildMarketAlternates(opts: {
   pathByLocale: Record<string, string | undefined>;
   /** Canonical prefix of the page for its locale (undefined = derived). */
   selfPrefix: (selfLocale: string) => string | undefined;
+  /** M184: advertise only these locales (null = all). */
+  onlyLocales?: readonly string[] | null;
 }): { canonical: string; languages: Record<string, string> } {
   const { origin, locale, primaryLocale, allLocales, path, markets, platformOrigin, storeCustomDomain, pathByLocale } = opts;
+  const listed = (l: string) => !opts.onlyLocales || opts.onlyLocales.includes(l);
   const defaultMarket = markets.find((m) => m.is_default) ?? markets[0]!;
 
   const languages: Record<string, string> = {};
@@ -412,7 +437,7 @@ function buildMarketAlternates(opts: {
     // advertised as alternates.
     const advertised = new Set(publicLocales(Array.from(new Set([m.default_locale, ...m.locales]))));
     for (const slot of marketUrlSlots(m)) {
-      if (!advertised.has(slot.locale)) continue;
+      if (!advertised.has(slot.locale) || !listed(slot.locale)) continue;
       for (const code of slot.hreflang) {
         const existing = owner[code];
         if (existing && (existing.is_default || !m.is_default)) continue;
@@ -425,12 +450,27 @@ function buildMarketAlternates(opts: {
   // indexable (DRAFT, NEVER, hostless AUTO) is absent and the default market
   // takes over.
   const xMarket = markets.find((m) => m.is_x_default) ?? defaultMarket;
-  languages['x-default'] = storeLocalePath(
-    marketOrigin(xMarket, platformOrigin, storeCustomDomain),
-    xMarket.default_locale,
-    xMarket.default_locale,
-    pathByLocale[xMarket.default_locale] ?? path,
-  );
+  if (listed(xMarket.default_locale)) {
+    languages['x-default'] = storeLocalePath(
+      marketOrigin(xMarket, platformOrigin, storeCustomDomain),
+      xMarket.default_locale,
+      xMarket.default_locale,
+      pathByLocale[xMarket.default_locale] ?? path,
+    );
+  } else {
+    // M184: the x-default market's default locale is not listed: its first
+    // advertised root of a listed locale, else no x-default at all.
+    const slot = marketUrlSlots(xMarket).find((sl) => listed(sl.locale) && !isReviewLocale(sl.locale));
+    if (slot) {
+      languages['x-default'] = storeLocalePath(
+        marketOrigin(xMarket, platformOrigin, storeCustomDomain),
+        slot.locale,
+        xMarket.default_locale,
+        pathByLocale[slot.locale] ?? path,
+        slot.prefix,
+      );
+    }
+  }
 
   // Canonical = this page on the CURRENT market's origin, in its own locale.
   const selfLocale = allLocales.includes(locale) ? locale : primaryLocale;

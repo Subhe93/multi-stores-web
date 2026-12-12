@@ -1355,6 +1355,10 @@
       "categoryTiles": "No tiles yet. Add items in the builder.",
       "projectCards": "No cards yet. Add items in the builder.",
       "progressSpotlight": "This section is empty. Add a heading, an image or a goal in the builder."
+    },
+    "latestPosts": {
+      "seeAll": "See all posts",
+      "empty": "No blog posts to show yet."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "Published",
       "REJECTED": "Not published"
     }
+  },
+  "blog": {
+    "title": "Blog",
+    "featured": "Featured",
+    "pageN": "Page {n}",
+    "allPosts": "All posts",
+    "categories": "Categories",
+    "category": "Category",
+    "tag": "Tag",
+    "categoryTitle": "Category: {name}",
+    "tagTitle": "Tag: {name}",
+    "termDescriptionFallback": "Posts in {name}",
+    "readMore": "Read more",
+    "readMoreAbout": ": {title}",
+    "readingTime": "{count, plural, one {# min read} other {# min read}}",
+    "publishedOn": "Published on {date}",
+    "by": "By {name}",
+    "tags": "Tags",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "shareOn": "Share on {network}",
+    "shareByEmail": "Share by email",
+    "shareNative": "Share…",
+    "relatedProducts": "Products in this post",
+    "morePosts": "More posts",
+    "viewProduct": "View product",
+    "previous": "Previous",
+    "next": "Next",
+    "previousPost": "Previous post: {title}",
+    "nextPost": "Next post: {title}",
+    "postNavigation": "Post navigation",
+    "breadcrumb": "Breadcrumb",
+    "pagination": "Pagination",
+    "page": "Page {n}",
+    "empty": "No posts yet.",
+    "emptyCategory": "No posts here yet.",
+    "rssTitle": "{name} Blog",
+    "previewBanner": "Preview — this post is not public; only you can see it",
+    "exitPreview": "Exit preview",
+    "sidebar": "Blog sidebar",
+    "search": "Search",
+    "searchLabel": "Search the blog",
+    "searchPlaceholder": "Search posts…",
+    "searchSubmit": "Search",
+    "searchTitle": "Search results for “{q}”",
+    "searchCount": "{count, plural, =0 {No posts found} one {# post found} other {# posts found}}",
+    "noResults": "No posts match your search. Try other words.",
+    "recentPosts": "Recent posts",
+    "tagCloud": "Tags",
+    "tagCount": "{name} ({count, plural, one {# post} other {# posts}})"
   }
 }

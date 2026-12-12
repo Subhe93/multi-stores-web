@@ -6,7 +6,10 @@ import { publicLocales } from '@/lib/storeLocales';
 import { marketUrlSlots, usesLocalePaths } from '@/lib/localePaths';
 import { normalizeCheckoutSettings } from '@/lib/checkoutSettings';
 import { focusedSitemapData, focusedStorefront } from '@/lib/focusedStorefront';
-import { productPathByLocale, slugRecordToTranslations } from '@/lib/productPaths';
+import { productPathByLocale, slugRecordToTranslations, type ProductAlternatesStore } from '@/lib/productPaths';
+import { isAppEnabled, type StorefrontApps } from '@/lib/storeApps';
+import { blogSitemapEntries, fitBlogEntries, type SitemapRoot } from '@/lib/blog/sitemap';
+import type { BlogSitemap } from '@/lib/blog/types';
 
 interface SitemapPage {
   slug: string;
@@ -100,26 +103,42 @@ export async function GET(req: Request, ctx: RouteCtx) {
   // collections and the product listing redirect to the external site, so
   // only product pages are listed. False for every other store.
   let focused = false;
+  let blogOn = false;
   try {
     const store = (await storefront.getStore(storeSlug, marketKey)) as {
       custom_domain?: string | null;
       checkout?: unknown;
+      apps?: StorefrontApps | null;
     };
     customDomain = store?.custom_domain || null;
     focused = focusedStorefront(normalizeCheckoutSettings(store?.checkout), req.headers.get('host')) !== null;
+    blogOn = isAppEnabled(store, 'blog');
   } catch {
     customDomain = null;
   }
   if (focused) data = focusedSitemapData(data);
 
+  const noindex = requestNoindex(req.headers);
+  // M184: blog entries (posts, categories, tags), one extra read, only for a
+  // store with the blog app on that is not focused (the blog redirects
+  // there). A failed read leaves the blog out, never the whole sitemap.
+  let blogData: BlogSitemap | null = null;
+  if (blogOn && !focused && !noindex) {
+    try {
+      blogData = await storefront.getBlogSitemap(storeSlug, marketKey);
+    } catch {
+      blogData = null;
+    }
+  }
+
   // Request the proxy flagged noindex (M6.1 `x-store-noindex`: NEVER, or
   // AUTO on the platform subdomain): nothing to advertise. robots.txt still
   // allows crawling so the pages' noindex can be read.
-  const xml = requestNoindex(req.headers)
+  const xml = noindex
     ? wrapUrlset([])
     : marketKey && data.market
-      ? buildMarketSitemap(storeSlug, data, data.market, customDomain, !focused)
-      : buildLegacySitemap(storeSlug, data, customDomain, !focused);
+      ? buildMarketSitemap(storeSlug, data, data.market, customDomain, !focused, blogData)
+      : buildLegacySitemap(storeSlug, data, customDomain, !focused, blogData);
 
   return new Response(xml, {
     headers: {
@@ -149,6 +168,7 @@ function buildLegacySitemap(
   data: SitemapData,
   customDomain: string | null,
   withListing = true,
+  blogData: BlogSitemap | null = null,
 ): string {
   const base = buildStoreOrigin(storeSlug, customDomain);
 
@@ -190,8 +210,31 @@ function buildLegacySitemap(
   for (const c of data.collections ?? []) entries.push(urlEntry(collectionHref(c), c.lastmod));
   for (const p of data.legal_pages ?? []) entries.push(urlEntry(`/legal/${p.slug}`, p.lastmod));
   if (withListing) entries.push(urlEntry('/products', listingLastmod(data)));
+  // M184: blog slugs differ per locale, so the blog gets one <url> per
+  // locale (not the single primary-path entry above).
+  if (blogData) {
+    entries.push(
+      ...blogEntries(storeSlug, blogData, entries.length, {
+        custom_domain: customDomain,
+        language_config: { primary_locale: primary, secondary_locales: allLocales.filter((l) => l !== primary) },
+      }, allLocales.map((locale) => ({ locale }))),
+    );
+  }
 
   return wrapUrlset(entries);
+}
+
+/** Blog entries under the URL limit (tags dropped first, with a warning). */
+function blogEntries(
+  storeSlug: string,
+  blogData: BlogSitemap,
+  existing: number,
+  store: ProductAlternatesStore,
+  roots: SitemapRoot[],
+): string[] {
+  const { entries, dropped } = fitBlogEntries(blogSitemapEntries({ storeSlug, store, roots, data: blogData }), existing);
+  if (dropped > 0) console.warn(`[sitemap] ${storeSlug}: ${dropped} blog URLs left out (50 000 URL limit)`);
+  return entries;
 }
 
 // Markets app (M1-DESIGN §4.3): one <url> per page × locale of THIS market,
@@ -204,6 +247,7 @@ function buildMarketSitemap(
   market: MarketRoute,
   customDomain: string | null,
   withListing = true,
+  blogData: BlogSitemap | null = null,
 ): string {
   const base = buildStoreOrigin(storeSlug, customDomain, market);
   const primary = market.default_locale;
@@ -260,6 +304,22 @@ function buildMarketSitemap(
   for (const c of data.collections ?? []) entries.push(...urlEntries(collectionHref(c), c.lastmod));
   for (const p of data.legal_pages ?? []) entries.push(...urlEntries(`/legal/${p.slug}`, p.lastmod));
   if (withListing) entries.push(...urlEntries('/products', listingLastmod(data)));
+  if (blogData) {
+    entries.push(
+      ...blogEntries(
+        storeSlug,
+        blogData,
+        entries.length,
+        {
+          custom_domain: customDomain,
+          language_config: { primary_locale: primary, secondary_locales: market.locales },
+          market,
+          markets,
+        },
+        roots,
+      ),
+    );
+  }
 
   return wrapUrlset(entries);
 }

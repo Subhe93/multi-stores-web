@@ -1355,6 +1355,10 @@
       "categoryTiles": "Aucune vignette pour le moment. Ajoutez des éléments dans l’éditeur de page.",
       "projectCards": "Aucune carte pour le moment. Ajoutez des éléments dans l’éditeur de page.",
       "progressSpotlight": "Cette section est vide. Ajoutez un titre, une image ou un objectif dans l’éditeur de page."
+    },
+    "latestPosts": {
+      "seeAll": "Voir tous les articles",
+      "empty": "Aucun article de blog à afficher pour le moment."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "Publié",
       "REJECTED": "Non publié"
     }
+  },
+  "blog": {
+    "title": "Blog",
+    "featured": "À la une",
+    "pageN": "Page {n}",
+    "allPosts": "Tous les articles",
+    "categories": "Catégories",
+    "category": "Catégorie",
+    "tag": "Étiquette",
+    "categoryTitle": "Catégorie : {name}",
+    "tagTitle": "Étiquette : {name}",
+    "termDescriptionFallback": "Articles dans {name}",
+    "readMore": "Lire la suite",
+    "readMoreAbout": " : {title}",
+    "readingTime": "{count, plural, one {# min de lecture} other {# min de lecture}}",
+    "publishedOn": "Publié le {date}",
+    "by": "Par {name}",
+    "tags": "Étiquettes",
+    "share": "Partager",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "shareOn": "Partager sur {network}",
+    "shareByEmail": "Partager par e-mail",
+    "shareNative": "Partager…",
+    "relatedProducts": "Produits de cet article",
+    "morePosts": "Autres articles",
+    "viewProduct": "Voir le produit",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "previousPost": "Article précédent : {title}",
+    "nextPost": "Article suivant : {title}",
+    "postNavigation": "Navigation entre articles",
+    "breadcrumb": "Fil d’Ariane",
+    "pagination": "Pagination",
+    "page": "Page {n}",
+    "empty": "Aucun article pour le moment.",
+    "emptyCategory": "Aucun article ici pour le moment.",
+    "rssTitle": "Blog {name}",
+    "previewBanner": "Aperçu — cet article n’est pas public ; vous seul pouvez le voir",
+    "exitPreview": "Quitter l’aperçu",
+    "sidebar": "Barre latérale du blog",
+    "search": "Recherche",
+    "searchLabel": "Rechercher dans le blog",
+    "searchPlaceholder": "Rechercher des articles…",
+    "searchSubmit": "Rechercher",
+    "searchTitle": "Résultats de recherche pour « {q} »",
+    "searchCount": "{count, plural, =0 {Aucun article trouvé} one {# article trouvé} other {# articles trouvés}}",
+    "noResults": "Aucun article ne correspond à votre recherche. Essayez d’autres mots.",
+    "recentPosts": "Articles récents",
+    "tagCloud": "Étiquettes",
+    "tagCount": "{name} ({count, plural, one {# article} other {# articles}})"
   }
 }

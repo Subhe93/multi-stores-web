@@ -9,7 +9,8 @@ import { encodePreviewCookie, readBrowserProductPreviewCookie } from '@/lib/stor
 import { consumeEditHintHandoff, takeHandoffToken } from '@/components/edit-hint/editHintStorage';
 import { candidateTokens, cookieAttrs } from './StorePreviewUnlock';
 
-// Owner preview of a DRAFT product on a LIVE store.
+// Owner preview of a DRAFT product (M184: or a draft / scheduled blog post)
+// on a LIVE store: the "single-resource preview".
 //
 // The dashboard's "Preview on store" button opens the product URL with the
 // edit-hint hand-off (`#ms_edit=<token>`). The server render has no owner
@@ -27,6 +28,38 @@ import { candidateTokens, cookieAttrs } from './StorePreviewUnlock';
 export function productSlugFromPath(pathname: string): string | null {
   const m = pathname.match(/\/products\/([^/]+)\/?$/);
   return m ? m[1] : null;
+}
+
+// Second segments of `/blog/...` that are routes of their own, never a post
+// (reserved post slugs, BLOG-DESIGN 3.3).
+const BLOG_RESERVED = new Set(['category', 'tag', 'feed', 'page', 'search']);
+
+/** What a single-resource preview probes for a path (M184): a product or a blog post. */
+export type PreviewTarget = { kind: 'product' | 'blog'; slug: string };
+
+/**
+ * `/products/<slug>` → a product, `/blog/<slug>` → a blog post (any locale
+ * prefix, trailing slash tolerated; slugs stay encoded), else null.
+ */
+export function previewTargetFromPath(pathname: string): PreviewTarget | null {
+  const product = productSlugFromPath(pathname);
+  if (product) return { kind: 'product', slug: product };
+  const m = pathname.match(/\/blog\/([^/]+)\/?$/);
+  if (!m) return null;
+  let decoded = m[1]!;
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    // A malformed escape: compared as is.
+  }
+  if (BLOG_RESERVED.has(decoded.toLowerCase())) return null;
+  return { kind: 'blog', slug: m[1]! };
+}
+
+/** API endpoint the preview probe reads for a target. */
+export function previewProbePath(storeSlug: string, target: PreviewTarget): string {
+  const store = encodeURIComponent(storeSlug);
+  return target.kind === 'blog' ? `/storefront/${store}/blog/posts/${target.slug}` : `/storefront/${store}/products/${target.slug}`;
 }
 
 export function clearProductPreviewCookie(): void {
@@ -79,8 +112,8 @@ export function ProductPreviewUnlock({ storeSlug }: { storeSlug: string }) {
     // preview; it must be read before the fragment is consumed below.
     if (takeHandoffToken(window.location.href)?.token) clearPreviewExited();
     consumeEditHintHandoff();
-    const productSlug = productSlugFromPath(window.location.pathname);
-    if (!productSlug) return;
+    const target = previewTargetFromPath(window.location.pathname);
+    if (!target) return;
     if (previewExited(storeSlug)) return;
     if (readBrowserProductPreviewCookie() !== null) {
       clearProductPreviewCookie();
@@ -93,7 +126,7 @@ export function ProductPreviewUnlock({ storeSlug }: { storeSlug: string }) {
       for (const token of tokens) {
         try {
           const res = await fetch(
-            `${API_URL}/storefront/${encodeURIComponent(storeSlug)}/products/${productSlug}`,
+            `${API_URL}${previewProbePath(storeSlug, target)}`,
             {
               headers: { Authorization: `Bearer ${token}` },
               cache: 'no-store',
@@ -145,6 +178,35 @@ export function ProductPreviewBanner({ storeSlug }: { storeSlug: string }) {
         className="ms-2 rounded-md border border-white/30 px-2 py-0.5 text-xs hover:bg-white/10 transition-colors"
       >
         {t('previewBarExit')}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * M184: the same strip on a blog post the public cannot see yet (draft or
+ * scheduled), shown to its owner. "Exit" works exactly like the product one.
+ */
+export function BlogPreviewBanner({ storeSlug }: { storeSlug: string }) {
+  const t = useTranslations('blog');
+  const exit = () => {
+    markPreviewExited(storeSlug);
+    clearProductPreviewCookie();
+    window.location.reload();
+  };
+  return (
+    <div
+      role="status"
+      className="sticky top-0 z-[60] flex items-center justify-center gap-3 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-slate-900/95 shadow-md"
+    >
+      <Eye className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
+      <span>{t('previewBanner')}</span>
+      <button
+        type="button"
+        onClick={exit}
+        className="ms-2 rounded-md border border-white/30 px-2 py-0.5 text-xs hover:bg-white/10 transition-colors"
+      >
+        {t('exitPreview')}
       </button>
     </div>
   );

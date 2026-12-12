@@ -66,9 +66,10 @@ describe('every registered section key is classified', () => {
         expect(theme.sections[key].schema.requiresApp, key).toBeTruthy();
         expect(allowed.has(key), key).toBe(false);
       }
-      // The sections of the `catalog_quote` app, and nothing else, are exempt today.
-      expect(appOnly.sort()).toEqual(['catalog-facts', 'catalog-grid', 'catalog-header', 'catalog-tiers', 'catalog-versions']);
-      expect(appOnly.map((key) => theme.sections[key].schema.requiresApp)).toEqual(Array(5).fill('catalog_quote'));
+      // The sections of the `catalog_quote` app and the latest-posts section
+      // of the `blog` app (M184), and nothing else, are exempt today.
+      expect(appOnly.sort()).toEqual(['blog-latest-posts', 'catalog-facts', 'catalog-grid', 'catalog-header', 'catalog-tiers', 'catalog-versions']);
+      expect(appOnly.map((key) => theme.sections[key].schema.requiresApp)).toEqual(['blog', ...Array(5).fill('catalog_quote')]);
     });
 
     it(`${theme.key}: registers the slot and every allowed key`, () => {

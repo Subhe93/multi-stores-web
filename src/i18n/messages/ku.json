@@ -1355,6 +1355,10 @@
       "categoryTiles": "Hîn tu qutî tune ne. Di avaker de tiştan zêde bikin.",
       "projectCards": "Hîn tu kart tune ne. Di avaker de tiştan zêde bikin.",
       "progressSpotlight": "Ev beş vala ye. Di avaker de sernavek, wêneyek an armancek zêde bikin."
+    },
+    "latestPosts": {
+      "seeAll": "Hemû nivîsan bibîne",
+      "empty": "Hê nivîsa blogê ya ku were nîşandan tune ye."
     }
   },
   "creative": {
@@ -1478,5 +1482,56 @@
       "APPROVED": "Hat weşandin",
       "REJECTED": "Nehat weşandin"
     }
+  },
+  "blog": {
+    "title": "Blog",
+    "featured": "Bijartî",
+    "pageN": "Rûpel {n}",
+    "allPosts": "Hemû nivîs",
+    "categories": "Kategorî",
+    "category": "Kategorî",
+    "tag": "Etîket",
+    "categoryTitle": "Kategorî: {name}",
+    "tagTitle": "Etîket: {name}",
+    "termDescriptionFallback": "Nivîsên di {name} de",
+    "readMore": "Bêtir bixwîne",
+    "readMoreAbout": ": {title}",
+    "readingTime": "{count, plural, one {# deqe xwendin} other {# deqe xwendin}}",
+    "publishedOn": "Di {date} de hate weşandin",
+    "by": "Ji aliyê {name}",
+    "tags": "Etîket",
+    "share": "Parve bike",
+    "copyLink": "Girêdanê kopî bike",
+    "linkCopied": "Girêdan hate kopîkirin",
+    "shareOn": "Li ser {network} parve bike",
+    "shareByEmail": "Bi e-nameyê parve bike",
+    "shareNative": "Parve bike…",
+    "relatedProducts": "Berhemên di vê nivîsê de",
+    "morePosts": "Nivîsên din",
+    "viewProduct": "Berhemê bibîne",
+    "previous": "Berê",
+    "next": "Paşê",
+    "previousPost": "Nivîsa berê: {title}",
+    "nextPost": "Nivîsa paşê: {title}",
+    "postNavigation": "Rêveçûna nivîsan",
+    "breadcrumb": "Şopa rêyê",
+    "pagination": "Rûpelkirin",
+    "page": "Rûpel {n}",
+    "empty": "Hê nivîs tune ne.",
+    "emptyCategory": "Li vir hê nivîs tune ne.",
+    "rssTitle": "Bloga {name}",
+    "previewBanner": "Pêşdîtin — ev nivîs ne giştî ye; tenê tu dikarî wê bibînî",
+    "exitPreview": "Ji pêşdîtinê derkeve",
+    "sidebar": "Darika kêlekê ya blogê",
+    "search": "Lêgerîn",
+    "searchLabel": "Di blogê de bigere",
+    "searchPlaceholder": "Li nivîsan bigere…",
+    "searchSubmit": "Bigere",
+    "searchTitle": "Encamên lêgerînê ji bo “{q}”",
+    "searchCount": "{count, plural, =0 {Tu nivîs nehat dîtin} one {# nivîs hat dîtin} other {# nivîs hatin dîtin}}",
+    "noResults": "Tu nivîs li gorî lêgerîna te nîne. Peyvên din biceribîne.",
+    "recentPosts": "Nivîsên dawî",
+    "tagCloud": "Etîket",
+    "tagCount": "{name} ({count, plural, one {# nivîs} other {# nivîs}})"
   }
 }
