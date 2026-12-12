@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProductReviewsData, PublicReview } from '@/lib/reviews';
 
 // Reviews block (M171): summary, distribution, list with the verified badge
@@ -14,6 +15,14 @@ vi.mock('next-intl', () => {
   );
   return { useLocale: () => 'en', useTranslations: () => t };
 });
+
+// M183 B3: the pagination reads the product page state (selected variant).
+const pageState = vi.hoisted(() => ({
+  current: null as null | { selectedVariantId: string | undefined; syncVariantUrl: boolean },
+}));
+vi.mock('@/components/product/state/ProductPageState', () => ({
+  useOptionalProductPageState: () => pageState.current,
+}));
 
 import { ProductReviews } from './ProductReviews';
 import { ProductRatingLine, hasRatingLine } from './ProductRatingLine';
@@ -71,7 +80,8 @@ describe('ProductReviews', () => {
   it('distribution: five rows from 5 to 1 with their counts and bar widths', () => {
     const { container } = render(<ProductReviews reviews={data()} locale="en" />);
     const rows = [...container.querySelectorAll('[data-reviews-distribution] li')];
-    expect(rows.map((li) => li.getAttribute('aria-label'))).toEqual([
+    // M183 B4: each row is read from its sr-only text.
+    expect(rows.map((li) => li.querySelector('.sr-only')?.textContent)).toEqual([
       'distributionRow:{"stars":5,"count":8}',
       'distributionRow:{"stars":4,"count":3}',
       'distributionRow:{"stars":3,"count":1}',
@@ -80,6 +90,23 @@ describe('ProductReviews', () => {
     ]);
     const widths = rows.map((li) => (li.querySelector('span > span') as HTMLElement).style.width);
     expect(widths).toEqual(['67%', '25%', '8%', '0%', '0%']);
+  });
+
+  it('M183 B4: labelled list, sr-only row text, visuals hidden from screen readers', () => {
+    const { container } = render(<ProductReviews reviews={data()} locale="en" />);
+    const list = container.querySelector('[data-reviews-distribution]') as HTMLElement;
+    expect(list.getAttribute('aria-label')).toBe('distribution');
+    const rows = [...list.querySelectorAll('li')];
+    expect(rows).toHaveLength(5);
+    for (const li of rows) {
+      // The row itself has no label (the sr-only text is the accessible text).
+      expect(li.getAttribute('aria-label')).toBeNull();
+      const children = [...li.children];
+      const visible = children.filter((el) => !el.classList.contains('sr-only'));
+      expect(visible).toHaveLength(3);
+      for (const el of visible) expect(el.getAttribute('aria-hidden')).toBe('true');
+    }
+    expect(within(list).getByText('distributionRow:{"stars":5,"count":8}').className).toContain('sr-only');
   });
 
   it('a review: stars, title, text, name, verified badge and date', () => {
@@ -248,5 +275,63 @@ describe('StarRating', () => {
     expect((container.querySelector('[role="img"]')!.children[1] as HTMLElement).style.width).toBe('100%');
     rerender(<StarRating value={Number.NaN} label="x" />);
     expect((container.querySelector('[role="img"]')!.children[1] as HTMLElement).style.width).toBe('0%');
+  });
+});
+
+describe('M183 B3: pagination follows the selected variant', () => {
+  const paged = () => data({ page: 2, total_pages: 3, base_query: 'color=red&variant=v1' });
+  const hrefsOf = (root: ParentNode) =>
+    [...root.querySelectorAll('nav[data-reviews-pagination] a')].map((a) => a.getAttribute('href'));
+
+  afterEach(() => {
+    pageState.current = null;
+    document.body.innerHTML = '';
+  });
+
+  it('server HTML keeps the request query', () => {
+    pageState.current = { selectedVariantId: 'v2', syncVariantUrl: true };
+    const html = renderToStaticMarkup(<ProductReviews reviews={paged()} locale="en" />);
+    expect(html).toContain('href="/products/mug?color=red&amp;variant=v1#reviews"');
+    expect(html).toContain('href="/products/mug?color=red&amp;variant=v1&amp;reviews_page=3#reviews"');
+    expect(html).not.toContain('variant=v2');
+  });
+
+  it('after hydration the links carry the selected variant, without a mismatch', async () => {
+    pageState.current = { selectedVariantId: 'v1', syncVariantUrl: true };
+    const html = renderToString(<ProductReviews reviews={paged()} locale="en" />);
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    pageState.current = { selectedVariantId: 'v2', syncVariantUrl: true };
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, <ProductReviews reviews={paged()} locale="en" />);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+    expect(hrefsOf(host)).toEqual([
+      '/products/mug?color=red&variant=v2#reviews',
+      '/products/mug?color=red&variant=v2#reviews',
+      '/products/mug?color=red&variant=v2&reviews_page=3#reviews',
+      '/products/mug?color=red&variant=v2&reviews_page=3#reviews',
+    ]);
+  });
+
+  it('no selection: the variant parameter goes, page 1 has no reviews_page', () => {
+    pageState.current = { selectedVariantId: undefined, syncVariantUrl: true };
+    const { container } = render(<ProductReviews reviews={paged()} locale="en" />);
+    expect(hrefsOf(container)[1]).toBe('/products/mug?color=red#reviews');
+    expect(hrefsOf(container)[2]).toBe('/products/mug?color=red&reviews_page=3#reviews');
+  });
+
+  it('a page that does not sync the variant keeps the request query', () => {
+    pageState.current = { selectedVariantId: 'v2', syncVariantUrl: false };
+    const { container } = render(<ProductReviews reviews={paged()} locale="en" />);
+    expect(hrefsOf(container)[1]).toBe('/products/mug?color=red&variant=v1#reviews');
+  });
+
+  it('outside a product page state: the request query', () => {
+    const { container } = render(<ProductReviews reviews={paged()} locale="en" />);
+    expect(hrefsOf(container)[1]).toBe('/products/mug?color=red&variant=v1#reviews');
   });
 });

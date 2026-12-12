@@ -200,7 +200,9 @@ describe('without a token', () => {
   it('signed out: asks to sign in, links to the login page, calls nothing', async () => {
     render(<ReviewWriteClient storeSlug="demo" productId={PRODUCT_ID} />);
     expect(await screen.findByText('form.signInRequired')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'form.signIn' }).getAttribute('href')).toBe('/auth/login');
+    // M183 B1: the login page returns to this write page.
+    const href = screen.getByRole('link', { name: 'form.signIn' }).getAttribute('href');
+    expect(href).toBe(`/auth/login?next=%2Freviews%2Fwrite%3Fproduct%3D${PRODUCT_ID}`);
     expect(calls.eligibility).not.toHaveBeenCalled();
   });
 
@@ -333,6 +335,59 @@ describe('signed-in customer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'form.delete' }));
     await waitFor(() => expect(calls.deleteMine).toHaveBeenCalledWith('demo', 'r9', 'session'));
     expect(await screen.findByText('form.deletedTitle')).toBeTruthy();
+  });
+
+  it('M183 B2: shows the product of the eligibility answer and links back to it', async () => {
+    calls.eligibility.mockResolvedValue({
+      eligible: true,
+      reason: null,
+      display_name_suggestion: 'Erik J.',
+      review: null,
+      product: CONTEXT.product,
+    });
+    render(<ReviewWriteClient storeSlug="demo" productId={PRODUCT_ID} />);
+    const row = await screen.findByText('Namnhalsband');
+    const box = row.closest('[data-review-product]') as HTMLElement;
+    expect(box).toBeTruthy();
+    expect(box.querySelector('img')?.getAttribute('src')).toContain('/uploads/a.jpg');
+    await fillValidForm();
+    calls.submitMine.mockResolvedValue({ id: 'r1', status: 'PENDING' });
+    fireEvent.click(screen.getByRole('button', { name: 'form.submit' }));
+    const back = await screen.findByRole('link', { name: 'form.backToProduct' });
+    expect(back.getAttribute('href')).toBe('/products/namnhalsband');
+  });
+
+  it('M183 B2: not a buyer still gets the back-to-product link', async () => {
+    calls.eligibility.mockResolvedValue({
+      eligible: false,
+      reason: 'NOT_PURCHASED',
+      display_name_suggestion: '',
+      review: null,
+      product: CONTEXT.product,
+    });
+    render(<ReviewWriteClient storeSlug="demo" productId={PRODUCT_ID} />);
+    expect(await screen.findByText('form.notPurchased')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'form.backToProduct' }).getAttribute('href')).toBe('/products/namnhalsband');
+  });
+
+  it('M183 B2: an eligibility answer without a product still renders the form', async () => {
+    calls.eligibility.mockResolvedValue({ eligible: true, reason: null, display_name_suggestion: 'Erik J.', review: null });
+    const { container } = render(<ReviewWriteClient storeSlug="demo" productId={PRODUCT_ID} />);
+    expect(await screen.findByRole('button', { name: 'form.submit' })).toBeTruthy();
+    expect(container.querySelector('[data-review-product]')).toBeNull();
+  });
+
+  it('M183 B2: a malformed product is ignored, never a crash', async () => {
+    calls.eligibility.mockResolvedValue({
+      eligible: true,
+      reason: null,
+      display_name_suggestion: 'Erik J.',
+      review: null,
+      product: { id: 42, translations: 'x' },
+    });
+    const { container } = render(<ReviewWriteClient storeSlug="demo" productId={PRODUCT_ID} />);
+    expect(await screen.findByRole('button', { name: 'form.submit' })).toBeTruthy();
+    expect(container.querySelector('[data-review-product]')).toBeNull();
   });
 
   it('a token in the URL wins over the product parameter', async () => {

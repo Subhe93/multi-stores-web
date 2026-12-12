@@ -279,3 +279,72 @@ describe('monolith product page: preselected variant (?variant=)', () => {
     if (!hadScrollIntoView) delete proto.scrollIntoView;
   });
 });
+
+// M183: the reviews block inside the monolith (inline slot) is part of the
+// server HTML (summary, screen-reader distribution rows, pagination) and
+// hydrates without a mismatch, also with the pagination that follows the
+// selected variant after hydration (M183 B3).
+describe('monolith product page: reviews block', () => {
+  const RED = '3f6c1c1e-0b7e-4a57-9a53-2f1a8f1d2c11';
+  const BLUE = '9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
+  const reviews = {
+    summary: { average: 4.6, count: 12, distribution: { '1': 0, '2': 0, '3': 1, '4': 3, '5': 8 } },
+    items: [
+      {
+        id: 'r1',
+        rating: 5,
+        title: 'Perfect gift',
+        body: 'Fast delivery.',
+        display_name: 'Anna S.',
+        locale: 'sv',
+        verified: true,
+        published_at: '2026-11-20T10:12:00.000Z',
+        reply: null,
+      },
+    ],
+    page: 1,
+    total_pages: 2,
+    slot: 'inline' as const,
+    base_path: '/products/mug',
+    base_query: `variant=${RED}`,
+    write_href: '/reviews/write?product=p1',
+    store_name: 'Namez',
+  };
+  const product = makeProduct({
+    variants: [
+      { id: RED, price: 120, stock: 5, options: { Color: 'Red' } },
+      { id: BLUE, price: 110, stock: 5, options: { Color: 'Blue' } },
+    ],
+    reviews,
+  });
+  const page = () => (
+    <ProductDetailClient
+      product={product}
+      locale="en"
+      primaryLocale="en"
+      currency="EUR"
+      options={{ trustBadges: [], showShipping: false, showTabs: false }}
+      syncVariantUrl
+      initialVariantId={RED}
+    />
+  );
+
+  it('server HTML: summary, sr-only distribution rows and the page links', () => {
+    const el = serverDom(page());
+    expect(el.querySelector('[data-reviews-summary]')).toBeTruthy();
+    const rows = Array.from(el.querySelectorAll('[data-reviews-distribution] li .sr-only')).map((s) => s.textContent);
+    expect(rows[0]).toBe('distributionRow:{"stars":5,"count":8}');
+    expect(el.querySelector('[data-reviews-distribution]')!.getAttribute('aria-label')).toBe('distribution');
+    expect(el.querySelector('a[rel="next"]')!.getAttribute('href')).toBe(`/products/mug?variant=${RED}&reviews_page=2#reviews`);
+  });
+
+  it('hydrates without a mismatch', async () => {
+    const proto = Element.prototype as { scrollIntoView?: () => void };
+    const hadScrollIntoView = 'scrollIntoView' in proto;
+    if (!hadScrollIntoView) proto.scrollIntoView = () => undefined;
+    const el = await hydrate(page());
+    expect(el.querySelector('[data-reviews-summary]')).toBeTruthy();
+    expect(el.querySelector('a[rel="next"]')!.getAttribute('href')).toBe(`/products/mug?variant=${RED}&reviews_page=2#reviews`);
+    if (!hadScrollIntoView) delete proto.scrollIntoView;
+  });
+});

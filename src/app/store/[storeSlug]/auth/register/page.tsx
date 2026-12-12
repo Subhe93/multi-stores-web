@@ -2,17 +2,18 @@
 
 import { enter, useFlowMotion } from '@/components/cart/FlowMotion';
 import { hover } from '@/themes/creative/recipes';
-import { useState, FormEvent } from 'react';
+import { Suspense, useState, FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { useAuth } from '@/hooks/useAuth';
 import { useApiError } from '@/lib/useApiError';
+import { RETURN_PATH_PARAM, safeStoreReturnPath, withReturnPath } from '@/lib/safeReturnPath';
 import { CUSTOMER_CAPTCHA_ON, CustomerCaptcha } from '@/components/auth/CustomerCaptcha';
 
-export default function StoreRegisterPage() {
+function StoreRegisterContent() {
   const motion = useFlowMotion();
   const t = useTranslations('auth');
   const router = useRouter();
@@ -22,6 +23,10 @@ export default function StoreRegisterPage() {
   // The provider adds this store's context (store_slug + hostname), so the
   // account is created in this store only.
   const { register } = useAuth();
+  // M183 B1: `?next=<store-relative path>` (e.g. the review write page)
+  // wins over the account page when it is a safe path of this store.
+  const searchParams = useSearchParams();
+  const next = safeStoreReturnPath(searchParams?.get(RETURN_PATH_PARAM));
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -68,8 +73,8 @@ export default function StoreRegisterPage() {
         locale,
         ...(captchaToken ? { turnstile_token: captchaToken } : {}),
       });
-      // Signed in right away: go to the account page.
-      router.push(lp('/account'));
+      // Signed in right away: back to the return path, else the account page.
+      router.push(lp(next ?? '/account'));
     } catch (err: unknown) {
       const code = (err as { code?: string } | null)?.code;
       setError(code === 'AUTH_EMAIL_EXISTS' ? t('emailExistsInStore') : apiError(err));
@@ -190,7 +195,7 @@ export default function StoreRegisterPage() {
       <p className="mt-6 border-t border-gray-200 pt-6 text-center text-sm text-gray-500">
         {t('hasAccount')}{' '}
         <Link
-          href={lp('/auth/login')}
+          href={lp(next ? withReturnPath('/auth/login', next) : '/auth/login')}
           className="font-semibold underline underline-offset-2 hover:opacity-80"
           style={{ color: 'var(--theme-colors-link, var(--theme-colors-price, var(--store-primary, #2563eb)))' }}
         >
@@ -198,5 +203,15 @@ export default function StoreRegisterPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function StoreRegisterPage() {
+  // useSearchParams needs a Suspense boundary on client pages so a static
+  // shell can render before the query string is known.
+  return (
+    <Suspense fallback={null}>
+      <StoreRegisterContent />
+    </Suspense>
   );
 }

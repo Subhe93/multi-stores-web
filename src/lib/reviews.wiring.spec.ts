@@ -200,3 +200,39 @@ describe('store layouts: review texts only for stores with the app on', () => {
     expect(layout.match(/messages=\{/g) ?? []).toHaveLength(1);
   });
 });
+
+// M183 L: every review text of the storefront exists, non-empty, in all
+// seven storefront locales. `ku` falls back to English for an empty string,
+// so an empty value would show English to a Kurdish shopper.
+describe('review texts in every storefront locale', () => {
+  type Tree = { [key: string]: string | Tree };
+  const LOCALES = ['en', 'ar', 'tr', 'de', 'fr', 'sv', 'ku'] as const;
+  const load = (l: string) => JSON.parse(read(`i18n/messages/${l}.json`)) as Tree;
+  const flat = (tree: Tree, prefix = ''): [string, string][] =>
+    Object.entries(tree).flatMap(([k, v]) => (typeof v === 'string' ? [[`${prefix}${k}`, v] as [string, string]] : flat(v, `${prefix}${k}.`)));
+  const isReviewKey = (k: string) =>
+    k.startsWith('reviews.') || k.startsWith('errors.REVIEW_') || k === 'account.writeReview' || k === 'account.editReview';
+  const en = flat(load('en')).filter(([k]) => isReviewKey(k));
+
+  it('has the review keys, including the rating breakdown label', () => {
+    expect(en.length).toBeGreaterThan(60);
+    expect(en.map(([k]) => k)).toContain('reviews.distribution');
+  });
+
+  it.each(LOCALES.filter((l) => l !== 'en'))('%s: every key present and non-empty', (locale) => {
+    const own = Object.fromEntries(flat(load(locale)));
+    for (const [key] of en) {
+      expect(typeof own[key], `${locale}: ${key}`).toBe('string');
+      expect(own[key].trim(), `${locale}: ${key}`).not.toBe('');
+    }
+  });
+
+  it('ku: translated, not English copies (format-only strings excepted)', () => {
+    const ku = Object.fromEntries(flat(load('ku')));
+    const formatOnly = new Set(['reviews.ratingLine', 'reviews.form.counter']);
+    for (const [key, value] of en) {
+      if (formatOnly.has(key)) continue;
+      expect(ku[key], `ku: ${key}`).not.toBe(value);
+    }
+  });
+});

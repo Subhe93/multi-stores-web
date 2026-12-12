@@ -87,6 +87,8 @@ vi.mock('@/components/product/state/ProductPageState', () => ({
     seen.products.push(product);
     return <>{children}</>;
   },
+  // The reviews pagination reads the state (M183 B3); no state here.
+  useOptionalProductPageState: () => null,
 }));
 vi.mock('@/components/product/ProductDetailClient', () => ({
   ProductDetailClient: ({ product }: { product: Record<string, unknown> }) => {

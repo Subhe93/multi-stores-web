@@ -1425,6 +1425,7 @@
     "count": "{count, plural, zero {لا توجد مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}",
     "averageLabel": "{value} من 5",
     "starsLabel": "{rating, plural, one {نجمة واحدة} two {نجمتان} few {# نجوم} other {# نجوم}} من 5",
+    "distribution": "توزيع التقييمات",
     "distributionRow": "{stars, plural, one {نجمة واحدة} two {نجمتان} few {# نجوم} other {# نجوم}}: {count}",
     "verified": "مشترٍ موثَّق",
     "replyFrom": "رد من {store}",

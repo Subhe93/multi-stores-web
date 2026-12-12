@@ -88,15 +88,15 @@ export function ProductReviews({
                 {t('count', { count: summary.count })}
               </span>
             </div>
-            <ul className="flex max-w-md flex-col gap-1.5" data-reviews-distribution="">
+            <ul className="flex max-w-md flex-col gap-1.5" aria-label={t('distribution')} data-reviews-distribution="">
               {ROWS.map((stars) => {
                 const share = ratingShare(summary, stars);
                 return (
-                  <li
-                    key={stars}
-                    className="flex items-center gap-3 text-sm"
-                    aria-label={t('distributionRow', { stars: Number(stars), count: summary.distribution[stars] })}
-                  >
+                  <li key={stars} className="flex items-center gap-3 text-sm">
+                    {/* Screen readers read this text; the visuals are hidden from them. */}
+                    <span className="sr-only">
+                      {t('distributionRow', { stars: Number(stars), count: summary.distribution[stars] })}
+                    </span>
                     <span aria-hidden="true" className="w-3 shrink-0 tabular-nums">
                       {stars}
                     </span>

@@ -14,6 +14,7 @@ import {
   reviewsPageFromQuery,
   reviewsPageHref,
   reviewsPageWindow,
+  reviewsQueryWithVariant,
   toReviewsData,
   validateReviewForm,
   withReviews,
@@ -343,5 +344,28 @@ describe('write form', () => {
     expect(reviewLocale('')).toBe('en');
     expect(reviewLocale('swedish')).toBe('en');
     for (const l of ['sv', 'de-AT', 'en']) expect(reviewLocale(l)).toMatch(/^[a-z]{2}(-[A-Z]{2})?$/);
+  });
+});
+
+describe('reviewsQueryWithVariant (M183 B3)', () => {
+  it.each([
+    ['', 'v2', 'variant=v2'],
+    ['color=red', 'v2', 'color=red&variant=v2'],
+    ['variant=v1', 'v2', 'variant=v2'],
+    ['a=1&variant=v1&b=2', 'v2', 'a=1&variant=v2&b=2'],
+    ['variant=v1&a=1&variant=v3', 'v2', 'variant=v2&a=1'],
+    ['a=1&variant=v1&b=2', null, 'a=1&b=2'],
+    ['a=1&variant=v1', undefined, 'a=1'],
+    ['variant=v1', '', ''],
+    ['', null, ''],
+    ['q=a+b&x=%C3%A5', 'v2', 'q=a+b&x=%C3%A5&variant=v2'],
+  ])('%j + %j -> %j', (base, variant, expected) => {
+    expect(reviewsQueryWithVariant(base, variant)).toBe(expected);
+  });
+
+  it('never touches reviews_page (the page links add it)', () => {
+    expect(reviewsQueryWithVariant('a=1', 'v2')).not.toContain('reviews_page');
+    expect(reviewsPageHref('/p', reviewsQueryWithVariant('a=1', 'v2'), 1)).toBe('/p?a=1&variant=v2#reviews');
+    expect(reviewsPageHref('/p', reviewsQueryWithVariant('a=1', 'v2'), 3)).toBe('/p?a=1&variant=v2&reviews_page=3#reviews');
   });
 });

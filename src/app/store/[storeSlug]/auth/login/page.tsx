@@ -2,17 +2,18 @@
 
 import { enter, useFlowMotion } from '@/components/cart/FlowMotion';
 import { hover } from '@/themes/creative/recipes';
-import { useState, FormEvent } from 'react';
+import { Suspense, useState, FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { useFocusedStorefront } from '@/hooks/useFocusedStorefront';
 import { useAuth, isNotCustomerAccountError, isStoreMismatchError } from '@/hooks/useAuth';
 import { useApiError } from '@/lib/useApiError';
+import { RETURN_PATH_PARAM, safeStoreReturnPath, withReturnPath } from '@/lib/safeReturnPath';
 
-export default function StoreLoginPage() {
+function StoreLoginContent() {
   const motion = useFlowMotion();
   const t = useTranslations('auth');
   const router = useRouter();
@@ -21,6 +22,10 @@ export default function StoreLoginPage() {
   // Focused storefront: the store home redirects to the external site, so a
   // signed-in buyer lands on the account page instead.
   const focused = useFocusedStorefront();
+  // M183 B1: `?next=<store-relative path>` (e.g. the review write page)
+  // wins over the default target when it is a safe path of this store.
+  const searchParams = useSearchParams();
+  const next = safeStoreReturnPath(searchParams?.get(RETURN_PATH_PARAM));
   const apiError = useApiError();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +40,7 @@ export default function StoreLoginPage() {
 
     try {
       await login(email, password);
-      router.push(lp(focused ? '/account' : '/'));
+      router.push(lp(next ?? (focused ? '/account' : '/')));
     } catch (err: unknown) {
       // Dashboard accounts and other stores' customers get a dedicated
       // message; every other failure (wrong password, network, ...) keeps the
@@ -137,7 +142,7 @@ export default function StoreLoginPage() {
       <p className="mt-6 border-t border-gray-200 pt-6 text-center text-sm text-gray-500">
         {t('noAccount')}{' '}
         <Link
-          href={lp('/auth/register')}
+          href={lp(next ? withReturnPath('/auth/register', next) : '/auth/register')}
           className="font-semibold underline underline-offset-2 hover:opacity-80"
           style={{ color: 'var(--theme-colors-link, var(--theme-colors-price, var(--store-primary, #2563eb)))' }}
         >
@@ -145,5 +150,15 @@ export default function StoreLoginPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function StoreLoginPage() {
+  // useSearchParams needs a Suspense boundary on client pages so a static
+  // shell can render before the query string is known.
+  return (
+    <Suspense fallback={null}>
+      <StoreLoginContent />
+    </Suspense>
   );
 }

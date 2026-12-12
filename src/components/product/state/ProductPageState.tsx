@@ -675,6 +675,9 @@ function useProductPageStateValue({
     selectedVariantId,
     setSelectedVariantId,
     selectedVariant,
+    // True when `?variant=` follows the selection on this page (M170 B);
+    // other links of the page (reviews pagination, M183 B3) follow it too.
+    syncVariantUrl: variantUrlSync,
     optionSelections,
     setOptionSelections,
     sku: selectedVariant?.sku ?? null,

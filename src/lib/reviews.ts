@@ -6,6 +6,7 @@
 // reviews, attaches nothing to the client product and adds no JSON-LD key.
 
 import { formatLocale } from './storeLocales';
+import { VARIANT_QUERY_PARAM } from './variantParam';
 
 /** Highest page the public read accepts (the API clamps the same way). */
 export const REVIEWS_MAX_PAGE = 200;
@@ -168,6 +169,35 @@ export function reviewsBaseQuery(searchParams: Record<string, string | string[] 
   for (const [key, value] of Object.entries(searchParams)) {
     if (key === 'lang' || key === REVIEWS_PAGE_PARAM || value === undefined) continue;
     for (const v of Array.isArray(value) ? value : [value]) query.append(key, v);
+  }
+  return query.toString();
+}
+
+/**
+ * M183 B3: `baseQuery` with `variant` set to the shopper's current
+ * selection (removed when nothing is selected). Every other parameter keeps
+ * its value and order; `reviews_page` is never touched (the page links add
+ * it). The parameter name is the M170 `variant` (`VARIANT_QUERY_PARAM`).
+ */
+export function reviewsQueryWithVariant(baseQuery: string, variantId: string | null | undefined): string {
+  const query = new URLSearchParams(baseQuery);
+  if (variantId) {
+    if (query.has(VARIANT_QUERY_PARAM)) {
+      // Replace in place: the first entry keeps its position, repeats go.
+      const out = new URLSearchParams();
+      let written = false;
+      for (const [key, value] of query) {
+        if (key !== VARIANT_QUERY_PARAM) out.append(key, value);
+        else if (!written) {
+          out.append(key, variantId);
+          written = true;
+        }
+      }
+      return out.toString();
+    }
+    query.append(VARIANT_QUERY_PARAM, variantId);
+  } else {
+    query.delete(VARIANT_QUERY_PARAM);
   }
   return query.toString();
 }

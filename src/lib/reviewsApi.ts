@@ -23,6 +23,11 @@ export interface ReviewEligibility {
   reason: null | 'NOT_PURCHASED';
   display_name_suggestion: string;
   review: OwnReview | null;
+  /**
+   * M183 B2: the product, same shape as `ReviewLinkContext.product`. Read
+   * defensively: an older API answers without it.
+   */
+  product?: ReviewProduct | null;
 }
 
 export interface OrderReviewItems {
@@ -30,12 +35,15 @@ export interface OrderReviewItems {
   items: { order_item_id: string; product_id: string; review_status: ReviewStatus | null }[];
 }
 
+/** The reviewed product as the write page shows it. */
+export interface ReviewProduct {
+  id: string;
+  translations: { locale: string; title: string; slug: string }[];
+  image_url: string | null;
+}
+
 export interface ReviewLinkContext {
-  product: {
-    id: string;
-    translations: { locale: string; title: string; slug: string }[];
-    image_url: string | null;
-  };
+  product: ReviewProduct;
   display_name_suggestion: string;
   review: OwnReview | null;
   expires_at: string;

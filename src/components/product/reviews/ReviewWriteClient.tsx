@@ -25,7 +25,8 @@ import {
   validateReviewForm,
   type ReviewFormValues,
 } from '@/lib/reviews';
-import { reviewsApi, type OwnReview, type ReviewFields, type ReviewLinkContext, type ReviewStatus } from '@/lib/reviewsApi';
+import { withReturnPath } from '@/lib/safeReturnPath';
+import { reviewsApi, type OwnReview, type ReviewFields, type ReviewProduct, type ReviewStatus } from '@/lib/reviewsApi';
 import { ReviewForm, type ReviewFieldErrors } from './ReviewForm';
 
 const LINK_COLOR = 'var(--theme-colors-link, var(--theme-colors-price, var(--store-primary, #2563eb)))';
@@ -40,6 +41,19 @@ type Phase =
   | 'link_invalid'
   | 'not_eligible'
   | 'unavailable';
+
+/**
+ * The product of a review-link context or an eligibility answer, when it
+ * has the expected shape (an older API sends no product on eligibility).
+ */
+function readProduct(value: unknown): ReviewProduct | null {
+  const p = value as ReviewProduct | null | undefined;
+  if (!p || typeof p !== 'object' || typeof p.id !== 'string') return null;
+  const translations = Array.isArray(p.translations)
+    ? p.translations.filter((r) => r && typeof r === 'object' && typeof r.locale === 'string')
+    : [];
+  return { id: p.id, translations, image_url: typeof p.image_url === 'string' ? p.image_url : null };
+}
 
 const EMPTY: ReviewFormValues = { rating: 0, title: '', body: '', display_name: '' };
 
@@ -103,7 +117,8 @@ export function ReviewWriteClient({
   const [phase, setPhase] = useState<Phase>('loading');
   // undefined = the URL has not been read yet; null = no review link.
   const [linkToken, setLinkToken] = useState<string | null | undefined>(undefined);
-  const [context, setContext] = useState<ReviewLinkContext | null>(null);
+  // The reviewed product, from the link context or the eligibility answer.
+  const [product, setProduct] = useState<ReviewProduct | null>(null);
   const [existing, setExisting] = useState<OwnReview | null>(null);
   const [values, setValues] = useState<ReviewFormValues>(EMPTY);
   const [errors, setErrors] = useState<ReviewFieldErrors>({});
@@ -144,7 +159,7 @@ export function ReviewWriteClient({
       .linkContext(storeSlug, linkToken)
       .then((ctx) => {
         if (cancelled) return;
-        setContext(ctx);
+        setProduct(readProduct(ctx.product));
         setExisting(ctx.review);
         setValues(prefill(ctx.review, ctx.display_name_suggestion));
         setPhase('form');
@@ -179,6 +194,7 @@ export function ReviewWriteClient({
         .eligibility(storeSlug, productId, session)
         .then((res) => {
           if (cancelled) return;
+          setProduct(readProduct(res?.product));
           if (!res.eligible) {
             setPhase('not_purchased');
             return;
@@ -277,9 +293,8 @@ export function ReviewWriteClient({
     }
   };
 
-  // Product of a review link, in the page language when translated.
-  const productRow =
-    context?.product.translations.find((r) => r.locale === locale) ?? context?.product.translations[0] ?? null;
+  // The product, in the page language when translated.
+  const productRow = product?.translations.find((r) => r.locale === locale) ?? product?.translations[0] ?? null;
   const productHref = productRow?.slug ? lp(`/products/${encodeURIComponent(productRow.slug)}`) : null;
   const back = (
     <Link
@@ -327,7 +342,7 @@ export function ReviewWriteClient({
     return (
       <Message state="sign_in" title={t('form.title')} text={t('form.signInRequired')}>
         <Link
-          href={lp('/auth/login')}
+          href={lp(productId ? withReturnPath('/auth/login', `/reviews/write?product=${encodeURIComponent(productId)}`) : '/auth/login')}
           className="inline-flex min-h-11 items-center justify-center rounded-xl px-6 text-sm font-semibold transition-opacity hover:opacity-90"
           style={{ backgroundColor: 'var(--store-primary, #111)', color: 'var(--store-primary-contrast, #fff)' }}
         >
@@ -364,7 +379,7 @@ export function ReviewWriteClient({
     );
   }
 
-  const image = context?.product.image_url ? resolveMediaUrl(context.product.image_url) : '';
+  const image = product?.image_url ? resolveMediaUrl(product.image_url) : '';
   return (
     <Card>
       <h1 className="text-2xl font-bold text-gray-900">{existing ? t('edit') : t('form.title')}</h1>

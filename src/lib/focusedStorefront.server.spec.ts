@@ -110,6 +110,13 @@ describe('redirectFocusedBrowsing', () => {
     expect(redirect).not.toHaveBeenCalled();
   });
 
+  it('M183: keeps the review write page and the sign-in with its return path', async () => {
+    for (const path of ['/reviews/write', '/reviews/write?product=x', '/auth/login?next=%2Freviews%2Fwrite%3Fproduct%3Dx']) {
+      expect(await redirectOf(path), path).toBeNull();
+    }
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
   it('keeps the cookie page and the pages that serve a legal slug', async () => {
     state.store = focusedStore({ cookie_page_slug: 'om-kakor' });
     state.legal = [

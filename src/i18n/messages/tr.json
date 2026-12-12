@@ -1425,6 +1425,7 @@
     "count": "{count, plural, one {# yorum} other {# yorum}}",
     "averageLabel": "5 üzerinden {value}",
     "starsLabel": "5 üzerinden {rating} yıldız",
+    "distribution": "Puan dağılımı",
     "distributionRow": "{stars} yıldız: {count}",
     "verified": "Doğrulanmış alıcı",
     "replyFrom": "{store} yanıtı",

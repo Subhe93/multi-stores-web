@@ -6,10 +6,19 @@
 // parameter; other query parameters of the request (`variant`) are kept.
 // The product canonical never carries a query, so these URLs are not
 // separate indexable pages.
+//
+// M183 B3: after hydration the links follow the shopper's variant selection
+// (`variant` of the product page state), so paging never drops the picked
+// colour. The server HTML and the first client render use `baseQuery` as it
+// came with the request (no hydration mismatch).
 
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { reviewsPageHref, reviewsPageWindow } from '@/lib/reviews';
+import { reviewsPageHref, reviewsPageWindow, reviewsQueryWithVariant } from '@/lib/reviews';
+import { useOptionalProductPageState } from '@/components/product/state/ProductPageState';
+
+const noopSubscribe = () => () => {};
 
 const LINK =
   'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm transition-colors hover:opacity-80';
@@ -27,8 +36,13 @@ export function ReviewsPagination({
   baseQuery: string;
 }) {
   const t = useTranslations('reviews');
+  const state = useOptionalProductPageState();
+  // false on the server and during hydration, true afterwards.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   if (!(totalPages > 1)) return null;
-  const href = (p: number) => reviewsPageHref(basePath, baseQuery, p);
+  const query =
+    hydrated && state?.syncVariantUrl ? reviewsQueryWithVariant(baseQuery, state.selectedVariantId) : baseQuery;
+  const href = (p: number) => reviewsPageHref(basePath, query, p);
   return (
     <nav aria-label={t('pagination')} className="mt-8 flex flex-wrap items-center gap-2" data-reviews-pagination="">
       {page > 1 && (

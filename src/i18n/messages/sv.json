@@ -1425,6 +1425,7 @@
     "count": "{count, plural, one {# recension} other {# recensioner}}",
     "averageLabel": "{value} av 5",
     "starsLabel": "{rating, plural, one {# stjärna} other {# stjärnor}} av 5",
+    "distribution": "Betygsfördelning",
     "distributionRow": "{stars, plural, one {# stjärna} other {# stjärnor}}: {count}",
     "verified": "Verifierad köpare",
     "replyFrom": "Svar från {store}",

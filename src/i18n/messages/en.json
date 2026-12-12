@@ -1425,6 +1425,7 @@
     "count": "{count, plural, one {# review} other {# reviews}}",
     "averageLabel": "{value} out of 5",
     "starsLabel": "{rating, plural, one {# star} other {# stars}} out of 5",
+    "distribution": "Rating breakdown",
     "distributionRow": "{stars, plural, one {# star} other {# stars}}: {count}",
     "verified": "Verified buyer",
     "replyFrom": "Reply from {store}",
