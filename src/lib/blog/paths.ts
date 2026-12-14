@@ -20,6 +20,8 @@ export const BLOG_FEED_PATH = '/blog/feed';
 export const blogPostPath = (slug: string) => `${BLOG_PATH}/${slug}`;
 export const blogCategoryPath = (slug: string) => `${BLOG_PATH}/category/${slug}`;
 export const blogTagPath = (slug: string) => `${BLOG_PATH}/tag/${slug}`;
+/** M186: author archive (one slug per author in every locale). */
+export const blogAuthorPath = (slug: string) => `${BLOG_PATH}/author/${slug}`;
 
 /** `href` of a store-relative blog path under a link prefix (slug segments encoded). */
 export function blogHref(lp: string, path: string): string {

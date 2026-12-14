@@ -1,7 +1,7 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { storefront } from '../api';
+import { storefront, resolveMediaUrl } from '../api';
 import { isDefinitiveNotFound, StoreUnavailableError } from '../apiAvailability';
 import { isAppEnabled, type StorefrontApps } from '../storeApps';
 import { redirectFocusedBrowsing, requestFocusedStorefront } from '../focusedStorefront.server';
@@ -11,6 +11,10 @@ import type { MarketRoute } from '../market';
 import type { BlogCardLabels } from '@/components/blog/BlogPostCard';
 import type { BlogSidebarLabels } from '@/components/blog/BlogSidebar';
 import type { BlogSidebarData } from './types';
+import { buildStoreOrigin, storeLocalePath } from '../storeUrl';
+import { organizationId, storeBrandName } from '../storeBrand';
+import { blogLocalePrefix } from './paths';
+import { blogLdIds, type BlogLdIds, type LdOrg } from './jsonLd';
 
 // Shared request steps of the blog routes (M184, plans/blog/BLOG-DESIGN.md
 // 6.1): the store payload (cached), the app switch (off = 404 for every
@@ -32,6 +36,8 @@ export interface BlogStore {
   /** M185: theme of the store (blog templates render through it). */
   theme_key?: string | null;
   theme_customizations?: unknown;
+  /** M186: store lifecycle status ('LIVE' | 'DRAFT' | ...); missing on an older API. */
+  status?: string;
 }
 
 export interface BlogRequest {
@@ -46,6 +52,8 @@ export interface BlogRequest {
   pathCountry: string | null;
   marketKey: Awaited<ReturnType<typeof getRequestMarket>>;
   noindex: boolean;
+  /** M186 D7: the store is LIVE (a missing status from an older API counts as live). */
+  storeLive: boolean;
   /** Focused storefront still rendering (owner preview / not LIVE): no locale redirects. */
   focus: boolean;
   currency: string;
@@ -86,9 +94,42 @@ export async function loadBlogRequest(storeSlug: string, lang: string | undefine
     pathCountry,
     marketKey,
     noindex,
+    storeLive: !store.status || store.status === 'LIVE',
     focus: Boolean(focused),
     currency: store.currency || 'EUR',
     storeName: store.theme?.translations?.[locale]?.name || store.name || '',
+  };
+}
+
+/**
+ * M186 6.5: the absolute URL builders and the structured-data ids of a blog
+ * request. `abs` = the served locale's URL of a store path; `absPrimary` =
+ * the primary locale's (no locale prefix, same origin and market prefix),
+ * the base of the one Person `@id` per author.
+ */
+export function blogLdContext(req: BlogRequest): {
+  origin: string;
+  abs: (path: string) => string;
+  absPrimary: (path: string) => string;
+  ids: BlogLdIds;
+  org: LdOrg;
+} {
+  const origin = buildStoreOrigin(req.storeSlug, req.store.custom_domain || null, req.store.market);
+  const abs = (path: string) => storeLocalePath(origin, req.locale, req.primaryLocale, path, req.pathPrefix);
+  const primaryPrefix = req.pathPrefix !== undefined ? blogLocalePrefix(req.store, req.primaryLocale, req.pathCountry) : undefined;
+  const absPrimary = (path: string) => storeLocalePath(origin, req.primaryLocale, req.primaryLocale, path, primaryPrefix);
+  const logo = req.store.logo_url;
+  return {
+    origin,
+    abs,
+    absPrimary,
+    ids: blogLdIds({ abs, absPrimary }),
+    org: {
+      id: organizationId(origin),
+      name: storeBrandName(req.store) || req.storeName,
+      origin,
+      logoUrl: logo ? resolveMediaUrl(logo) : null,
+    },
   };
 }
 

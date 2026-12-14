@@ -11,7 +11,7 @@ import { buildStoreOpenGraph, ogFallbackImage, ogImageUrl, requestCountry } from
 import { metaDescriptionFallback } from '@/lib/pageExcerpt';
 import { collapseWhitespace } from '@/lib/htmlText';
 import { isReviewLocale } from '@/lib/storeLocales';
-import { organizationId, storeBrandName } from '@/lib/storeBrand';
+import { storeBrandName } from '@/lib/storeBrand';
 import { productLinkRewriter } from '@/lib/productLinkCanonical.server';
 import { preloadBlogProducts } from '@/lib/preloadSections';
 import { MarketPathsRegistrar } from '@/hooks/useMarket';
@@ -29,10 +29,10 @@ import {
   servedLocales,
   switcherPathByLocale,
 } from '@/lib/blog/paths';
-import { blogLabels, isBlogNotFound, loadBlogRequest, loadBlogSidebar, type BlogRequest } from '@/lib/blog/page.server';
+import { blogLabels, blogLdContext, isBlogNotFound, loadBlogRequest, loadBlogSidebar, type BlogRequest } from '@/lib/blog/page.server';
 import { blogCardProductIds, blogEmbedIds, splitBlogBody, withCardSlots, type BlogBodySegment } from '@/lib/blog/body';
 import { localizeBodyLinks } from '@/lib/blog/localizeBodyLinks';
-import { buildBlogBreadcrumbLd, buildBlogPostingLd } from '@/lib/blog/jsonLd';
+import { blogLdAllowed, buildBlogPostGraph, ldAuthorOf, type LdAuthor, type LdImageInput } from '@/lib/blog/jsonLd';
 import type { PublicPost } from '@/lib/blog/types';
 import { blogPostContext, blogTemplateSections, BLOG_ARTICLE_SECTION_KEY } from '@/lib/blog/templateContext';
 import { blogTemplateNode, type PublishedBlogTemplate } from '@/lib/blog/templateRender.server';
@@ -103,10 +103,10 @@ function postAlternates(req: BlogRequest, post: PublicPost, noindex: boolean) {
   });
 }
 
-/** Absolute image of the post for Open Graph / JSON-LD: cover, else the first body image. */
-function postImage(post: PublicPost): { url: string; alt: string | null } | null {
-  if (post.cover?.url) return { url: resolveMediaUrl(post.cover.url), alt: post.cover.alt };
-  if (post.first_image_url) return { url: resolveMediaUrl(post.first_image_url), alt: null };
+/** Absolute image of the post for Open Graph / JSON-LD: cover (with its known size), else the first body image. */
+function postImage(post: PublicPost): { url: string; alt: string | null; width: number | null; height: number | null } | null {
+  if (post.cover?.url) return { url: resolveMediaUrl(post.cover.url), alt: post.cover.alt, width: post.cover.width ?? null, height: post.cover.height ?? null };
+  if (post.first_image_url) return { url: resolveMediaUrl(post.first_image_url), alt: null, width: null, height: null };
   return null;
 }
 
@@ -216,8 +216,8 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
 
   const commonT = await getTranslations({ locale: req.locale, namespace: 'common' });
   const blogTitle = blog.title || t('title');
-  const origin = buildStoreOrigin(storeSlug, req.store.custom_domain || null, req.store.market);
-  const abs = (path: string) => storeLocalePath(origin, req.locale, req.primaryLocale, path, req.pathPrefix);
+  const ld = blogLdContext(req);
+  const abs = ld.abs;
   const crumbs = [
     { name: commonT('home'), path: '' },
     { name: blogTitle, path: BLOG_PATH },
@@ -226,13 +226,17 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
   ];
   const image = postImage(post);
   const storeName = storeBrandName(req.store) || req.storeName;
-  const withLd = !noindex;
-  const byline = post.author_name?.trim() || storeName;
+  // M186 D7: JSON-LD on public content of a LIVE store, also on noindex
+  // hosts; never on previews or a fallback-locale render.
+  const withLd = blogLdAllowed({ storeLive: req.storeLive, previewing, fallbackRender });
+  const entity = post.author?.slug && post.author.name ? post.author : null;
+  const byline = entity?.name || post.author_name?.trim() || storeName;
 
   const ctx = blogPostContext({
     post,
     lp: req.lp,
     byline,
+    requestLocale: req.locale,
     segments,
     products,
     currency: req.currency,
@@ -242,6 +246,10 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
     storeProgressBar: readCreative(req.store.theme_customizations as ThemeCustomizations | null | undefined)?.progress === true,
     labels: { home: commonT('home'), blogTitle },
   });
+  const fallbackImage = ogFallbackImage(req.store, resolveMediaUrl);
+  const ldImageOf: LdImageInput | null = image ? image : fallbackImage ? { url: fallbackImage } : null;
+  const typed = post.author_name?.trim();
+  const ldAuthor: LdAuthor = ldAuthorOf(entity, resolveMediaUrl) ?? (typed ? { kind: 'typed', name: typed } : null);
   const sections = blogTemplateSections(template?.snapshot?.sections, BLOG_ARTICLE_SECTION_KEY);
   const body = await blogTemplateNode({
     req,
@@ -262,38 +270,32 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
       )}
       <div data-blog-page="post" dir={blogDir(post.locale)} lang={post.locale}>
         {withLd && (
-          <>
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: ldJsonSafe(
-                  buildBlogPostingLd({
-                    canonical,
-                    headline: post.title,
-                    description: collapseWhitespace(post.meta_desc) || post.excerpt || null,
-                    image: image?.url ?? ogFallbackImage(req.store, resolveMediaUrl) ?? null,
-                    datePublished: post.published_at,
-                    dateModified: post.modified_at,
-                    authorName: post.author_name,
-                    organizationId: organizationId(origin),
-                    storeUrl: abs(''),
-                    storeName,
-                    inLanguage: post.locale,
-                    section: post.category?.name ?? null,
-                    keywords: post.tags.map((tag) => tag.name),
-                  }),
-                ),
-              }}
-            />
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: ldJsonSafe(
-                  buildBlogBreadcrumbLd([...crumbs.map((c) => ({ name: c.name, url: abs(c.path) })), { name: post.title, url: canonical }]),
-                ),
-              }}
-            />
-          </>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: ldJsonSafe(
+                buildBlogPostGraph({
+                  ids: ld.ids,
+                  org: ld.org,
+                  inLanguage: post.locale,
+                  blogName: blogTitle,
+                  blogUrl: abs(BLOG_PATH),
+                  postSlug: post.slug,
+                  canonical,
+                  headline: post.title,
+                  description: collapseWhitespace(post.meta_desc) || post.excerpt || null,
+                  image: ldImageOf,
+                  datePublished: post.published_at,
+                  dateModified: post.modified_at,
+                  author: ldAuthor,
+                  section: post.category?.name ?? null,
+                  keywords: post.tags.map((tag) => tag.name),
+                  bodyHtml: post.body_html,
+                  crumbs: [...crumbs.map((c) => ({ name: c.name, url: abs(c.path) })), { name: post.title, url: canonical }],
+                }),
+              ),
+            }}
+          />
         )}
         {body}
       </div>

@@ -2,17 +2,18 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { storefront, resolveMediaUrl } from '@/lib/api';
+import { storefront, resolveMediaUrl, getSingleReadPreviewToken } from '@/lib/api';
 import { StoreUnavailableError } from '@/lib/apiAvailability';
 import { buildStoreOrigin, storeLocalePath } from '@/lib/storeUrl';
+import { isReviewLocale } from '@/lib/storeLocales';
 import { canonicalRedirectHref } from '@/lib/slugRoute';
 import { buildListingPager, listingPageCanonical, parseListingPage } from '@/lib/listingPageParam';
 import { ldJsonSafe } from '@/lib/jsonld';
 import { buildStoreOpenGraph, ogFallbackImage, requestCountry } from '@/lib/storeOpenGraph';
-import { blogAlternates, blogPostPath, BLOG_FEED_PATH, BLOG_PATH } from '@/lib/blog/paths';
-import { blogLabels, isBlogNotFound, loadBlogRequest, loadBlogSidebar, type BlogRequest } from '@/lib/blog/page.server';
+import { blogAlternates, BLOG_FEED_PATH, BLOG_PATH } from '@/lib/blog/paths';
+import { blogLabels, blogLdContext, isBlogNotFound, loadBlogRequest, loadBlogSidebar, type BlogRequest } from '@/lib/blog/page.server';
 import { BLOG_SEARCH_MAX_PAGE, normalizeBlogSearch, withoutPage } from '@/lib/blog/query';
-import { buildBlogBreadcrumbLd, buildBlogLd } from '@/lib/blog/jsonLd';
+import { blogLdAllowed, buildBlogIndexGraph, ldCardOf } from '@/lib/blog/jsonLd';
 import type { PublicCategory, PublicPostList } from '@/lib/blog/types';
 import { blogListingContext, blogTemplateSections, BLOG_LISTING_SECTION_KEY } from '@/lib/blog/templateContext';
 import { blogTemplateNode, type PublishedBlogTemplate } from '@/lib/blog/templateRender.server';
@@ -64,6 +65,11 @@ const loadIndexCached = cache(
 /** The list of the request: search results or the index. */
 function loadIndex(req: BlogRequest, search: string, page: number): Promise<IndexData> {
   return loadIndexCached(req.storeSlug, req.locale, req.marketKey?.key ?? '', req.marketKey?.preview === true, search, page);
+}
+
+/** A list the public would not get: a market preview, a review locale or a preview token (M186 D7). */
+async function isPreviewing(req: BlogRequest): Promise<boolean> {
+  return req.marketKey?.preview === true || isReviewLocale(req.locale) || Boolean(await getSingleReadPreviewToken(req.storeSlug));
 }
 
 function pageOf(query: Awaited<BlogIndexProps['searchParams']>): number {
@@ -141,12 +147,13 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   const page = pageParam.page;
   if (search && page > BLOG_SEARCH_MAX_PAGE) notFound();
 
-  const [{ list, categories }, sidebarData, labels, template] = await Promise.all([
+  const [{ list, categories }, sidebarData, labels, template, previewing] = await Promise.all([
     loadIndex(req, search, page),
     loadBlogSidebar(req),
     blogLabels(req.locale),
     // Published template; null when none is published or the read failed.
     storefront.getPublishedBlogTemplate(storeSlug, 'index').catch(() => null) as Promise<PublishedBlogTemplate>,
+    isPreviewing(req),
   ]);
   const { t } = labels;
   // A page past the end is a 404 (the last page moves as posts come and go).
@@ -156,12 +163,13 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   const blogTitle = blog.title || t('title');
   const base = { path: `${req.lp}${BLOG_PATH}`, query: search ? new URLSearchParams({ s: search }).toString() : '' };
   const pager = buildListingPager(base, page, page, Math.max(1, list.total_pages));
-  const empty = list.total === 0 && list.sticky.length === 0;
 
-  // JSON-LD: the index only (never search, preview or a noindex request).
-  const withLd = !search && !empty && !req.noindex;
-  const origin = buildStoreOrigin(storeSlug, req.store.custom_domain || null, req.store.market);
-  const abs = (path: string) => storeLocalePath(origin, req.locale, req.primaryLocale, path, req.pathPrefix);
+  // M186 D7: JSON-LD on the public index of a LIVE store, also on noindex
+  // hosts and on an empty blog (its Blog node without posts); never on
+  // search results or previews.
+  const withLd = blogLdAllowed({ storeLive: req.storeLive, previewing, search: Boolean(search) });
+  const ld = blogLdContext(req);
+  const abs = ld.abs;
   const indexUrl = blogAlternates({
     storeSlug,
     store: req.store,
@@ -198,37 +206,27 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   return (
     <div data-blog-page="index" dir={blogDir(req.locale)} lang={req.locale}>
       {withLd && (
-        <>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: ldJsonSafe(
-                buildBlogLd({
-                  name: blogTitle,
-                  url: indexUrl,
-                  description: blog.description,
-                  inLanguage: req.locale,
-                  posts: [...list.sticky, ...list.items].map((p) => ({
-                    headline: p.title,
-                    url: abs(blogPostPath(p.slug)),
-                    datePublished: p.published_at,
-                  })),
-                }),
-              ),
-            }}
-          />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: ldJsonSafe(
-                buildBlogBreadcrumbLd([
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: ldJsonSafe(
+              buildBlogIndexGraph({
+                ids: ld.ids,
+                org: ld.org,
+                inLanguage: req.locale,
+                blogName: blogTitle,
+                blogUrl: indexUrl,
+                page,
+                description: blog.description,
+                posts: [...list.sticky, ...list.items].map((p) => ldCardOf(p, resolveMediaUrl)),
+                crumbs: [
                   { name: commonT('home'), url: abs('') },
-                  { name: blogTitle, url: indexUrl },
-                ]),
-              ),
-            }}
-          />
-        </>
+                  { name: blogTitle, url: page > 1 ? listingPageCanonical(indexUrl, page) : indexUrl },
+                ],
+              }),
+            ),
+          }}
+        />
       )}
       {body}
     </div>

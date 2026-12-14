@@ -13,6 +13,7 @@ const state = {
   token: null as string | null,
   template: null as unknown,
   categories: [] as unknown[],
+  noindex: false,
 };
 const reads = { posts: [] as unknown[], search: [] as unknown[] };
 
@@ -52,7 +53,7 @@ vi.mock('@/lib/api', () => ({
 }));
 vi.mock('@/lib/market.server', () => ({
   getRequestMarket: async () => undefined,
-  getRequestNoindex: async () => false,
+  getRequestNoindex: async () => state.noindex,
   getRequestPathPrefix: async () => undefined,
   getRequestPathCountry: async () => null,
 }));
@@ -142,6 +143,7 @@ beforeEach(() => {
   state.token = null;
   state.template = null;
   state.categories = [];
+  state.noindex = false;
   reads.posts = [];
   reads.search = [];
 });
@@ -339,5 +341,64 @@ describe('M185 blog templates: index and archives', () => {
     const html = renderToStaticMarkup(await BlogCategoryPage(termProps('mat')));
     expect(html).toContain('href="/blog/category/kaffe"');
     expect(html).toContain('data-blog-chips');
+  });
+});
+
+// ── M186: one graph per page, emission on noindex hosts ───────────────────
+
+const graphOf = (html: string) => JSON.parse(ldOf(html)[0]!) as { '@graph': Record<string, unknown>[] };
+
+describe('M186 structured data of the index and the archives', () => {
+  it('index: one graph (Blog + BreadcrumbList); nested posts carry an author; emitted also on a noindex request', async () => {
+    state.list = {
+      ...structuredClone(LIST),
+      items: [{ ...card(1), author: { slug: 'anna-berg', name: 'Anna Berg' }, cover: { url: '/uploads/c.jpg', alt: null } }, card(2)],
+    };
+    state.noindex = true;
+    const html = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    expect(ldOf(html)).toHaveLength(1);
+    const [blog, crumbs] = graphOf(html)['@graph'];
+    expect(blog['@type']).toBe('Blog');
+    expect(blog['@id']).toBe('https://anna.se/blog#blog');
+    const posts = blog.blogPost as Record<string, unknown>[];
+    expect(posts.map((p) => p.url)).toEqual(['https://anna.se/blog/post-0', 'https://anna.se/blog/post-1', 'https://anna.se/blog/post-2']);
+    expect(posts[1].author).toEqual({ '@type': 'Person', '@id': 'https://anna.se/blog/author/anna-berg#person', name: 'Anna Berg', url: 'https://anna.se/blog/author/anna-berg' });
+    expect(posts[1].image).toBe('/uploads/c.jpg');
+    expect(posts[0].author).toEqual({ '@type': 'Organization', '@id': 'https://anna.se/#organization', name: 'Anna' });
+    expect(crumbs['@id']).toBe('https://anna.se/blog#breadcrumb');
+  });
+
+  it('empty index: emits its Blog without blogPost (behaviour change); search still none; DRAFT store none', async () => {
+    state.list = { ...LIST, sticky: [], items: [], total: 0, total_pages: 1 };
+    const html = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    const [blog] = graphOf(html)['@graph'];
+    expect(blog['@type']).toBe('Blog');
+    expect('blogPost' in blog).toBe(false);
+    state.list = structuredClone(LIST);
+    expect(ldOf(renderToStaticMarkup(await BlogIndexPage(indexProps({ s: 'mugg' }))))).toHaveLength(0);
+    state.store = { ...STORE, status: 'DRAFT' };
+    expect(ldOf(renderToStaticMarkup(await BlogIndexPage(indexProps())))).toHaveLength(0);
+  });
+
+  it('index page 2: page-specific breadcrumb id', async () => {
+    const html = renderToStaticMarkup(await BlogIndexPage(indexProps({ page: '2' })));
+    const [blog, crumbs] = graphOf(html)['@graph'];
+    expect(blog.url).toBe('https://anna.se/blog');
+    expect(crumbs['@id']).toBe('https://anna.se/blog?page=2#breadcrumb');
+  });
+
+  it('tag archive: CollectionPage + ItemList with page positions + BreadcrumbList, also on a noindex request', async () => {
+    state.list = { ...structuredClone(LIST), sticky: [], tag: TAG, page: 2, limit: 10, total_pages: 2 };
+    state.noindex = true;
+    const html = renderToStaticMarkup(await BlogTagPage(termProps('rod', { page: '2' })));
+    expect(ldOf(html)).toHaveLength(1);
+    const [page, list, crumbs] = graphOf(html)['@graph'];
+    expect(page).toMatchObject({ '@type': 'CollectionPage', '@id': 'https://anna.se/blog/tag/rod?page=2', name: 'Röd' });
+    expect(list['@type']).toBe('ItemList');
+    expect((list.itemListElement as { position: number; url: string }[]).map((i) => [i.position, i.url])).toEqual([
+      [11, 'https://anna.se/blog/post-1'],
+      [12, 'https://anna.se/blog/post-2'],
+    ]);
+    expect(crumbs['@id']).toBe('https://anna.se/blog/tag/rod?page=2#breadcrumb');
   });
 });

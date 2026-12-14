@@ -310,3 +310,96 @@ describe('M185 blog post template', () => {
     expect(await render()).not.toContain('data-blog-progress');
   });
 });
+
+// ── M186: author entity, byline link, author box, JSON-LD emission rule ───
+
+const AUTHOR = {
+  id: 'a1',
+  slug: 'anna-berg',
+  name: 'Anna Berg',
+  avatar: { url: '/uploads/content/a1.webp', width: 400, height: 400 },
+  job_title: 'Redaktör',
+  bio: 'Skriver om kaffe.',
+  links: [{ kind: 'x', url: 'https://x.com/anna' }],
+  post_count: 3,
+  translations: [{ locale: 'sv', slug: 'anna-berg' }],
+  created_at: '2026-12-14T10:00:00.000Z',
+  updated_at: '2026-12-14T12:00:00.000Z',
+};
+const graphOf = (html: string) => JSON.parse(ldOf(html)[0]!) as { '@graph': Record<string, unknown>[] };
+
+describe('M186 blog post authors and structured data', () => {
+  it('one JSON-LD graph: BlogPosting with the Person author, publisher logo, isPartOf; BreadcrumbList', async () => {
+    state.post = { ...POST, author: AUTHOR, cover: { url: '/uploads/c.jpg', alt: null, width: 1600, height: 900 } };
+    state.store = { ...STORE, logo_url: '/uploads/logo.png' };
+    const html = await render();
+    expect(ldOf(html)).toHaveLength(1);
+    const [posting, crumbs] = graphOf(html)['@graph'];
+    expect(posting['@type']).toBe('BlogPosting');
+    expect(posting.author).toMatchObject({ '@type': 'Person', '@id': 'https://anna.se/blog/author/anna-berg#person', name: 'Anna Berg', jobTitle: 'Redaktör', sameAs: ['https://x.com/anna'] });
+    expect(posting.publisher).toEqual({
+      '@type': 'Organization',
+      '@id': 'https://anna.se/#organization',
+      name: 'Anna',
+      url: 'https://anna.se',
+      logo: { '@type': 'ImageObject', url: 'https://api.example.com/uploads/logo.png' },
+    });
+    expect(posting.image).toEqual([{ '@type': 'ImageObject', url: 'https://api.example.com/uploads/c.jpg', width: 1600, height: 900 }]);
+    expect(posting.isPartOf).toEqual({ '@type': 'Blog', '@id': 'https://anna.se/blog#blog', name: 'title', url: 'https://anna.se/blog' });
+    expect(crumbs['@type']).toBe('BreadcrumbList');
+  });
+
+  it('D7: JSON-LD also on a noindex request; not on a DRAFT store, an owner preview or a fallback render', async () => {
+    state.noindex = true;
+    expect(ldOf(await render())).toHaveLength(1);
+    state.noindex = false;
+    state.store = { ...STORE, status: 'DRAFT' };
+    expect(ldOf(await render())).toHaveLength(0);
+    state.store = { ...STORE, status: 'LIVE' };
+    expect(ldOf(await render())).toHaveLength(1);
+    state.post = { ...POST, preview: true };
+    state.token = 'owner';
+    expect(ldOf(await render())).toHaveLength(0);
+    state.post = { ...POST, requested_locale: 'en', translations: [{ locale: 'sv', slug: 'hej', title: 'Hej' }] };
+    state.token = null;
+    state.focus = { host: 'x' };
+    expect(ldOf(await render('hej', { lang: 'en' }))).toHaveLength(0);
+  });
+
+  it('typed legacy name: Person {name}, no byline link, no author box; no author: the store Organization', async () => {
+    state.post = { ...POST, author_name: ' Sara ' };
+    let html = await render();
+    expect((graphOf(html)['@graph'][0] as { author: unknown }).author).toEqual({ '@type': 'Person', name: 'Sara' });
+    expect(html).not.toContain('rel="author"');
+    expect(html).not.toContain('data-blog-author-box');
+    state.post = { ...POST };
+    html = await render();
+    expect((graphOf(html)['@graph'][0] as { author: unknown }).author).toEqual({
+      '@type': 'Organization',
+      '@id': 'https://anna.se/#organization',
+      name: 'Anna',
+      url: 'https://anna.se',
+    });
+  });
+
+  it('entity: byline links to the author page; the author box shows the profile; template toggle hides the box', async () => {
+    state.post = { ...POST, author: AUTHOR };
+    let html = await render();
+    expect(html).toMatch(/<a rel="author"[^>]*href="\/blog\/author\/anna-berg"/);
+    expect(html).toContain('data-blog-author-box');
+    expect(html).toContain('Skriver om kaffe.');
+    expect(html).toContain('rel="me noopener noreferrer"');
+    state.template = { snapshot: { sections: [articleSection({ show_author_box: false })] } };
+    html = await render();
+    expect(html).not.toContain('data-blog-author-box');
+    expect(html).toContain('rel="author"');
+  });
+
+  it('an author without public posts in the locale has no link and no box', async () => {
+    state.post = { ...POST, author: { ...AUTHOR, post_count: 0 } };
+    const html = await render();
+    expect(html).not.toContain('rel="author"');
+    expect(html).not.toContain('data-blog-author-box');
+    expect(html).toContain('Anna Berg');
+  });
+});

@@ -52,6 +52,13 @@ describe('reading the settings', () => {
     expect(s.font_size).toBe('lg');
     expect(s.show_progress).toBe(false);
   });
+
+  it('M186 show_author_box: default true (also for stored sections without the key), false kept, garbage ignored', () => {
+    expect(readBlogArticleSettings(undefined).show_author_box).toBe(true);
+    expect(readBlogArticleSettings({ show_author: true }).show_author_box).toBe(true);
+    expect(readBlogArticleSettings({ show_author_box: false }).show_author_box).toBe(false);
+    expect(readBlogArticleSettings({ show_author_box: 'no' }).show_author_box).toBe(true);
+  });
 });
 
 describe('effective toggles (D4)', () => {

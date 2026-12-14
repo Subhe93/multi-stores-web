@@ -179,3 +179,77 @@ describe('cards and empty states', () => {
     expect(container.querySelector('[data-blog-empty-action]')?.getAttribute('href')).toBe('/blog');
   });
 });
+
+// ── M186: author header, byline link, author box ──────────────────────────
+
+const authorCtx = () => blogPreviewContext('BLOG_AUTHOR_TEMPLATE', fixture.listingAuthor, opts) as BlogTemplateContext;
+
+describe('M186 author archive header', () => {
+  it('avatar photo, one h1 with the name, job title, bio, profile links, post count, breadcrumb', () => {
+    const { container } = listing({}, authorCtx());
+    expect(container.querySelector('[data-blog-listing="author"]')).not.toBeNull();
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(container.querySelector('h1')?.textContent).toBe('Anna Berg');
+    expect(container.querySelector('[data-blog-author-head] [data-blog-author-avatar="photo"]')).not.toBeNull();
+    expect(container.textContent).toContain('Redaktör');
+    expect(container.textContent).toContain('Anna skriver om kaffe.');
+    const links = [...container.querySelectorAll('[data-blog-author-links] a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://anna.se', 'https://www.instagram.com/annaberg', 'https://x.com/annaberg']);
+    expect(links[2]!.getAttribute('data-icon')).toBe('twitter');
+    expect(links[0]!.getAttribute('aria-label')).toBe('authorWebsite');
+    expect(links[1]!.getAttribute('aria-label')).toBe('authorOn:{"name":"Anna Berg","network":"Instagram"}');
+    expect(container.querySelector('[data-blog-author-count]')?.textContent).toBe('authorPostCount:{"count":1}');
+    expect(container.querySelector('nav[aria-label="breadcrumb"]')).not.toBeNull();
+  });
+
+  it('initial without a photo; bio hidden by show_description; hidden header keeps an sr-only h1 and drops the box', () => {
+    const ctx = authorCtx() as Extract<BlogTemplateContext, { kind: 'listing' }>;
+    const noPhoto = { ...ctx, author: { ...ctx.author!, avatar: null } } as BlogTemplateContext;
+    expect(listing({}, noPhoto).container.querySelector('[data-blog-author-avatar="initial"]')?.textContent).toBe('A');
+    expect(listing({ show_description: false }, authorCtx()).container.textContent).not.toContain('Anna skriver om kaffe.');
+    const { container } = listing({ header_style: 'hidden' }, authorCtx());
+    const h1s = container.querySelectorAll('h1');
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]!.className).toBe('sr-only');
+    expect(container.querySelector('[data-blog-author-head]')).toBeNull();
+    expect(container.querySelector('[data-blog-author-links]')).toBeNull();
+  });
+});
+
+describe('M186 article byline and author box', () => {
+  it('byline name links to the author page (rel author) inside the translated sentence; photo avatar', () => {
+    const { container } = article();
+    const link = container.querySelector('[data-blog-meta] a[rel="author"]');
+    expect(link?.getAttribute('href')).toBe('/blog/author/anna-berg');
+    expect(link?.textContent).toBe('Anna');
+    expect(container.querySelector('[data-blog-meta]')?.textContent).toContain('by:{"name":"Anna"}');
+    expect(container.querySelector('[data-blog-meta] [data-blog-author-avatar="photo"]')).not.toBeNull();
+  });
+
+  it('author box after share and before previous / next; toggles: box setting, section show_author, blog show_author', () => {
+    const { container } = article();
+    const box = container.querySelector('[data-blog-author-box]');
+    expect(box).not.toBeNull();
+    expect(box?.getAttribute('aria-labelledby')).toBe('blog-author-box-title');
+    expect(box?.querySelector('h2#blog-author-box-title')?.textContent).toBe('aboutAuthor');
+    expect(box?.querySelector('a[rel="author"]')?.getAttribute('href')).toBe('/blog/author/anna-berg');
+    expect(box?.textContent).toContain('Redaktör');
+    expect(box?.querySelector('[data-blog-author-posts]')?.textContent).toBe('authorPostsLink:{"name":"Anna"}');
+    const nav = container.querySelector('nav[aria-label="postNavigation"]');
+    if (nav) expect(box!.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(article({ show_author_box: false }).container.querySelector('[data-blog-author-box]')).toBeNull();
+    expect(article({ show_author: false }).container.querySelector('[data-blog-author-box]')).toBeNull();
+    const ctx = postCtx() as Extract<BlogTemplateContext, { kind: 'post' }>;
+    const blogOff = { ...ctx, blog: { ...ctx.blog, show_author: false } } as BlogTemplateContext;
+    expect(article({}, blogOff).container.querySelector('[data-blog-author-box]')).toBeNull();
+  });
+
+  it('typed legacy name: plain byline with the initial, no box', () => {
+    const ctx = postCtx() as Extract<BlogTemplateContext, { kind: 'post' }>;
+    const typed = { ...ctx, byline: 'Sara', author: { name: 'Sara', href: null, avatar: null, jobTitle: null, bio: null, links: [], postCount: 0 } } as BlogTemplateContext;
+    const { container } = article({}, typed);
+    expect(container.querySelector('[data-blog-meta] a[rel="author"]')).toBeNull();
+    expect(container.querySelector('[data-blog-author-avatar="initial"]')?.textContent).toBe('S');
+    expect(container.querySelector('[data-blog-author-box]')).toBeNull();
+  });
+});

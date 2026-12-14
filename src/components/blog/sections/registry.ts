@@ -91,7 +91,7 @@ export const blogListingSection: SectionDefinition = {
       en: 'The core of the blog page: page header, featured post, post cards, pagination and sidebar. Shows your real posts.',
       ar: 'قلب صفحة المدونة: رأس الصفحة، المقال المثبّت، بطاقات المقالات، الترقيم والشريط الجانبي. يعرض مقالاتك الفعلية.',
     },
-    pageTypes: ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'],
+    pageTypes: ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'],
     translatable: [],
     schema: [
       {
@@ -128,7 +128,7 @@ export const blogListingSection: SectionDefinition = {
         type: 'boolean',
         label: { en: 'Show breadcrumb', ar: 'إظهار مسار التنقل' },
         defaultValue: true,
-        pageTypes: ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'],
+        pageTypes: ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'],
       },
       {
         key: 'featured_style',
@@ -283,6 +283,7 @@ export const blogArticleSection: SectionDefinition = {
       { key: 'show_breadcrumb', type: 'boolean', label: { en: 'Show breadcrumb', ar: 'إظهار مسار التنقل' }, defaultValue: true },
       { key: 'show_excerpt', type: 'boolean', label: { en: 'Show excerpt under the title', ar: 'إظهار المقتطف تحت العنوان' }, defaultValue: true },
       { key: 'show_author', type: 'boolean', label: { en: 'Show author', ar: 'إظهار الكاتب' }, defaultValue: true },
+      { key: 'show_author_box', type: 'boolean', label: { en: 'Show "About the author" box', ar: 'إظهار صندوق «عن الكاتب»' }, defaultValue: true },
       { key: 'show_date', type: 'boolean', label: { en: 'Show date', ar: 'إظهار التاريخ' }, defaultValue: true },
       { key: 'show_reading_time', type: 'boolean', label: { en: 'Show reading time', ar: 'إظهار وقت القراءة' }, defaultValue: true },
       { key: 'show_tags', type: 'boolean', label: { en: 'Show tags', ar: 'إظهار الوسوم' }, defaultValue: true },

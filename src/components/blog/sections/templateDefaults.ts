@@ -43,4 +43,5 @@ export const BLOG_ARTICLE_DEFAULT_SETTINGS = {
   show_related_products: true,
   show_related_posts: true,
   sidebar: 'end',
+  show_author_box: true,
 };

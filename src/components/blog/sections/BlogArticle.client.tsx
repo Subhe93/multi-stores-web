@@ -7,7 +7,7 @@
 // branches give the same markup. The only <h1> of the page lives here.
 //
 // DOM order: progress bar, <article> [breadcrumb, header, cover, (toc),
-// body, tags, share, previous / next], related products, related posts,
+// body, tags, share, about the author (M186), previous / next], related products, related posts,
 // then the sidebar. No entrance animation (the section ignores `motion`).
 
 import { useRef } from 'react';
@@ -26,6 +26,7 @@ import { BlogRelatedPosts, BlogRelatedProducts } from '../BlogRelated';
 import { BlogSidebar, BLOG_TAG_CHIP_CLASS } from '../BlogSidebar';
 import { BlogToc } from '../BlogToc.client';
 import { BlogProgress } from '../BlogProgress.client';
+import { BlogAuthorAvatar, BlogAuthorBox } from '../BlogAuthorBox';
 import { blogDir, formatBlogDate } from '../format';
 import { cx, ui } from '../ui';
 import { BlogPreviewPlaceholder } from './BlogPreviewPlaceholder';
@@ -34,16 +35,46 @@ import '../blog.css';
 
 type Labels = ReturnType<typeof useBlogLabels>;
 
-/** First user-perceived character of a name (avatar initial). */
-function initialOf(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return '';
-  try {
-    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(trimmed)[Symbol.iterator]().next();
-    return (seg.value?.segment ?? trimmed[0] ?? '').toUpperCase();
-  } catch {
-    return (Array.from(trimmed)[0] ?? '').toUpperCase();
+/** Invisible marker standing in for the name inside "By {name}" (split around the link). */
+const NAME_MARK = '\u2063\u2063';
+
+/**
+ * "By {name}" with the name as a link to the author page (M186 6.4). The
+ * translated sentence keeps its word order; the name part becomes the link.
+ */
+function Byline({ text, name, href, light }: { text: (name: string) => string; name: string; href: string | null; light: boolean }) {
+  if (!href) return <>{text(name)}</>;
+  const link = (
+    <Link
+      href={href}
+      rel="author"
+      className={cx(
+        'underline-offset-2 hover:underline',
+        light
+          ? 'text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+          : cx(ui.text, ui.focus),
+      )}
+      data-blog-byline-link=""
+    >
+      {name}
+    </Link>
+  );
+  const sentence = text(NAME_MARK);
+  const at = sentence.indexOf(NAME_MARK);
+  if (at < 0) {
+    return (
+      <>
+        {sentence} {link}
+      </>
+    );
   }
+  return (
+    <>
+      {sentence.slice(0, at)}
+      {link}
+      {sentence.slice(at + NAME_MARK.length)}
+    </>
+  );
 }
 
 /** Image `sizes` per cover column: wide (64rem), content (max 52rem) or the split half. */
@@ -60,8 +91,14 @@ function ArticleHeader({ ctx, s, labels, light }: { ctx: BlogPostContext; s: Blo
   const date = s.show_date ? formatBlogDate(post.published_at, ctx.locale) : '';
   const minutes = toggles.readingTime ? t('readingTime', { count: Math.max(1, post.reading_minutes) }) : '';
   const author = toggles.author && ctx.byline ? ctx.byline : '';
+  // The entity's own name and page; a typed name or the store has no link.
+  const entity = author && ctx.author && ctx.author.name === author ? ctx.author : null;
   const metaParts = [
-    author ? <span key="a">{t('by', { name: author })}</span> : null,
+    author ? (
+      <span key="a">
+        <Byline text={(name) => t('by', { name })} name={author} href={entity?.href ?? null} light={light} />
+      </span>
+    ) : null,
     date ? (
       <time key="d" dateTime={post.published_at}>
         {date}
@@ -94,15 +131,7 @@ function ArticleHeader({ ctx, s, labels, light }: { ctx: BlogPostContext; s: Blo
       {s.show_excerpt && post.excerpt && <p className={cx('mt-4 text-lg leading-relaxed sm:text-xl', muted)}>{post.excerpt}</p>}
       {metaParts.length > 0 && (
         <div className={cx('mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm', muted)} data-blog-meta="">
-          {author && (
-            <span
-              aria-hidden="true"
-              className={cx('inline-flex h-9 w-9 items-center justify-center font-semibold', ui.rfull, ui.primaryBg, ui.onPrimary)}
-              data-on-primary=""
-            >
-              {initialOf(author)}
-            </span>
-          )}
+          {author && <BlogAuthorAvatar author={{ name: author, avatar: entity?.avatar ?? null }} size="sm" />}
           {/* Separators are their own items: a wrapped row never starts with one. */}
           {metaParts.flatMap((part, i) => [
             ...(i > 0
@@ -220,6 +249,18 @@ function ArticleView({ ctx, s, labels, storeSlug, builderPreview }: { ctx: BlogP
         </div>
       )}
       {toggles.share && ctx.share && <BlogShare url={ctx.share.url} title={ctx.share.title} image={ctx.share.image} />}
+      {toggles.author && s.show_author_box && ctx.author?.href && (
+        <BlogAuthorBox
+          author={ctx.author}
+          labels={{
+            heading: t('aboutAuthor'),
+            allPosts: t('authorPostsLink', { name: ctx.author.name }),
+            profiles: t('authorProfiles', { name: ctx.author.name }),
+            website: t('authorWebsite'),
+            on: (network) => t('authorOn', { name: ctx.author!.name, network }),
+          }}
+        />
+      )}
       {s.show_prev_next && <BlogPostNav previous={post.previous} next={post.next} lp={ctx.lp} labels={labels.nav} />}
     </div>
   );

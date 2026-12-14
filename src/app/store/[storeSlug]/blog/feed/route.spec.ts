@@ -84,6 +84,23 @@ describe('blog feed route', () => {
     expect(xml).toContain('<enclosure url="https://api.example.com/uploads/a.jpg" length="0" type="image/jpeg" />');
   });
 
+  it('M186: dc:creator = the author name, else the store brand name', async () => {
+    const list = state.list as typeof LIST;
+    list.items = [
+      { ...LIST.items[0], author: { slug: 'anna-berg', name: 'Anna Berg' } } as (typeof LIST.items)[number],
+      { ...LIST.items[0], id: 'p2', slug: 'two', author: { slug: null, name: 'Sara' } } as (typeof LIST.items)[number],
+      { ...LIST.items[0], id: 'p3', slug: 'three', author: null } as (typeof LIST.items)[number],
+    ];
+    state.gated = { store: { ...structuredClone(STORE), name: 'Anna Design | Sweden' }, gate: 'live', preview: false };
+    const xml = await (await get('/blog/feed')).text();
+    expect(xml).toContain('xmlns:dc="http://purl.org/dc/elements/1.1/"');
+    expect(xml.match(/<dc:creator>[^<]*<\/dc:creator>/g)).toEqual([
+      '<dc:creator>Anna Berg</dc:creator>',
+      '<dc:creator>Sara</dc:creator>',
+      '<dc:creator>Anna Design</dc:creator>',
+    ]);
+  });
+
   it('unknown lang falls back to the primary locale', async () => {
     await get('/blog/feed?lang=xx');
     expect(reads[0]).toEqual({ locale: 'sv', limit: 20 });

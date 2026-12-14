@@ -32,7 +32,7 @@ export function productSlugFromPath(pathname: string): string | null {
 
 // Second segments of `/blog/...` that are routes of their own, never a post
 // (reserved post slugs, BLOG-DESIGN 3.3).
-const BLOG_RESERVED = new Set(['category', 'tag', 'feed', 'page', 'search']);
+const BLOG_RESERVED = new Set(['category', 'tag', 'author', 'feed', 'page', 'search']);
 
 /** What a single-resource preview probes for a path (M184): a product or a blog post. */
 export type PreviewTarget = { kind: 'product' | 'blog'; slug: string };

@@ -47,6 +47,8 @@ export interface BlogArticleSettings {
   show_related_products: boolean;
   show_related_posts: boolean;
   sidebar: BlogSidebarSide;
+  /** M186: "About the author" box after the body. */
+  show_author_box: boolean;
 }
 
 type FieldRule = { kind: 'bool' } | { kind: 'select'; values: readonly string[] } | { kind: 'int'; min: number; max: number };
@@ -92,6 +94,7 @@ const ARTICLE_RULES: Record<keyof BlogArticleSettings, FieldRule> = {
   show_related_products: { kind: 'bool' },
   show_related_posts: { kind: 'bool' },
   sidebar: { kind: 'select', values: SIDEBAR_VALUES },
+  show_author_box: { kind: 'bool' },
 };
 
 function readWith<T>(defaults: T, rules: Record<string, FieldRule>, raw: unknown): T {

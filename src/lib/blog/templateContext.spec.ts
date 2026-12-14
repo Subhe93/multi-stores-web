@@ -209,6 +209,36 @@ describe('blogPostContext', () => {
   });
 });
 
+describe('M186 post author', () => {
+  const base = fixture.post.post as unknown as PublicPost;
+  const input = (post: PublicPost, requestLocale?: string) =>
+    blogPostContext({
+      post,
+      lp: '/en',
+      byline: 'x',
+      requestLocale,
+      segments: [],
+      products: {},
+      currency: 'SEK',
+      share: null,
+      sidebar: null,
+      storeProgressBar: false,
+      labels: { home: 'Home', blogTitle: 'Blog' },
+    });
+
+  it('entity with public posts in the locale: linked; fallback-locale render or no public post: no link', () => {
+    expect(input(base, 'sv').author?.href).toBe('/en/blog/author/anna-berg');
+    expect(input(base, 'en').author?.href).toBeNull();
+    expect(input({ ...base, author: { ...base.author!, post_count: 0 } }, 'sv').author?.href).toBeNull();
+  });
+
+  it('typed legacy name: name only; nothing: null', () => {
+    expect(input({ ...base, author: null, author_name: ' Sara ' }).author).toEqual({ name: 'Sara', href: null, avatar: null, jobTitle: null, bio: null, links: [], postCount: 0 });
+    expect(input({ ...base, author: null, author_name: null }).author).toBeNull();
+    expect(input({ ...base, author: undefined, author_name: '' }).author).toBeNull();
+  });
+});
+
 describe('blogPreviewContext over the shared fixture', () => {
   const opts = { locale: 'sv', primaryLocale: 'sv', currency: 'SEK', labels: LABELS };
 
@@ -245,7 +275,7 @@ describe('blogPreviewContext over the shared fixture', () => {
   });
 
   it('post sample: a custom product is a related card too; without an author the byline is the store name', () => {
-    const post = { ...(fixture.post.post as Record<string, unknown>), author_name: null, products: [{ kind: 'custom_product', id: 'C1' }] };
+    const post = { ...(fixture.post.post as Record<string, unknown>), author_name: null, author: null, products: [{ kind: 'custom_product', id: 'C1' }] };
     const ctx = blogPreviewContext(
       'BLOG_POST_TEMPLATE',
       { ...fixture.post, post, products: { c1: { id: 'C1', base_price: 100, translations: [{ locale: 'sv', title: 'Egen mugg', slug: 'egen-mugg' }] } } },
@@ -254,6 +284,38 @@ describe('blogPreviewContext over the shared fixture', () => {
     expect(ctx.relatedProductIds).toEqual(['c1']);
     expect(ctx.products.c1).toMatchObject({ title: 'Egen mugg', slug: 'egen-mugg' });
     expect(ctx.byline).toBe('Kaffebutiken');
+  });
+
+  it('M186 listing author: mode author, term from the author (bio), breadcrumb Home / Blog / name, author view', () => {
+    const ctx = blogPreviewContext('BLOG_AUTHOR_TEMPLATE', fixture.listingAuthor, opts) as BlogListingContext;
+    expect(ctx.mode).toBe('author');
+    expect(ctx.term).toEqual({ id: 'a1', slug: 'anna-berg', name: 'Anna Berg', description: 'Anna skriver om kaffe.\nOch om bönor.' });
+    expect(ctx.breadcrumb).toEqual([{ name: 'Hem', href: '/' }, { name: 'Blogg', href: '/blog' }, { name: 'Anna Berg' }]);
+    expect(ctx.chips).toEqual([]);
+    expect(ctx.author).toEqual({
+      name: 'Anna Berg',
+      href: '/blog/author/anna-berg',
+      avatar: { url: '/uploads/content/anna.webp', width: 400, height: 400 },
+      jobTitle: 'Redaktör',
+      bio: 'Anna skriver om kaffe.\nOch om bönor.',
+      links: [
+        { kind: 'website', url: 'https://anna.se' },
+        { kind: 'instagram', url: 'https://www.instagram.com/annaberg' },
+        { kind: 'x', url: 'https://x.com/annaberg' },
+      ],
+      postCount: 1,
+    });
+    // The author template without an author in the sample falls back to the index mode.
+    const noAuthor = { ...fixture.listingAuthor, list: { ...fixture.listingAuthor.list, author: null } };
+    expect((blogPreviewContext('BLOG_AUTHOR_TEMPLATE', noAuthor, opts) as BlogListingContext).mode).toBe('index');
+    // An empty sample keeps the template's mode.
+    expect((blogPreviewContext('BLOG_AUTHOR_TEMPLATE', fixture.empty, opts) as BlogListingContext).mode).toBe('author');
+  });
+
+  it('M186 post sample: the author entity is the byline and the author view (linked, post count > 0)', () => {
+    const ctx = blogPreviewContext('BLOG_POST_TEMPLATE', fixture.post, opts) as BlogPostContext;
+    expect(ctx.author?.href).toBe('/blog/author/anna-berg');
+    expect(ctx.author?.jobTitle).toBe('Redaktör');
   });
 
   it('empty: a listing with no posts; no post context', () => {
@@ -285,6 +347,7 @@ describe('blogMagicProps and template types', () => {
 
   it('isBlogTemplateType', () => {
     expect(isBlogTemplateType('BLOG_TAG_TEMPLATE')).toBe(true);
+    expect(isBlogTemplateType('BLOG_AUTHOR_TEMPLATE')).toBe(true);
     expect(isBlogTemplateType('CATALOG_TEMPLATE')).toBe(false);
     expect(isBlogTemplateType(undefined)).toBe(false);
   });

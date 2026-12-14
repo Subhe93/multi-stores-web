@@ -59,6 +59,30 @@
     ],
     "sidebar": null
   },
+  "listingAuthor": {
+    "kind": "listing",
+    "mode": "author",
+    "list": {
+      "blog": { "title": null, "description": null, "show_author": true, "show_reading_time": true, "show_share": true, "posts_per_page": 9, "sidebar_widgets": [] },
+      "locale": "sv",
+      "fallback_locale": "sv",
+      "index_locales": ["sv"],
+      "sticky": [],
+      "items": [
+        { "id": "p1", "locale": "sv", "slug": "forsta", "title": "Första", "excerpt": "Kort", "cover": null, "published_at": "2026-11-20T10:00:00.000Z", "modified_at": "2026-11-20T10:00:00.000Z", "reading_minutes": 2, "is_featured": false, "category": null, "author": { "slug": "anna-berg", "name": "Anna Berg" } }
+      ],
+      "page": 1,
+      "limit": 9,
+      "total": 1,
+      "total_pages": 1,
+      "category": null,
+      "tag": null,
+      "search": null,
+      "author": {"id": "a1", "slug": "anna-berg", "name": "Anna Berg", "avatar": {"url": "/uploads/content/anna.webp", "width": 400, "height": 400}, "job_title": "Redaktör", "bio": "Anna skriver om kaffe.\nOch om bönor.", "links": [{"kind": "website", "url": "https://anna.se"}, {"kind": "instagram", "url": "https://www.instagram.com/annaberg"}, {"kind": "x", "url": "https://x.com/annaberg"}], "post_count": 1, "translations": [{"locale": "sv", "slug": "anna-berg"}], "created_at": "2026-12-14T10:00:00.000Z", "updated_at": "2026-12-14T12:30:00.000Z"}
+    },
+    "categories": [],
+    "sidebar": null
+  },
   "post": {
     "kind": "post",
     "post": {
@@ -77,6 +101,7 @@
       "blog": { "title": "Journal", "description": null, "show_author": true, "show_reading_time": true, "show_share": true, "posts_per_page": 9, "sidebar_widgets": ["recent"] },
       "preview": false,
       "author_name": "Anna",
+      "author": {"id": "a1", "slug": "anna-berg", "name": "Anna", "avatar": {"url": "/uploads/content/anna.webp", "width": 400, "height": 400}, "job_title": "Redaktör", "bio": "Anna skriver om kaffe.\nOch om bönor.", "links": [{"kind": "website", "url": "https://anna.se"}, {"kind": "instagram", "url": "https://www.instagram.com/annaberg"}, {"kind": "x", "url": "https://x.com/annaberg"}], "post_count": 1, "translations": [{"locale": "sv", "slug": "anna-berg"}], "created_at": "2026-12-14T10:00:00.000Z", "updated_at": "2026-12-14T12:30:00.000Z"},
       "first_image_url": null,
       "body_html": "<h2>Bryggning</h2><p>A</p><figure class=\"ms-product-embed\"><a href=\"product:00000000-0000-4000-8000-000000000002\">Mugg</a></figure><h3>Vatten</h3><p>B</p><h2>Bönor</h2><p>C</p>",
       "meta_title": null,

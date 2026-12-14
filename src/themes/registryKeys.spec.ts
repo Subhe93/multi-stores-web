@@ -150,7 +150,7 @@ describe('section registry against the recording', () => {
     const listing = minimalTheme.sections['blog-listing'];
     expect(listing.schema.id).toBe('blog-listing');
     expect(listing.schema.category).toBe('content');
-    expect(listing.schema.pageTypes).toEqual(['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+    expect(listing.schema.pageTypes).toEqual(['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']);
     expect(listing.schema.requiresApp).toBe('blog');
     expect(listing.schema.translatable).toEqual([]);
     expect(listing.needsBuilderPreview).toBe(true);
@@ -168,7 +168,12 @@ describe('section registry against the recording', () => {
     expect(article.schema.translatable).toEqual([]);
     expect(article.needsBuilderPreview).toBe(true);
     expect(article.defaultSettings).toEqual(BLOG_ARTICLE_DEFAULT_SETTINGS);
-    expect(article.schema.schema.map((f) => f.key)).toEqual(Object.keys(BLOG_ARTICLE_DEFAULT_SETTINGS));
+    // M186: `show_author_box` sits after `show_author` in the field list but is
+    // the LAST key of the defaults (the M185 key order stays a prefix).
+    expect([...article.schema.schema.map((f) => f.key)].sort()).toEqual(Object.keys(BLOG_ARTICLE_DEFAULT_SETTINGS).sort());
+    expect(Object.keys(BLOG_ARTICLE_DEFAULT_SETTINGS).at(-1)).toBe('show_author_box');
+    const fieldKeys = article.schema.schema.map((f) => f.key);
+    expect(fieldKeys.indexOf('show_author_box')).toBe(fieldKeys.indexOf('show_author') + 1);
     for (const f of article.schema.schema) expect(f.defaultValue, f.key).toEqual((BLOG_ARTICLE_DEFAULT_SETTINGS as Record<string, unknown>)[f.key]);
   });
 });

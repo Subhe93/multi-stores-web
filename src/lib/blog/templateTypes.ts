@@ -8,8 +8,24 @@ import type { BlogBodySegment } from './body';
 import type { BlogMeta, BlogSidebarData, PostNavLink, PublicCategory, PublicPost, PublicPostCard, PublicPostList, TermRef } from './types';
 import type { PickedProduct } from '@/themes/creative/data/pickedProducts';
 
-export type BlogTemplateType = 'BLOG_INDEX_TEMPLATE' | 'BLOG_POST_TEMPLATE' | 'BLOG_CATEGORY_TEMPLATE' | 'BLOG_TAG_TEMPLATE';
-export type BlogListingMode = 'index' | 'search' | 'category' | 'tag';
+export type BlogTemplateType = 'BLOG_INDEX_TEMPLATE' | 'BLOG_POST_TEMPLATE' | 'BLOG_CATEGORY_TEMPLATE' | 'BLOG_TAG_TEMPLATE' | 'BLOG_AUTHOR_TEMPLATE';
+export type BlogListingMode = 'index' | 'search' | 'category' | 'tag' | 'author';
+
+/** M186: profile link kinds of an author (display order of the API). */
+export type BlogAuthorLinkKind = 'website' | 'instagram' | 'linkedin' | 'x' | 'facebook' | 'tiktok' | 'youtube';
+
+/** M186 6.3: an author as the blog components render it. */
+export interface BlogAuthorView {
+  name: string;
+  /** Localized author page link; null for an M184 typed name or when the author has no public post in the locale. */
+  href: string | null;
+  /** Stored path; rendered through resolveMediaUrl / the store image component. */
+  avatar: { url: string; width: number | null; height: number | null } | null;
+  jobTitle: string | null;
+  bio: string | null;
+  links: { kind: BlogAuthorLinkKind; url: string }[];
+  postCount: number;
+}
 
 /** One visible breadcrumb item; the last one has no href. */
 export interface BlogCrumbLink {
@@ -32,7 +48,7 @@ export interface BlogListingContext {
   /** Link prefix of the request ('' / '/ar' / '/de-at'). */
   lp: string;
   blog: BlogMeta;
-  /** Category / tag archives; null on index and search. */
+  /** Category / tag / author archives; null on index and search (author: description = bio). */
   term: { id: string; slug: string; name: string; description: string | null } | null;
   /** Visible breadcrumb: archives = Home, Blog, ancestors..., term (no href); [] on index and search. */
   breadcrumb: BlogCrumbLink[];
@@ -48,6 +64,8 @@ export interface BlogListingContext {
   search: string;
   /** Null when no widget or the sidebar read failed. */
   sidebar: BlogSidebarData | null;
+  /** M186: the author of an author archive (mode 'author' only), else null. */
+  author: BlogAuthorView | null;
   /** True only in the builder preview (sample data). */
   sample?: boolean;
 }
@@ -81,6 +99,8 @@ export interface BlogPostContext {
   };
   /** Author name, else the store brand name (D16 of M184). */
   byline: string;
+  /** M186: author entity, or a typed name (href null); null = the store. */
+  author: BlogAuthorView | null;
   /** Home, Blog, category ancestors, category, post title (no href). */
   breadcrumb: BlogCrumbLink[];
   /** Body split at product embeds, links resolved + localized, h2/h3 carry ids. */
@@ -109,6 +129,6 @@ export type BlogCardProduct = PickedProduct & { id: string; taxRateBp: number | 
  * dashboard mirrors this type in `src/lib/previewBlogSample.ts`.
  */
 export type BlogPreviewSample =
-  | { kind: 'listing'; mode: 'index' | 'category' | 'tag'; list: PublicPostList; categories: PublicCategory[]; sidebar: BlogSidebarData | null }
+  | { kind: 'listing'; mode: 'index' | 'category' | 'tag' | 'author'; list: PublicPostList; categories: PublicCategory[]; sidebar: BlogSidebarData | null }
   | { kind: 'post'; post: PublicPost; sidebar: BlogSidebarData | null; products?: Record<string, unknown> }
   | { kind: 'empty' };

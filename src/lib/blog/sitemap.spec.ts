@@ -44,7 +44,22 @@ describe('blogSitemapEntries', () => {
 
   it('empty data', () => {
     const g = blogSitemapEntries({ storeSlug: 'anna', store, roots, data: { index_locales: [], index_lastmod: null, posts: [], categories: [], tags: [] } as never });
-    expect(g).toEqual({ index: [], posts: [], categories: [], tags: [] });
+    expect(g).toEqual({ index: [], posts: [], authors: [], categories: [], tags: [] });
+  });
+
+  it('M186: author entries with the one slug per locale; an older API without authors gives none', () => {
+    const g = blogSitemapEntries({
+      storeSlug: 'anna',
+      store,
+      roots,
+      data: { ...data, authors: [{ id: 'a1', slugs: { sv: 'anna-berg', en: 'anna-berg' }, lastmod: '2026-12-14T12:30:00Z' }] } as never,
+    });
+    expect(g.authors).toHaveLength(2);
+    expect(g.authors![0]).toContain('<loc>https://anna.se/blog/author/anna-berg</loc>');
+    expect(g.authors![1]).toContain('<loc>https://anna.se/en/blog/author/anna-berg</loc>');
+    expect(g.authors![0]).toContain('<lastmod>2026-12-14T12:30:00.000Z</lastmod>');
+    expect(g.authors![0]).toContain('hreflang="en" href="https://anna.se/en/blog/author/anna-berg"');
+    expect(blogSitemapEntries({ storeSlug: 'anna', store, roots, data: data as never }).authors).toEqual([]);
   });
 });
 
@@ -54,5 +69,11 @@ describe('fitBlogEntries', () => {
     expect(fitBlogEntries(groups, SITEMAP_URL_LIMIT - 4)).toEqual({ entries: ['i', 'p1', 'p2', 'c1'], dropped: 2 });
     expect(fitBlogEntries(groups, 0)).toEqual({ entries: ['i', 'p1', 'p2', 'c1', 't1', 't2'], dropped: 0 });
     expect(fitBlogEntries(groups, SITEMAP_URL_LIMIT + 5).entries).toEqual([]);
+  });
+
+  it('M186: order index, posts, authors, categories, tags (authors dropped after categories)', () => {
+    const groups = { index: ['i'], posts: ['p1'], authors: ['a1', 'a2'], categories: ['c1'], tags: ['t1'] };
+    expect(fitBlogEntries(groups, 0).entries).toEqual(['i', 'p1', 'a1', 'a2', 'c1', 't1']);
+    expect(fitBlogEntries(groups, SITEMAP_URL_LIMIT - 3)).toEqual({ entries: ['i', 'p1', 'a1'], dropped: 3 });
   });
 });

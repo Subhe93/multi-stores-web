@@ -255,6 +255,7 @@ export function blogPostsQuery(params: BlogPostsParams): string {
   q.set('locale', params.locale);
   if (params.category) q.set('category', params.category);
   if (params.tag) q.set('tag', params.tag);
+  if (params.author) q.set('author', params.author);
   if (params.s) q.set('s', params.s);
   if (params.page && params.page > 1) q.set('page', String(params.page));
   if (params.limit) q.set('limit', String(params.limit));
@@ -487,7 +488,7 @@ export const storefront = {
   // M185: published blog template of the store (index, post, category or
   // tag page); null while none is published (the blog routes then render
   // their built-in page).
-  getPublishedBlogTemplate: async (slug: string, kind: 'index' | 'post' | 'category' | 'tag') =>
+  getPublishedBlogTemplate: async (slug: string, kind: 'index' | 'post' | 'category' | 'tag' | 'author') =>
     api(`/storefront/${slug}/v2/blog-${kind}-template`, await storefrontOpts(slug)),
 
   // Store-wide chrome. Null when the creator hasn't published the HEADER /

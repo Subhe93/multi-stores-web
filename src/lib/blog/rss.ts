@@ -51,6 +51,8 @@ export interface RssItem {
   categories: string[];
   /** Absolute cover URL. */
   image?: string | null;
+  /** M186: author name (`<dc:creator>`), else the store brand name. */
+  creator?: string | null;
 }
 
 export interface RssChannel {
@@ -76,6 +78,7 @@ export function buildBlogRss(channel: RssChannel): string {
       `      <title>${xmlEscape(it.title)}</title>`,
       `      <link>${xmlEscape(it.link)}</link>`,
       `      <guid isPermaLink="true">${xmlEscape(it.link)}</guid>`,
+      ...(it.creator?.trim() ? [`      <dc:creator>${xmlEscape(it.creator.trim())}</dc:creator>`] : []),
       ...(pub ? [`      <pubDate>${pub}</pubDate>`] : []),
       ...(it.description ? [`      <description>${xmlEscape(it.description)}</description>`] : []),
       ...it.categories.filter(Boolean).map((c) => `      <category>${xmlEscape(c)}</category>`),
@@ -87,7 +90,7 @@ export function buildBlogRss(channel: RssChannel): string {
   });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
     '  <channel>',
     `    <title>${xmlEscape(channel.title)}</title>`,
     `    <link>${xmlEscape(channel.link)}</link>`,

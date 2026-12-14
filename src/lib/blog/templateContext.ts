@@ -9,9 +9,10 @@ import { buildListingPager, type ListingPagerModel } from '@/lib/listingPagePara
 import { toPickedProduct, type PickedSourceRow } from '@/themes/creative/data/pickedProducts';
 import type { SectionInstance, SectionRenderProps } from '@/themes/types';
 import { blogCardProductIds, blogEmbedIds, splitBlogBody, withCardSlots, type BlogBodySegment } from './body';
-import { blogCategoryPath, blogHref, blogTagPath, BLOG_PATH } from './paths';
-import type { BlogMeta, BlogSidebarData, PublicCategory, PublicPost, PublicPostList, PublicTerm } from './types';
+import { blogAuthorPath, blogCategoryPath, blogHref, blogTagPath, BLOG_PATH } from './paths';
+import type { BlogMeta, BlogSidebarData, PublicAuthor, PublicCategory, PublicPost, PublicPostList, PublicTerm } from './types';
 import type {
+  BlogAuthorView,
   BlogCardProduct,
   BlogChip,
   BlogCrumbLink,
@@ -32,6 +33,7 @@ export const BLOG_TEMPLATE_TYPES: readonly BlogTemplateType[] = [
   'BLOG_POST_TEMPLATE',
   'BLOG_CATEGORY_TEMPLATE',
   'BLOG_TAG_TEMPLATE',
+  'BLOG_AUTHOR_TEMPLATE',
 ];
 
 export function isBlogTemplateType(value: unknown): value is BlogTemplateType {
@@ -62,13 +64,45 @@ function archiveCrumbs(lp: string, labels: BlogContextLabels, ancestors: readonl
   ];
 }
 
+// ── Authors (M186) ────────────────────────────────────────────────────────
+
+/**
+ * An author entity of the API as the components render it. `linkable` =
+ * the author page exists in the locale of the links (`lp`); else href null.
+ */
+export function blogAuthorView(author: PublicAuthor, lp: string, linkable: boolean): BlogAuthorView {
+  return {
+    name: author.name,
+    href: linkable && author.slug ? blogHref(lp, blogAuthorPath(author.slug)) : null,
+    avatar: author.avatar?.url ? { url: author.avatar.url, width: author.avatar.width ?? null, height: author.avatar.height ?? null } : null,
+    jobTitle: author.job_title?.trim() || null,
+    bio: author.bio?.trim() || null,
+    links: Array.isArray(author.links) ? author.links.filter((l) => l && l.kind && l.url) : [],
+    postCount: typeof author.post_count === 'number' ? author.post_count : 0,
+  };
+}
+
+/** The author archive head as a term row (description = bio, no ancestors). */
+function authorTermRow(author: PublicAuthor): PublicTerm {
+  return {
+    id: author.id,
+    slug: author.slug,
+    name: author.name,
+    description: author.bio,
+    meta_title: null,
+    meta_desc: null,
+    translations: author.translations ?? [],
+    ancestors: [],
+  };
+}
+
 // ── Listing ───────────────────────────────────────────────────────────────
 
 export interface BlogListingInput {
   mode: BlogListingMode;
   locale: string;
   lp: string;
-  list: Pick<PublicPostList, 'blog' | 'sticky' | 'items' | 'total' | 'category' | 'tag'>;
+  list: Pick<PublicPostList, 'blog' | 'sticky' | 'items' | 'total' | 'category' | 'tag' | 'author'>;
   /** Categories of the store (index page 1 chips, category children). */
   categories: readonly PublicCategory[];
   page: number;
@@ -79,10 +113,12 @@ export interface BlogListingInput {
   sample?: boolean;
 }
 
-/** Context of the index, search, category and tag pages. */
+/** Context of the index, search, category, tag and author pages. */
 export function blogListingContext(input: BlogListingInput): BlogListingContext {
   const { mode, lp, page, list, labels } = input;
-  const termRow: PublicTerm | null = mode === 'category' ? list.category : mode === 'tag' ? list.tag : null;
+  const authorRow = mode === 'author' ? (list.author ?? null) : null;
+  const termRow: PublicTerm | null =
+    mode === 'category' ? list.category : mode === 'tag' ? list.tag : authorRow ? authorTermRow(authorRow) : null;
   const term = termRow ? { id: termRow.id, slug: termRow.slug, name: termRow.name, description: termRow.description } : null;
   const breadcrumb: BlogCrumbLink[] = termRow ? [...archiveCrumbs(lp, labels, termRow.ancestors ?? []), { name: termRow.name }] : [];
   let chips: BlogChip[] = [];
@@ -115,6 +151,8 @@ export function blogListingContext(input: BlogListingInput): BlogListingContext 
     chips,
     search: mode === 'search' ? input.search : '',
     sidebar: input.sidebar,
+    // The archive exists in this locale (the API answered it), so the link is live.
+    author: authorRow ? blogAuthorView(authorRow, lp, true) : null,
     ...(input.sample ? { sample: true } : null),
   };
 }
@@ -133,7 +171,23 @@ export interface BlogPostInput {
   sidebar: BlogSidebarData | null;
   storeProgressBar: boolean;
   labels: Pick<BlogContextLabels, 'home' | 'blogTitle'>;
+  /**
+   * M186: locale of the request links (`lp`). The author link is built only
+   * when it equals the post locale (a fallback-locale render could link an
+   * author page that 404s). Undefined = the post locale (builder preview).
+   */
+  requestLocale?: string;
   sample?: boolean;
+}
+
+/** M186: the author of a post: entity (href when its page exists in the link locale), typed name, or null. */
+export function blogPostAuthor(post: Pick<PublicPost, 'author' | 'author_name' | 'locale'>, lp: string, requestLocale?: string): BlogAuthorView | null {
+  if (post.author?.slug && post.author.name) {
+    const linkable = (post.author.post_count ?? 0) > 0 && (requestLocale ?? post.locale) === post.locale;
+    return blogAuthorView(post.author, lp, linkable);
+  }
+  const typed = typeof post.author_name === 'string' ? post.author_name.trim() : '';
+  return typed ? { name: typed, href: null, avatar: null, jobTitle: null, bio: null, links: [], postCount: 0 } : null;
 }
 
 /** Context of one post page. */
@@ -162,6 +216,7 @@ export function blogPostContext(input: BlogPostInput): BlogPostContext {
       next: post.next ?? null,
     },
     byline: input.byline,
+    author: blogPostAuthor(post, lp, input.requestLocale),
     breadcrumb: [...archiveCrumbs(lp, { ...input.labels, allPosts: '' }, ancestors), { name: post.title }],
     segments,
     toc,
@@ -377,7 +432,13 @@ const EMPTY_BLOG: BlogMeta = {
 };
 
 function listingModeOf(type: BlogTemplateType): BlogListingMode {
-  return type === 'BLOG_CATEGORY_TEMPLATE' ? 'category' : type === 'BLOG_TAG_TEMPLATE' ? 'tag' : 'index';
+  return type === 'BLOG_CATEGORY_TEMPLATE'
+    ? 'category'
+    : type === 'BLOG_TAG_TEMPLATE'
+      ? 'tag'
+      : type === 'BLOG_AUTHOR_TEMPLATE'
+        ? 'author'
+        : 'index';
 }
 
 /**
@@ -411,14 +472,36 @@ export function blogPreviewContext(type: BlogTemplateType, sample: unknown, opts
     const list = s.list as unknown;
     if (!isObject(list) || !Array.isArray(list.items) || !isBlogMeta(list.blog)) return undefined;
     const l = list as unknown as PublicPostList;
-    const mode: BlogListingMode = s.mode === 'category' && l.category ? 'category' : s.mode === 'tag' && l.tag ? 'tag' : 'index';
-    const path = mode === 'category' ? blogCategoryPath(l.category!.slug) : mode === 'tag' ? blogTagPath(l.tag!.slug) : BLOG_PATH;
+    const mode: BlogListingMode =
+      s.mode === 'category' && l.category
+        ? 'category'
+        : s.mode === 'tag' && l.tag
+          ? 'tag'
+          : s.mode === 'author' && l.author?.slug
+            ? 'author'
+            : 'index';
+    const path =
+      mode === 'category'
+        ? blogCategoryPath(l.category!.slug)
+        : mode === 'tag'
+          ? blogTagPath(l.tag!.slug)
+          : mode === 'author'
+            ? blogAuthorPath(l.author!.slug)
+            : BLOG_PATH;
     const pager = buildListingPager({ path: blogHref('', path), query: '' }, 1, 1, Math.max(1, Number(l.total_pages) || 1));
     return blogListingContext({
       mode,
       locale: typeof l.locale === 'string' ? l.locale : opts.locale,
       lp: '',
-      list: { blog: l.blog, sticky: Array.isArray(l.sticky) ? l.sticky : [], items: l.items, total: Number(l.total) || 0, category: l.category ?? null, tag: l.tag ?? null },
+      list: {
+        blog: l.blog,
+        sticky: Array.isArray(l.sticky) ? l.sticky : [],
+        items: l.items,
+        total: Number(l.total) || 0,
+        category: l.category ?? null,
+        tag: l.tag ?? null,
+        author: isObject(l.author) ? l.author : null,
+      },
       categories: Array.isArray(s.categories) ? s.categories : [],
       page: 1,
       pager,
@@ -457,8 +540,11 @@ export function blogPreviewContext(type: BlogTemplateType, sample: unknown, opts
         products: Array.isArray(p.products) ? p.products : [],
       },
       lp: '',
-      // Same rule as the live route: the author, else the store's brand name.
-      byline: (typeof p.author_name === 'string' && p.author_name.trim()) || (opts.storeName ?? '').trim(),
+      // Same rule as the live route: the author entity, the typed name, else the store's brand name.
+      byline:
+        (isObject(p.author) && typeof p.author.name === 'string' && p.author.slug && p.author.name.trim()) ||
+        (typeof p.author_name === 'string' && p.author_name.trim()) ||
+        (opts.storeName ?? '').trim(),
       segments: withCardSlots(raw, new Set(cardIds)),
       products,
       currency: opts.currency || 'EUR',

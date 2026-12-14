@@ -30,6 +30,9 @@ describe('blogPostsQuery', () => {
       blogPostsQuery({ exclude: 'a,b', sticky: true, featured: true, limit: 6, page: 2, s: 'röd & blå', tag: 't', category: 'c', locale: 'sv' }),
     ).toBe('locale=sv&category=c&tag=t&s=r%C3%B6d+%26+bl%C3%A5&page=2&limit=6&featured=1&sticky=1&exclude=a%2Cb');
     expect(blogPostsQuery({ locale: 'en', page: 1, featured: false, sticky: false })).toBe('locale=en');
+    // M186: `author` right after `tag`.
+    expect(blogPostsQuery({ page: 2, author: 'anna-berg', locale: 'sv' })).toBe('locale=sv&author=anna-berg&page=2');
+    expect(blogPostsQuery({ author: 'åsa', tag: 't', locale: 'sv' })).toBe('locale=sv&tag=t&author=%C3%A5sa');
   });
 });
 
@@ -80,7 +83,7 @@ describe('published blog templates (M185)', () => {
   it('one public read per kind, under the store tag', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     try {
-      for (const kind of ['index', 'post', 'category', 'tag'] as const) await storefront.getPublishedBlogTemplate('anna', kind);
+      for (const kind of ['index', 'post', 'category', 'tag', 'author'] as const) await storefront.getPublishedBlogTemplate('anna', kind);
     } finally {
       vi.unstubAllEnvs();
     }
@@ -90,6 +93,7 @@ describe('published blog templates (M185)', () => {
       '/anna/v2/blog-post-template',
       '/anna/v2/blog-category-template',
       '/anna/v2/blog-tag-template',
+      '/anna/v2/blog-author-template',
     ]);
     for (const c of reads) expect(c.init.next?.tags?.length).toBeGreaterThan(0);
   });

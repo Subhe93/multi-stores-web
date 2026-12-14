@@ -7,6 +7,7 @@ import { normalizeCheckoutSettings } from '@/lib/checkoutSettings';
 import { focusedStorefront } from '@/lib/focusedStorefront';
 import { requestMarketRef, requestNoindex, requestPathPrefix } from '@/lib/market';
 import { buildStoreOrigin, storeLocalePath } from '@/lib/storeUrl';
+import { storeBrandName } from '@/lib/storeBrand';
 import { storeLocales } from '@/i18n/config';
 import { isLocaleNotServed } from '@/lib/storeLocales';
 import { blogLocalePrefix, blogPostPath, BLOG_FEED_PATH, BLOG_PATH } from '@/lib/blog/paths';
@@ -92,6 +93,8 @@ export async function GET(req: Request, ctx: RouteCtx): Promise<Response> {
     description: p.excerpt,
     categories: p.category ? [p.category.name] : [],
     image: p.cover?.url ? resolveMediaUrl(p.cover.url) : null,
+    // M186: the author (entity or typed name), else the store.
+    creator: p.author?.name?.trim() || storeBrandName(store) || storeName,
   }));
 
   const xml = buildBlogRss({

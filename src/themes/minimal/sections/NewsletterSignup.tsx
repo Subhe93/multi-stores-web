@@ -26,6 +26,7 @@ export const newsletterSignupSection: SectionDefinition = {
       'BLOG_POST_TEMPLATE',
       'BLOG_CATEGORY_TEMPLATE',
       'BLOG_TAG_TEMPLATE',
+      'BLOG_AUTHOR_TEMPLATE',
       'FOOTER',
     ],
     translatable: ['heading', 'subheading', 'placeholder', 'button_label', 'success_message'],

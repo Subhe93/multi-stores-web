@@ -52,6 +52,19 @@ describe('buildBlogRss', () => {
     expect(xml).not.toContain('<description></description>');
   });
 
+  it('M186: dc namespace and an escaped dc:creator after the guid; none when empty', () => {
+    const xml = buildBlogRss({
+      ...channel,
+      items: [
+        { ...channel.items[0], creator: ' Anna & <Berg> ' },
+        { ...channel.items[1], creator: '' },
+      ],
+    });
+    expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">');
+    expect(xml).toContain('<guid isPermaLink="true">https://anna.se/blog/old</guid>\n      <dc:creator>Anna &amp; &lt;Berg&gt;</dc:creator>');
+    expect(xml.match(/<dc:creator>/g)).toHaveLength(1);
+  });
+
   it('empty channel has no lastBuildDate and no items', () => {
     const xml = buildBlogRss({ ...channel, items: [] });
     expect(xml).not.toContain('<item>');

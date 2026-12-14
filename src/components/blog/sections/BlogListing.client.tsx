@@ -2,7 +2,7 @@
 
 // `blog-listing` magic section (M185, plans/blog/M185-BLOG-TEMPLATES-DESIGN.md
 // 4.1, 5.1, 5.2): the core of the blog index, the search results and the
-// category / tag archives, rendered from the `blog` context of the route (or
+// category / tag archives (M186: and the author archive), rendered from the `blog` context of the route (or
 // of the builder preview). The routes render this same component without a
 // published template (built-in page, default settings), so both branches
 // give the same markup. The only <h1> of the page lives here. No entrance
@@ -27,6 +27,7 @@ import { BlogPagination } from '../BlogPagination';
 import { BlogSidebar } from '../BlogSidebar';
 import { BlogBreadcrumb } from '../BlogBreadcrumb';
 import { BlogSearchForm } from '../BlogSearchForm';
+import { BlogAuthorAvatar, BlogAuthorLinks } from '../BlogAuthorBox';
 import { cx, ui } from '../ui';
 import { BlogPreviewPlaceholder } from './BlogPreviewPlaceholder';
 import { useBlogLabels } from './useBlogLabels';
@@ -70,10 +71,12 @@ function headingOf(ctx: BlogListingContext, labels: Labels): string {
 function HeaderParts({ ctx, s, labels, hidden }: { ctx: BlogListingContext; s: BlogListingSettings; labels: Labels; hidden: boolean }) {
   const { t } = labels;
   const center = s.header_align === 'center';
-  const kicker = ctx.mode === 'category' ? t('category') : ctx.mode === 'tag' ? t('tag') : '';
+  const kicker = ctx.mode === 'category' ? t('category') : ctx.mode === 'tag' ? t('tag') : ctx.mode === 'author' ? t('author') : '';
   const description =
     ctx.page === 1 && s.show_description && !hidden ? (ctx.term ? ctx.term.description : ctx.mode === 'index' ? ctx.blog.description : null) : null;
-  const showCrumbs = s.show_breadcrumb && ctx.breadcrumb.length > 0 && (ctx.mode === 'category' || ctx.mode === 'tag');
+  const showCrumbs = s.show_breadcrumb && ctx.breadcrumb.length > 0 && (ctx.mode === 'category' || ctx.mode === 'tag' || ctx.mode === 'author');
+  // M186: the author header (avatar beside the h1, job title, links, count).
+  const author = ctx.mode === 'author' && !hidden ? ctx.author : null;
   const showChips = s.show_chips && ctx.chips.length > 0 && (ctx.mode === 'index' || ctx.mode === 'category');
   return (
     <>
@@ -81,7 +84,17 @@ function HeaderParts({ ctx, s, labels, hidden }: { ctx: BlogListingContext; s: B
         <BlogBreadcrumb label={t('breadcrumb')} items={ctx.breadcrumb} className={cx('mb-5', center && '[&_ol]:justify-center')} />
       )}
       {kicker && !hidden && <p className={cx('mb-3 text-xs font-semibold uppercase tracking-[0.12em]', ui.accentText)}>{kicker}</p>}
-      <h1 className={hidden ? 'sr-only' : 'blog-title blog-title--listing'}>{headingOf(ctx, labels)}</h1>
+      {author ? (
+        <div className={cx('flex gap-5', center ? 'flex-col items-center' : 'items-center')} data-blog-author-head="">
+          <BlogAuthorAvatar author={author} size="lg" />
+          <div className="min-w-0">
+            <h1 className="blog-title blog-title--listing">{headingOf(ctx, labels)}</h1>
+            {author.jobTitle && <p className={cx('mt-2 text-base sm:text-lg', ui.muted)}>{author.jobTitle}</p>}
+          </div>
+        </div>
+      ) : (
+        <h1 className={hidden ? 'sr-only' : 'blog-title blog-title--listing'}>{headingOf(ctx, labels)}</h1>
+      )}
       {description && (
         <p className={cx('mt-4 max-w-[42rem] whitespace-pre-line text-base leading-relaxed sm:text-lg', ui.muted, center && 'mx-auto')}>{description}</p>
       )}
@@ -92,6 +105,24 @@ function HeaderParts({ ctx, s, labels, hidden }: { ctx: BlogListingContext; s: B
           </p>
           <BlogSearchForm lp={ctx.lp} id="results" defaultValue={ctx.search} labels={labels.sidebar} size="lg" />
         </div>
+      )}
+      {author && (
+        <>
+          <BlogAuthorLinks
+            links={author.links}
+            labels={{
+              profiles: t('authorProfiles', { name: author.name }),
+              website: t('authorWebsite'),
+              on: (network) => t('authorOn', { name: author.name, network }),
+            }}
+            className={cx('mt-5', center && 'justify-center')}
+          />
+          {author.postCount > 0 && (
+            <p className={cx('mt-4 text-sm', ui.muted)} data-blog-author-count="">
+              {t('authorPostCount', { count: author.postCount })}
+            </p>
+          )}
+        </>
       )}
       {showChips && <Chips ctx={ctx} label={t('categories')} center={center} />}
     </>
@@ -107,7 +138,7 @@ function EmptyState({ ctx, labels }: { ctx: BlogListingContext; labels: Labels }
         <Newspaper className="h-6 w-6" aria-hidden="true" />
       </span>
       <p className={ui.muted}>{text}</p>
-      {(ctx.mode === 'category' || ctx.mode === 'tag') && (
+      {(ctx.mode === 'category' || ctx.mode === 'tag' || ctx.mode === 'author') && (
         <Link
           href={blogHref(ctx.lp, BLOG_PATH)}
           className={cx('mt-6 inline-flex h-11 items-center border px-5 text-sm font-medium motion-safe:transition-colors', ui.rfull, ui.border, ui.bg, ui.text, ui.hoverSurface, ui.focus)}
