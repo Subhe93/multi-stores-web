@@ -149,6 +149,8 @@ export type LdAuthor =
       bio?: string | null;
       sameAs?: readonly string[];
       postCount?: number;
+      /** False when the author page does not exist in the served locale: no `url` then. */
+      linked?: boolean;
     }
   | { kind: 'typed'; name: string }
   | null;
@@ -163,7 +165,7 @@ export function personLd(a: Extract<LdAuthor, { kind: 'person' }>, ids: BlogLdId
     '@type': 'Person',
     '@id': ids.person(a.slug),
     name: a.name,
-    url: ids.authorUrl(a.slug),
+    ...(a.linked === false ? null : { url: ids.authorUrl(a.slug) }),
     ...(a.image?.url ? { image: ldImage(a.image) } : null),
     ...(a.jobTitle?.trim() ? { jobTitle: a.jobTitle.trim() } : null),
     ...(opts.full && a.bio?.trim() ? { description: a.bio.trim() } : null),
@@ -225,6 +227,7 @@ export interface LdCard {
   slug: string;
   title: string;
   published_at: string;
+  modified_at?: string | null;
   /** Absolute cover URL. */
   image?: string | null;
   author: LdAuthor;
@@ -237,6 +240,7 @@ function nestedPost(card: LdCard, ids: BlogLdIds, org: LdOrg): LdNode {
     url: ids.postUrl(card.slug),
     headline: clipHeadline(card.title),
     datePublished: card.published_at,
+    ...(card.modified_at ? { dateModified: modifiedNotBefore(card.published_at, card.modified_at) } : null),
     author: authorLd(card.author, ids, org, { nested: true }),
     ...(card.image ? { image: card.image } : null),
   };
@@ -442,6 +446,7 @@ export function ldCardOf(card: PublicPostCard, resolve: (url: string) => string)
     slug: card.slug,
     title: card.title,
     published_at: card.published_at,
+    modified_at: card.modified_at ?? null,
     image: card.cover?.url ? resolve(card.cover.url) : null,
     author: ldCardAuthorOf(card.author),
   };

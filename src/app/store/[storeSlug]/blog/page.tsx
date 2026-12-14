@@ -170,15 +170,8 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   const withLd = blogLdAllowed({ storeLive: req.storeLive, previewing, search: Boolean(search) });
   const ld = blogLdContext(req);
   const abs = ld.abs;
-  const indexUrl = blogAlternates({
-    storeSlug,
-    store: req.store,
-    locale: req.locale,
-    locales: list.index_locales,
-    path: BLOG_PATH,
-    pathPrefix: req.pathPrefix,
-    noindex: req.noindex,
-  }).canonical;
+  // Same builder as post and archive pages, so one Blog @id has one url.
+  const indexUrl = abs(BLOG_PATH);
   const commonT = await getTranslations({ locale: req.locale, namespace: 'common' });
 
   const ctx = blogListingContext({

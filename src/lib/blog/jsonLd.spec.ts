@@ -218,7 +218,7 @@ describe('post graph', () => {
 describe('index graph', () => {
   const cards = [
     { slug: 'a', title: 'A', published_at: 'd1', image: 'https://x/a.jpg', author: PERSON },
-    { slug: 'b', title: 'B', published_at: 'd2', image: null, author: { kind: 'typed', name: 'Sara' } as LdAuthor },
+    { slug: 'b', title: 'B', published_at: '2026-12-01T09:00:00.000Z', modified_at: '2026-12-05T09:00:00.000Z', image: null, author: { kind: 'typed', name: 'Sara' } as LdAuthor },
     { slug: 'c', title: 'C', published_at: 'd3', author: null },
   ];
 
@@ -239,6 +239,8 @@ describe('index graph', () => {
       image: 'https://x/a.jpg',
     });
     expect(posts[1].author).toEqual({ '@type': 'Person', name: 'Sara' });
+    expect(posts[1].dateModified).toBe('2026-12-05T09:00:00.000Z');
+    expect('dateModified' in posts[0]).toBe(false);
     expect('image' in posts[1]).toBe(false);
     expect(posts[2].author).toEqual({ '@type': 'Organization', '@id': `${ORIGIN}/#organization`, name: 'Anna Design' });
     expect(crumbs['@id']).toBe(`${ORIGIN}/en/blog#breadcrumb`);

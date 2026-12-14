@@ -35,6 +35,7 @@ import { localizeBodyLinks } from '@/lib/blog/localizeBodyLinks';
 import { blogLdAllowed, buildBlogPostGraph, ldAuthorOf, type LdAuthor, type LdImageInput } from '@/lib/blog/jsonLd';
 import type { PublicPost } from '@/lib/blog/types';
 import { blogPostContext, blogTemplateSections, BLOG_ARTICLE_SECTION_KEY } from '@/lib/blog/templateContext';
+import { effectiveBlogToggles, readBlogArticleSettings } from '@/lib/blog/templateSettings';
 import { blogTemplateNode, type PublishedBlogTemplate } from '@/lib/blog/templateRender.server';
 import { readCreative } from '@/themes/creative/creativeAttrs';
 import type { ThemeCustomizations } from '@/themes/types';
@@ -249,8 +250,22 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
   const fallbackImage = ogFallbackImage(req.store, resolveMediaUrl);
   const ldImageOf: LdImageInput | null = image ? image : fallbackImage ? { url: fallbackImage } : null;
   const typed = post.author_name?.trim();
-  const ldAuthor: LdAuthor = ldAuthorOf(entity, resolveMediaUrl) ?? (typed ? { kind: 'typed', name: typed } : null);
   const sections = blogTemplateSections(template?.snapshot?.sections, BLOG_ARTICLE_SECTION_KEY);
+  // JSON-LD describes what the page shows: with the byline hidden (blog or
+  // section toggle) the author is only a name; the Person url is set only
+  // when the byline would link (the author page exists in this locale).
+  const articleSettings = readBlogArticleSettings(sections?.find((s) => s.section_key === BLOG_ARTICLE_SECTION_KEY)?.settings);
+  const authorShown = effectiveBlogToggles(blog, articleSettings).author;
+  const entityLd = ldAuthorOf(entity, resolveMediaUrl);
+  const ldAuthor: LdAuthor = !authorShown
+    ? entity?.name || typed
+      ? { kind: 'typed', name: (entity?.name || typed) as string }
+      : null
+    : entityLd
+      ? { ...entityLd, linked: ctx.author?.href != null }
+      : typed
+        ? { kind: 'typed', name: typed }
+        : null;
   const body = await blogTemplateNode({
     req,
     ctx,
@@ -283,7 +298,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
                   postSlug: post.slug,
                   canonical,
                   headline: post.title,
-                  description: collapseWhitespace(post.meta_desc) || post.excerpt || null,
+                  description: collapseWhitespace(post.meta_desc) || collapseWhitespace(post.excerpt) || null,
                   image: ldImageOf,
                   datePublished: post.published_at,
                   dateModified: post.modified_at,

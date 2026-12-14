@@ -401,5 +401,25 @@ describe('M186 blog post authors and structured data', () => {
     expect(html).not.toContain('rel="author"');
     expect(html).not.toContain('data-blog-author-box');
     expect(html).toContain('Anna Berg');
+    // JSON-LD follows the byline: the Person has no url to a missing page.
+    const person = graphOf(html)['@graph'][0]!.author as Record<string, unknown>;
+    expect(person['@type']).toBe('Person');
+    expect(person.name).toBe('Anna Berg');
+    expect(person).not.toHaveProperty('url');
+  });
+
+  it('byline hidden (blog or section toggle): JSON-LD author is only a name', async () => {
+    state.post = { ...POST, author: AUTHOR, blog: { ...POST.blog, show_author: false } };
+    let author = graphOf(await render())['@graph'][0]!.author as Record<string, unknown>;
+    expect(author).toEqual({ '@type': 'Person', name: 'Anna Berg' });
+    state.post = { ...POST, author: AUTHOR };
+    state.template = { snapshot: { sections: [articleSection({ show_author: false })] } };
+    author = graphOf(await render())['@graph'][0]!.author as Record<string, unknown>;
+    expect(author).toEqual({ '@type': 'Person', name: 'Anna Berg' });
+  });
+
+  it('a multi-line excerpt reaches JSON-LD description with collapsed whitespace', async () => {
+    state.post = { ...POST, meta_desc: null, excerpt: 'Rad ett\n\n  rad två' };
+    expect(graphOf(await render())['@graph'][0]!.description).toBe('Rad ett rad två');
   });
 });
