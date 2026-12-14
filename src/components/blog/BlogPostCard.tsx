@@ -138,7 +138,7 @@ export function BlogPostCard({
     >
       {image}
       {/* Without a cover the hero text runs full width on a readable measure. */}
-      <div className={cx('flex min-w-0 flex-col gap-2', !hero && !list && (cover || placeholder) && 'mt-4', hero && (cover ? 'md:col-span-5' : 'max-w-[48rem]'))}>
+      <div className={cx('flex min-w-0 flex-col gap-2', !hero && !list && (cover || placeholder) && 'mt-4', hero && '@container', hero && (cover ? 'md:col-span-5' : 'max-w-[48rem]'))}>
         {hero && labels.featured && (
           <p>
             <span className={cx('inline-flex px-3 py-1 text-xs font-semibold uppercase tracking-wide', ui.rfull, ui.primaryBg, ui.onPrimary)} data-on-primary="">
