@@ -1,0 +1,104 @@
+{
+  "listingIndex": {
+    "kind": "listing",
+    "mode": "index",
+    "list": {
+      "blog": { "title": "Journal", "description": "Stories from the studio", "show_author": true, "show_reading_time": true, "show_share": true, "posts_per_page": 9, "sidebar_widgets": ["search", "recent", "categories", "tags"] },
+      "locale": "sv",
+      "fallback_locale": "sv",
+      "index_locales": ["sv"],
+      "sticky": [
+        { "id": "p0", "locale": "sv", "slug": "utvald", "title": "Utvald", "excerpt": "Det bästa", "cover": { "url": "/uploads/a.jpg", "alt": null }, "published_at": "2026-12-01T10:00:00.000Z", "modified_at": "2026-12-01T10:00:00.000Z", "reading_minutes": 4, "is_featured": true, "category": { "slug": "nyheter", "name": "Nyheter" } }
+      ],
+      "items": [
+        { "id": "p1", "locale": "sv", "slug": "forsta", "title": "Första", "excerpt": "Kort", "cover": null, "published_at": "2026-11-20T10:00:00.000Z", "modified_at": "2026-11-20T10:00:00.000Z", "reading_minutes": 2, "is_featured": false, "category": null }
+      ],
+      "page": 1,
+      "limit": 9,
+      "total": 1,
+      "total_pages": 1,
+      "category": null,
+      "tag": null,
+      "search": null
+    },
+    "categories": [
+      { "id": "c1", "slug": "nyheter", "name": "Nyheter", "parent_id": null, "depth": 1, "post_count": 2, "translations": [{ "locale": "sv", "slug": "nyheter" }] },
+      { "id": "c2", "slug": "kaffe", "name": "Kaffe", "parent_id": "c1", "depth": 2, "post_count": 1, "translations": [{ "locale": "sv", "slug": "kaffe" }] }
+    ],
+    "sidebar": {
+      "widgets": ["search", "recent", "categories", "tags"],
+      "recent": [{ "slug": "forsta", "title": "Första", "cover": null, "published_at": "2026-11-20T10:00:00.000Z" }],
+      "categories": [{ "id": "c1", "slug": "nyheter", "name": "Nyheter", "parent_id": null, "depth": 1, "post_count": 2 }],
+      "tags": [{ "slug": "rod", "name": "Röd", "post_count": 3 }]
+    }
+  },
+  "listingCategory": {
+    "kind": "listing",
+    "mode": "category",
+    "list": {
+      "blog": { "title": null, "description": null, "show_author": true, "show_reading_time": true, "show_share": true, "posts_per_page": 9, "sidebar_widgets": [] },
+      "locale": "sv",
+      "fallback_locale": "sv",
+      "index_locales": ["sv"],
+      "sticky": [],
+      "items": [
+        { "id": "p1", "locale": "sv", "slug": "forsta", "title": "Första", "excerpt": "Kort", "cover": null, "published_at": "2026-11-20T10:00:00.000Z", "modified_at": "2026-11-20T10:00:00.000Z", "reading_minutes": 2, "is_featured": false, "category": { "slug": "kaffe", "name": "Kaffe" } }
+      ],
+      "page": 1,
+      "limit": 9,
+      "total": 1,
+      "total_pages": 1,
+      "category": { "id": "c2", "slug": "kaffe", "name": "Kaffe", "description": "Allt om kaffe", "meta_title": null, "meta_desc": null, "translations": [{ "locale": "sv", "slug": "kaffe" }], "ancestors": [{ "slug": "nyheter", "name": "Nyheter" }] },
+      "tag": null,
+      "search": null
+    },
+    "categories": [
+      { "id": "c1", "slug": "nyheter", "name": "Nyheter", "parent_id": null, "depth": 1, "post_count": 2, "translations": [{ "locale": "sv", "slug": "nyheter" }] },
+      { "id": "c2", "slug": "kaffe", "name": "Kaffe", "parent_id": "c1", "depth": 2, "post_count": 1, "translations": [{ "locale": "sv", "slug": "kaffe" }] },
+      { "id": "c3", "slug": "bonor", "name": "Bönor", "parent_id": "c2", "depth": 3, "post_count": 1, "translations": [{ "locale": "sv", "slug": "bonor" }] }
+    ],
+    "sidebar": null
+  },
+  "post": {
+    "kind": "post",
+    "post": {
+      "id": "p1",
+      "locale": "sv",
+      "requested_locale": "sv",
+      "slug": "forsta",
+      "title": "Första",
+      "excerpt": "Kort",
+      "cover": { "url": "/uploads/a.jpg", "alt": "Omslag" },
+      "published_at": "2026-11-20T10:00:00.000Z",
+      "modified_at": "2026-11-21T10:00:00.000Z",
+      "reading_minutes": 5,
+      "is_featured": false,
+      "category": { "slug": "kaffe", "name": "Kaffe" },
+      "blog": { "title": "Journal", "description": null, "show_author": true, "show_reading_time": true, "show_share": true, "posts_per_page": 9, "sidebar_widgets": ["recent"] },
+      "preview": false,
+      "author_name": "Anna",
+      "first_image_url": null,
+      "body_html": "<h2>Bryggning</h2><p>A</p><figure class=\"ms-product-embed\"><a href=\"product:00000000-0000-4000-8000-000000000002\">Mugg</a></figure><h3>Vatten</h3><p>B</p><h2>Bönor</h2><p>C</p>",
+      "meta_title": null,
+      "meta_desc": null,
+      "category_ancestors": [{ "slug": "nyheter", "name": "Nyheter" }],
+      "tags": [{ "slug": "rod", "name": "Röd" }],
+      "translations": [{ "locale": "sv", "slug": "forsta", "title": "Första" }],
+      "products": [{ "kind": "product", "id": "00000000-0000-4000-8000-000000000001" }],
+      "related_posts": [],
+      "previous": { "slug": "aldre", "title": "Äldre", "cover": null, "published_at": "2026-11-01T10:00:00.000Z" },
+      "next": null
+    },
+    "sidebar": {
+      "widgets": ["recent"],
+      "recent": [{ "slug": "aldre", "title": "Äldre", "cover": { "url": "/uploads/b.jpg", "alt": null }, "published_at": "2026-11-01T10:00:00.000Z" }],
+      "categories": null,
+      "tags": null
+    },
+    "products": {
+      "00000000-0000-4000-8000-000000000001": { "id": "00000000-0000-4000-8000-000000000001", "base_price": 299, "tax_rate_bp": 2500, "translations": [{ "locale": "sv", "title": "Kanna", "slug": "kanna" }], "images": [{ "url": "/uploads/k.jpg", "sort_order": 0 }] },
+      "00000000-0000-4000-8000-000000000002": { "id": "00000000-0000-4000-8000-000000000002", "base_price": 149, "compare_at_price": 199, "translations": [{ "locale": "sv", "title": "Mugg", "slug": "mugg" }] }
+    }
+  },
+  "empty": { "kind": "empty" }
+}

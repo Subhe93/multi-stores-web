@@ -1532,6 +1532,13 @@
     "noResults": "No posts match your search. Try other words.",
     "recentPosts": "Recent posts",
     "tagCloud": "Tags",
-    "tagCount": "{name} ({count, plural, one {# post} other {# posts}})"
+    "tagCount": "{name} ({count, plural, one {# post} other {# posts}})",
+    "toc": "In this article",
+    "previewEmpty": "Your blog posts will appear here.",
+    "previewNoPost": "Publish a blog post to preview this page.",
+    "productPlaceholder": "Product card",
+    "previewFallback": "No visible \"{section}\" section: visitors see the built-in page.",
+    "listingSectionName": "Blog posts list",
+    "articleSectionName": "Blog post"
   }
 }

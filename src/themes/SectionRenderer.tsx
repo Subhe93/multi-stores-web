@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type {
+  BlogTemplateContext,
   LayoutChildNode,
   ListingContext,
   ProductContext,
@@ -47,6 +48,9 @@ const NO_REVEAL_KEYS = new Set([
   'impact-arc',
   'pattern-band',
   'promise-band',
+  // M185: the blog template magic sections (LCP, and they host sticky parts).
+  'blog-listing',
+  'blog-article',
 ]);
 
 // Commerce surfaces: with the store motion style on they get the fast timing.
@@ -74,6 +78,9 @@ interface SectionRendererProps {
   // Same idea for CATALOG_TEMPLATE / COLLECTION_TEMPLATE pages — only the
   // `product-listing` magic section reads it.
   listing?: ListingContext;
+  // M185: the four blog template pages. Forwarded only when set, so every
+  // other render keeps exactly its props; only the blog magic sections read it.
+  blog?: BlogTemplateContext;
   currency?: string;
   // Forwarded only to sections flagged `needsStoreContext` (header, footer,
   // copyright, social icons) so they can render store data without re-fetching.
@@ -112,6 +119,7 @@ interface RenderContext {
   storeSlug: string;
   product?: ProductContext;
   listing?: ListingContext;
+  blog?: BlogTemplateContext;
   currency?: string;
   storeContext?: StoreContext;
   preloaded?: Record<string, unknown>;
@@ -312,6 +320,7 @@ function renderSection(node: RenderableNode, ctx: RenderContext, nested: boolean
         storeSlug={ctx.storeSlug}
         product={ctx.product}
         listing={ctx.listing}
+        {...(ctx.blog ? { blog: ctx.blog } : null)}
         currency={ctx.currency}
         storeContext={def.needsStoreContext ? ctx.storeContext : undefined}
         chrome={ctx.chrome || undefined}
@@ -405,6 +414,7 @@ export function SectionRenderer({
   pathPrefix,
   product,
   listing,
+  blog,
   currency,
   storeContext,
   preloaded,
@@ -430,6 +440,7 @@ export function SectionRenderer({
     storeSlug,
     product,
     listing,
+    blog,
     currency,
     storeContext,
     preloaded,

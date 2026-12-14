@@ -1,14 +1,19 @@
-// Blog sidebar (M184, D21, 6.3): the widgets the owner switched on, in the
-// owner's order, each a <section> with an h2 inside one <aside>. Empty
-// widgets are not rendered; no widget at all renders nothing. Placed after
-// the main column in the DOM (reading order), at the inline end on large
-// screens (logical classes, so RTL mirrors it).
+// Blog sidebar (M184, D21, 6.3; redesigned M185 5.2): the widgets the owner
+// switched on, in the owner's order, each a card <section> with an h2
+// inside one <aside>. Empty widgets are not rendered; no widget at all
+// renders nothing. Recent posts carry a thumbnail and the date when the API
+// sends them; tags are chips. Placed after the main column in the DOM
+// (reading order); its side on large screens is the caller's grid.
 
 import Link from 'next/link';
+import { resolveMediaUrl } from '@/lib/api';
+import { StoreImage } from '@/components/StoreImage';
 import { blogCategoryPath, blogHref, blogPostPath, blogTagPath } from '@/lib/blog/paths';
-import { buildTagCloud, TAG_CLOUD_CLASSES } from '@/lib/blog/tagCloud';
+import { buildTagCloud } from '@/lib/blog/tagCloud';
 import type { BlogSidebarCategory, BlogSidebarData, BlogWidget } from '@/lib/blog/types';
 import { BlogSearchForm } from './BlogSearchForm';
+import { formatBlogDate } from './format';
+import { cx, ui } from './ui';
 
 export interface BlogSidebarLabels {
   sidebar: string;
@@ -41,15 +46,29 @@ export function categoryTree(list: readonly BlogSidebarCategory[]): CategoryNode
   return roots;
 }
 
+/** Chip of a tag (sidebar cloud and post tags). */
+export const BLOG_TAG_CHIP_CLASS = cx(
+  'inline-flex h-9 items-center gap-0.5 border px-3 text-sm motion-safe:transition-colors',
+  ui.rfull,
+  ui.border,
+  ui.text,
+  ui.hoverSurface,
+  ui.focus,
+);
+
 function CategoryList({ nodes, lp, nested }: { nodes: CategoryNode[]; lp: string; nested?: boolean }) {
   return (
-    <ul className={nested ? 'mt-1 space-y-1 ps-4' : 'space-y-1'}>
+    <ul className={nested ? cx('ms-1 border-s ps-4', ui.border) : undefined}>
       {nodes.map(({ cat, children }) => (
         <li key={cat.id}>
-          <Link href={blogHref(lp, blogCategoryPath(cat.slug))} className="text-gray-700 hover:text-gray-900 hover:underline">
-            {cat.name}
-          </Link>
-          {cat.post_count !== null && <span className="ms-1 text-gray-500">({cat.post_count})</span>}
+          <div className={cx('flex items-center justify-between gap-3 border-b py-2', ui.border)}>
+            <Link href={blogHref(lp, blogCategoryPath(cat.slug))} className={cx('min-w-0 text-sm hover:underline', ui.text, ui.focus)}>
+              {cat.name}
+            </Link>
+            {cat.post_count !== null && (
+              <span className={cx('shrink-0 px-2 py-0.5 text-xs tabular-nums', ui.rfull, ui.surface, ui.muted)}>{cat.post_count}</span>
+            )}
+          </div>
           {children.length > 0 && <CategoryList nodes={children} lp={lp} nested />}
         </li>
       ))}
@@ -64,6 +83,7 @@ export function BlogSidebar({
   locale,
   labels,
   searchValue = '',
+  className,
 }: {
   widgets: readonly BlogWidget[];
   data: BlogSidebarData | null;
@@ -71,12 +91,13 @@ export function BlogSidebar({
   locale: string;
   labels: BlogSidebarLabels;
   searchValue?: string;
+  className?: string;
 }) {
   const sections = widgets.flatMap((w) => {
     const headingId = `blog-widget-${w}`;
     const wrap = (title: string, body: React.ReactNode) => [
-      <section key={w} aria-labelledby={headingId} className="space-y-3">
-        <h2 id={headingId} className="text-base font-semibold">
+      <section key={w} aria-labelledby={headingId} className={cx('border p-5', ui.rlg, ui.border, ui.bg)} data-blog-widget={w}>
+        <h2 id={headingId} className={cx('mb-4 text-xs font-semibold uppercase tracking-[0.12em]', ui.muted)}>
           {title}
         </h2>
         {body}
@@ -90,14 +111,28 @@ export function BlogSidebar({
       if (recent.length === 0) return [];
       return wrap(
         labels.recentPosts,
-        <ul className="space-y-2">
-          {recent.map((p) => (
-            <li key={p.slug}>
-              <Link href={blogHref(lp, blogPostPath(p.slug))} className="text-gray-700 hover:text-gray-900 hover:underline">
-                {p.title}
-              </Link>
-            </li>
-          ))}
+        <ul className="flex flex-col gap-4">
+          {recent.map((p) => {
+            const href = blogHref(lp, blogPostPath(p.slug));
+            const date = p.published_at ? formatBlogDate(p.published_at, locale) : '';
+            return (
+              <li key={p.slug} className="group flex items-start gap-3">
+                <Link href={href} tabIndex={-1} aria-hidden="true" className={cx('relative h-14 w-14 shrink-0 overflow-hidden', ui.rmd, ui.surface)}>
+                  {p.cover?.url && <StoreImage src={resolveMediaUrl(p.cover.url)} alt="" fill className="object-cover" sizes="56px" />}
+                </Link>
+                <div className="min-w-0">
+                  <Link href={href} className={cx('line-clamp-2 text-sm font-medium leading-snug hover:underline', ui.text, ui.focus)}>
+                    {p.title}
+                  </Link>
+                  {date && (
+                    <time dateTime={p.published_at} className={cx('mt-1 block text-xs', ui.muted)}>
+                      {date}
+                    </time>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>,
       );
     }
@@ -111,15 +146,18 @@ export function BlogSidebar({
       if (cloud.length === 0) return [];
       return wrap(
         labels.tagCloud,
-        <ul className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <ul className="flex flex-wrap gap-2">
           {cloud.map((tag) => (
             <li key={tag.slug}>
               <Link
                 href={blogHref(lp, blogTagPath(tag.slug))}
                 aria-label={labels.tagCount(tag.name, tag.post_count)}
-                className={`${TAG_CLOUD_CLASSES[tag.step]} text-gray-700 hover:text-gray-900 hover:underline`}
+                className={BLOG_TAG_CHIP_CLASS}
                 data-tag-step={tag.step}
               >
+                <span aria-hidden="true" className={ui.muted}>
+                  #
+                </span>
                 {tag.name}
               </Link>
             </li>
@@ -131,7 +169,7 @@ export function BlogSidebar({
   });
   if (sections.length === 0) return null;
   return (
-    <aside aria-label={labels.sidebar} className="space-y-8">
+    <aside aria-label={labels.sidebar} className={cx('flex min-w-0 flex-col gap-6', className)} data-blog-sidebar="">
       {sections}
     </aside>
   );

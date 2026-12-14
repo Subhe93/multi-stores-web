@@ -14,15 +14,20 @@ import { blogLabels, isBlogNotFound, loadBlogRequest, loadBlogSidebar, type Blog
 import { BLOG_SEARCH_MAX_PAGE, normalizeBlogSearch, withoutPage } from '@/lib/blog/query';
 import { buildBlogBreadcrumbLd, buildBlogLd } from '@/lib/blog/jsonLd';
 import type { PublicCategory, PublicPostList } from '@/lib/blog/types';
-import { BlogShell } from '@/components/blog/BlogShell';
-import { BlogListView } from '@/components/blog/BlogListView';
-import { BlogSidebar } from '@/components/blog/BlogSidebar';
-import { BlogSearchForm } from '@/components/blog/BlogSearchForm';
+import { blogListingContext, blogTemplateSections, BLOG_LISTING_SECTION_KEY } from '@/lib/blog/templateContext';
+import { blogTemplateNode, type PublishedBlogTemplate } from '@/lib/blog/templateRender.server';
+import { blogDir } from '@/components/blog/format';
+import { BlogListingSection } from '@/components/blog/sections/BlogListingSection';
+import { BLOG_LISTING_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 
 // Blog index and search results (store app `blog`, M184; plans/blog/
 // BLOG-DESIGN.md 6.1). `/blog` lists the posts of the request locale, the
 // sticky posts first on page 1 (D15); `/blog?s=<q>` lists search results
 // (noindex, no canonical, never cached by Next, D21).
+//
+// M185: a published BLOG_INDEX_TEMPLATE renders its sections around the
+// `blog-listing` magic section (also on search results); without one the
+// route renders that same section with its defaults (the built-in page).
 
 interface BlogIndexProps {
   params: Promise<{ storeSlug: string }>;
@@ -136,10 +141,12 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   const page = pageParam.page;
   if (search && page > BLOG_SEARCH_MAX_PAGE) notFound();
 
-  const [{ list, categories }, sidebarData, labels] = await Promise.all([
+  const [{ list, categories }, sidebarData, labels, template] = await Promise.all([
     loadIndex(req, search, page),
     loadBlogSidebar(req),
     blogLabels(req.locale),
+    // Published template; null when none is published or the read failed.
+    storefront.getPublishedBlogTemplate(storeSlug, 'index').catch(() => null) as Promise<PublishedBlogTemplate>,
   ]);
   const { t } = labels;
   // A page past the end is a 404 (the last page moves as posts come and go).
@@ -166,13 +173,30 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   }).canonical;
   const commonT = await getTranslations({ locale: req.locale, namespace: 'common' });
 
-  const sidebar =
-    blog.sidebar_widgets.length > 0 ? (
-      <BlogSidebar widgets={blog.sidebar_widgets} data={sidebarData} lp={req.lp} locale={req.locale} labels={labels.sidebar} searchValue={search} />
-    ) : undefined;
+  const ctx = blogListingContext({
+    mode: search ? 'search' : 'index',
+    locale: req.locale,
+    lp: req.lp,
+    list,
+    categories,
+    page,
+    pager,
+    search,
+    sidebar: sidebarData,
+    labels: { home: commonT('home'), blogTitle, allPosts: t('allPosts') },
+  });
+  const sections = blogTemplateSections(template?.snapshot?.sections, BLOG_LISTING_SECTION_KEY, { firstPageOnly: page > 1 || Boolean(search) });
+  const body = await blogTemplateNode({
+    req,
+    ctx,
+    locale: req.locale,
+    sections,
+    Magic: BlogListingSection,
+    defaults: BLOG_LISTING_DEFAULT_SETTINGS,
+  });
 
   return (
-    <BlogShell locale={req.locale} sidebar={sidebar}>
+    <div data-blog-page="index" dir={blogDir(req.locale)} lang={req.locale}>
       {withLd && (
         <>
           <script
@@ -206,47 +230,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
           />
         </>
       )}
-      {search ? (
-        <BlogListView
-          heading={t('searchTitle', { q: search })}
-          before={
-            <div className="mb-8 space-y-4">
-              <p role="status" className="text-sm text-gray-600">
-                {t('searchCount', { count: list.total })}
-              </p>
-            </div>
-          }
-          items={list.items}
-          pager={pager}
-          lp={req.lp}
-          locale={req.locale}
-          cardLabels={labels.card}
-          paginationLabels={labels.pagination}
-          showReadingTime={blog.show_reading_time}
-          empty={
-            <div className="max-w-xl space-y-4">
-              <p>{t('noResults')}</p>
-              <BlogSearchForm lp={req.lp} id="results" defaultValue={search} labels={labels.sidebar} />
-            </div>
-          }
-        />
-      ) : (
-        <BlogListView
-          heading={blogTitle}
-          description={page === 1 ? blog.description : null}
-          sticky={page === 1 ? list.sticky : []}
-          items={list.items}
-          pager={pager}
-          lp={req.lp}
-          locale={req.locale}
-          cardLabels={labels.card}
-          paginationLabels={labels.pagination}
-          showReadingTime={blog.show_reading_time}
-          categories={page === 1 ? categories : undefined}
-          categoriesLabel={t('categories')}
-          empty={<p className="text-gray-600">{t('empty')}</p>}
-        />
-      )}
-    </BlogShell>
+      {body}
+    </div>
   );
 }

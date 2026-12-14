@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { cache } from 'react';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -20,13 +19,11 @@ import { BlogPreviewBanner } from '@/components/layout/ProductPreview';
 import {
   blogCategoryPath,
   blogFallbackLocale,
-  blogHref,
   blogLocalePrefix,
   blogPathByLocale,
   blogPostAlternates,
   blogPostPath,
   blogSlugRedirect,
-  blogTagPath,
   BLOG_FEED_PATH,
   BLOG_PATH,
   servedLocales,
@@ -37,15 +34,13 @@ import { blogCardProductIds, blogEmbedIds, splitBlogBody, withCardSlots, type Bl
 import { localizeBodyLinks } from '@/lib/blog/localizeBodyLinks';
 import { buildBlogBreadcrumbLd, buildBlogPostingLd } from '@/lib/blog/jsonLd';
 import type { PublicPost } from '@/lib/blog/types';
-import { StoreImage } from '@/components/StoreImage';
-import { BlogShell } from '@/components/blog/BlogShell';
-import { BlogSidebar } from '@/components/blog/BlogSidebar';
-import { BlogBreadcrumb } from '@/components/blog/BlogBreadcrumb';
-import { BlogBody } from '@/components/blog/BlogBody';
-import { BlogShare } from '@/components/blog/BlogShare';
-import { BlogPostNav } from '@/components/blog/BlogPostNav';
-import { BlogRelatedPosts, BlogRelatedProducts } from '@/components/blog/BlogRelated';
-import { formatBlogDate } from '@/components/blog/format';
+import { blogPostContext, blogTemplateSections, BLOG_ARTICLE_SECTION_KEY } from '@/lib/blog/templateContext';
+import { blogTemplateNode, type PublishedBlogTemplate } from '@/lib/blog/templateRender.server';
+import { readCreative } from '@/themes/creative/creativeAttrs';
+import type { ThemeCustomizations } from '@/themes/types';
+import { blogDir } from '@/components/blog/format';
+import { BlogArticleSection } from '@/components/blog/sections/BlogArticleSection';
+import { BLOG_ARTICLE_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 
 // One blog post (store app `blog`, M184; plans/blog/BLOG-DESIGN.md 6.1-6.5).
 //
@@ -54,6 +49,10 @@ import { formatBlogDate } from '@/components/blog/format';
 // a locale without a public translation gets a 307 to the post in the
 // fallback locale (D5). Owner previews, market previews, review locales and
 // focused stores keep the case rule only and render the fallback, noindex.
+//
+// M185: a published BLOG_POST_TEMPLATE renders its sections around the
+// `blog-article` magic section; without one the route renders that same
+// section with its defaults (the built-in page).
 
 interface BlogPostProps {
   params: Promise<{ storeSlug: string; slug: string }>;
@@ -162,10 +161,12 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
   const { storeSlug, slug: rawSlug } = await params;
   const query = await searchParams;
   const req = await loadBlogRequest(storeSlug, query.lang, blogPostPath(rawSlug));
-  const [post, sidebarData, labels] = await Promise.all([
+  const [post, sidebarData, labels, template] = await Promise.all([
     loadPost(req, routeSlug(rawSlug)),
     loadBlogSidebar(req),
     blogLabels(req.locale),
+    // Published template; null when none is published or the read failed.
+    storefront.getPublishedBlogTemplate(storeSlug, 'post').catch(() => null) as Promise<PublishedBlogTemplate>,
   ]);
   const { t } = labels;
   const previewing = await isPreviewing(req, post);
@@ -226,13 +227,31 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
   const image = postImage(post);
   const storeName = storeBrandName(req.store) || req.storeName;
   const withLd = !noindex;
-  const date = formatBlogDate(post.published_at, post.locale);
   const byline = post.author_name?.trim() || storeName;
 
-  const sidebar =
-    blog.sidebar_widgets.length > 0 ? (
-      <BlogSidebar widgets={blog.sidebar_widgets} data={sidebarData} lp={req.lp} locale={req.locale} labels={labels.sidebar} />
-    ) : undefined;
+  const ctx = blogPostContext({
+    post,
+    lp: req.lp,
+    byline,
+    segments,
+    products,
+    currency: req.currency,
+    share: noindex ? null : { url: canonical, title: post.title, image: image?.url ?? null },
+    sidebar: sidebarData,
+    // The store's creative reading bar already tracks the page: no second bar.
+    storeProgressBar: readCreative(req.store.theme_customizations as ThemeCustomizations | null | undefined)?.progress === true,
+    labels: { home: commonT('home'), blogTitle },
+  });
+  const sections = blogTemplateSections(template?.snapshot?.sections, BLOG_ARTICLE_SECTION_KEY);
+  const body = await blogTemplateNode({
+    req,
+    ctx,
+    locale: post.locale,
+    sections,
+    Magic: BlogArticleSection,
+    defaults: BLOG_ARTICLE_DEFAULT_SETTINGS,
+    rewriter,
+  });
 
   return (
     <>
@@ -241,7 +260,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
       {req.store.market && (
         <MarketPathsRegistrar pathByLocale={switcherPathByLocale(blogPathByLocale(post.translations, blogPostPath), servedLocales(req.store))} />
       )}
-      <BlogShell locale={req.locale} sidebar={sidebar}>
+      <div data-blog-page="post" dir={blogDir(post.locale)} lang={post.locale}>
         {withLd && (
           <>
             <script
@@ -276,73 +295,8 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPro
             />
           </>
         )}
-        <article lang={post.locale} dir={post.locale === 'ar' ? 'rtl' : 'ltr'}>
-          <BlogBreadcrumb
-            label={t('breadcrumb')}
-            items={[...crumbs.map((c) => ({ name: c.name, href: c.path ? blogHref(req.lp, c.path) : `${req.lp}/` })), { name: post.title }]}
-          />
-          <header className="mb-8">
-            <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl">{post.title}</h1>
-            <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-gray-500">
-              {blog.show_author && <span>{t('by', { name: byline })}</span>}
-              {blog.show_author && date && <span aria-hidden="true">·</span>}
-              {date && <time dateTime={post.published_at}>{date}</time>}
-              {blog.show_reading_time && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{t('readingTime', { count: Math.max(1, post.reading_minutes) })}</span>
-                </>
-              )}
-            </p>
-          </header>
-          {post.cover?.url && (
-            <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-lg bg-gray-100">
-              <StoreImage
-                src={resolveMediaUrl(post.cover.url)}
-                alt={post.cover.alt ?? ''}
-                fill
-                priority
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 768px"
-              />
-            </div>
-          )}
-          <BlogBody
-            segments={segments}
-            products={products}
-            storeSlug={storeSlug}
-            lp={req.lp}
-            locale={post.locale}
-            currency={req.currency}
-            viewLabel={t('viewProduct')}
-          />
-          {post.tags.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-gray-500">{t('tags')}:</span>
-              <ul className="flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <li key={tag.slug}>
-                    <Link href={blogHref(req.lp, blogTagPath(tag.slug))} rel="tag" className="rounded-full border border-gray-300 px-3 py-1 hover:bg-gray-50">
-                      {tag.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {blog.show_share && !noindex && <BlogShare url={canonical} title={post.title} image={image?.url ?? null} />}
-          <BlogPostNav previous={post.previous} next={post.next} lp={req.lp} labels={labels.nav} />
-        </article>
-        <BlogRelatedProducts ids={relatedIds} products={products} lp={req.lp} currency={req.currency} heading={t('relatedProducts')} />
-        <BlogRelatedPosts
-          posts={post.related_posts}
-          lp={req.lp}
-          locale={req.locale}
-          heading={t('morePosts')}
-          labels={labels.card}
-          showReadingTime={blog.show_reading_time}
-        />
-      </BlogShell>
+        {body}
+      </div>
     </>
   );
 }

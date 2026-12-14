@@ -76,6 +76,20 @@ describe('preloadBlogProducts', () => {
     expect(getProduct).toHaveBeenCalledTimes(2);
   });
 
+  it('M185: each card carries the product id and the tax rate the store card needs', async () => {
+    getProduct.mockImplementation(async (_s: string, slug: string) => ({
+      id: ID1,
+      base_price: 299,
+      tax_rate_bp: 2500,
+      translations: [{ locale: 'sv', title: 'Mugg', slug }],
+    }));
+    const out = await preloadBlogProducts('anna', [ID1], { locale: 'sv', refSlug: async () => 'mugg' });
+    expect(out[ID1]).toMatchObject({ id: ID1, taxRateBp: 2500, slug: 'mugg', price: 299 });
+    getProduct.mockImplementation(async (_s: string, slug: string) => ({ base_price: 1, tax_rate_bp: 'x', translations: [{ locale: 'sv', title: 'T', slug }] }));
+    const loose = await preloadBlogProducts('anna', [ID2], { locale: 'sv', refSlug: async () => 't' });
+    expect(loose[ID2]).toMatchObject({ id: ID2, taxRateBp: null });
+  });
+
   it('no ids or no resolver: no read', async () => {
     expect(await preloadBlogProducts('anna', [], { locale: 'sv', refSlug: async () => 'x' })).toEqual({});
     expect(await preloadBlogProducts('anna', [ID1], { locale: 'sv' })).toEqual({});

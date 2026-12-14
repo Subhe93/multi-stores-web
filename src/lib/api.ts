@@ -484,6 +484,12 @@ export const storefront = {
   getPublishedCollectionTemplate: async (slug: string) =>
     api(`/storefront/${slug}/v2/collection-template`, await storefrontOpts(slug)),
 
+  // M185: published blog template of the store (index, post, category or
+  // tag page); null while none is published (the blog routes then render
+  // their built-in page).
+  getPublishedBlogTemplate: async (slug: string, kind: 'index' | 'post' | 'category' | 'tag') =>
+    api(`/storefront/${slug}/v2/blog-${kind}-template`, await storefrontOpts(slug)),
+
   // Store-wide chrome. Null when the creator hasn't published the HEADER /
   // FOOTER pages yet — StoreLayout falls back to its built-in components.
   getPublishedHeader: async (slug: string) =>

@@ -75,3 +75,22 @@ describe('storefront blog reads', () => {
     expect(path(calls[2]!.url)).toBe('/anna/blog/sitemap?market=eu');
   });
 });
+
+describe('published blog templates (M185)', () => {
+  it('one public read per kind, under the store tag', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    try {
+      for (const kind of ['index', 'post', 'category', 'tag'] as const) await storefront.getPublishedBlogTemplate('anna', kind);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    const reads = calls.filter((c) => c.url.includes('/v2/blog-'));
+    expect(reads.map((c) => path(c.url))).toEqual([
+      '/anna/v2/blog-index-template',
+      '/anna/v2/blog-post-template',
+      '/anna/v2/blog-category-template',
+      '/anna/v2/blog-tag-template',
+    ]);
+    for (const c of reads) expect(c.init.next?.tags?.length).toBeGreaterThan(0);
+  });
+});

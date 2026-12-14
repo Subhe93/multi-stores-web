@@ -29,6 +29,9 @@ export interface BlogStore {
   checkout?: unknown;
   theme?: { seo?: { brandName?: unknown } | null; translations?: Record<string, { name?: string }> } | null;
   apps?: StorefrontApps | null;
+  /** M185: theme of the store (blog templates render through it). */
+  theme_key?: string | null;
+  theme_customizations?: unknown;
 }
 
 export interface BlogRequest {

@@ -39,7 +39,25 @@ import {
   selectionCss,
   type PreviewStoreBrand,
 } from './builderPreviewHelpers';
-import type { ListingContext, ProductContext, SectionInstance, StoreContext, ThemeCustomizations } from './types';
+import type {
+  BlogTemplateContext,
+  BlogTemplateType,
+  ListingContext,
+  ProductContext,
+  SectionInstance,
+  StoreContext,
+  ThemeCustomizations,
+} from './types';
+import {
+  blogMagicKey,
+  blogMagicProps,
+  blogPreviewContext,
+  blogTemplateSections,
+  type BlogContextLabels,
+} from '@/lib/blog/templateContext';
+import { BlogListingSection } from '@/components/blog/sections/BlogListingSection';
+import { BlogArticleSection } from '@/components/blog/sections/BlogArticleSection';
+import { BLOG_ARTICLE_DEFAULT_SETTINGS, BLOG_LISTING_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 
 // Only the builder that embedded this preview may drive it, and messages go
 // only to it. Sections here render straight from the incoming payload (some as
@@ -94,6 +112,13 @@ interface InitialPreviewState {
   // posts the product the page belongs to. Headings render as on the live
   // product page, where the product title is the only <h1>.
   productContent?: boolean;
+  // M185: the previewed page is one of the four blog templates. The route
+  // reads no sample for it: the dashboard posts the owner-read sample
+  // (`UPDATE_SECTIONS.blog`), turned into `blog` here; `blogKey` names the
+  // sample it was built from (rebuilt only when the key changes).
+  blogTemplate?: BlogTemplateType;
+  blog?: BlogTemplateContext;
+  blogKey?: string;
 }
 
 interface BuilderPreviewClientProps {
@@ -127,6 +152,11 @@ interface UpdateMessage {
   // The `theme` block of the same owner read (brand colours); absent, the
   // route's value stays.
   theme?: unknown;
+  // M185: raw blog sample of a blog template (BlogPreviewSample) and the
+  // key of that sample (store, type, locale, load counter). Absent, the
+  // previous context stays.
+  blog?: unknown;
+  blogKey?: string;
 }
 
 interface ScrollMessage {
@@ -156,6 +186,14 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+  // Labels of the blog preview contexts (breadcrumb, chips), read by the
+  // message listener registered once.
+  const tBlog = useTranslations('blog');
+  const tCommon = useTranslations('common');
+  const blogLabelsRef = useRef<BlogContextLabels>({ home: '', blogTitle: '', allPosts: '' });
+  useEffect(() => {
+    blogLabelsRef.current = { home: tCommon('home'), blogTitle: tBlog('title'), allPosts: tBlog('allPosts') };
+  }, [tBlog, tCommon]);
 
   useEffect(() => {
     function onMessage(e: MessageEvent<IncomingMessage>) {
@@ -172,6 +210,21 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
           // projection the live product page applies, so dynamic sources
           // (e.g. product_attribute label matching) resolve exactly as live.
           const posted = adoptPreviewProduct(data.product, undefined);
+          const nextCurrency = adoptPreviewCurrency(data.currency, prev.currency);
+          // Blog sample: rebuilt only for a new sample key (the message is
+          // posted on every edit and the post context parses the whole body).
+          let blog = prev.blog;
+          let blogKey = prev.blogKey;
+          if (prev.blogTemplate && data.blog !== undefined && typeof data.blogKey === 'string' && data.blogKey !== prev.blogKey) {
+            blog =
+              blogPreviewContext(prev.blogTemplate, data.blog, {
+                locale: nextLocale,
+                primaryLocale: nextPrimary,
+                currency: nextCurrency,
+                labels: blogLabelsRef.current,
+              }) ?? prev.blog;
+            blogKey = data.blogKey;
+          }
           return {
             themeKey: data.themeKey ?? prev.themeKey,
             customizations: data.customizations ?? prev.customizations,
@@ -182,7 +235,7 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
             // fold in fresh menus and the owner-read sample product when provided.
             product: posted ? projectProductForClient(posted, nextLocale, nextPrimary) : prev.product,
             listing: prev.listing,
-            currency: adoptPreviewCurrency(data.currency, prev.currency),
+            currency: nextCurrency,
             storeContext: data.menus
               ? {
                   ...(prev.storeContext ?? {
@@ -198,6 +251,7 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
             tax: adoptPreviewTax(data.tax, prev.tax),
             brand: adoptPreviewBrand(data.theme, prev.brand),
             ...(prev.productContent ? { productContent: true } : null),
+            ...(prev.blogTemplate ? { blogTemplate: prev.blogTemplate, blog, blogKey } : null),
           };
         });
       } else if (data.type === 'SCROLL_TO_SECTION') {
@@ -431,6 +485,14 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
     () => (state.productContent ? state.sections.map((s) => demoteContentHeadings(s)) : state.sections),
     [state.productContent, state.sections],
   );
+  // Blog template (M185): the same section rule as the live blog routes
+  // (one magic section, other sections without h1). Null = the live page
+  // shows the built-in page: the preview shows it too, under a banner.
+  const blogSections = useMemo(
+    () => (state.blogTemplate ? blogTemplateSections(state.sections, blogMagicKey(state.blogTemplate)) : null),
+    [state.blogTemplate, state.sections],
+  );
+  const blogFallback = Boolean(state.blogTemplate) && blogSections === null;
 
   return (
     <div
@@ -471,7 +533,7 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
         locale={state.locale}
         storeName=""
       >
-        {state.sections.length === 0 ? (
+        {state.sections.length === 0 && !state.blogTemplate ? (
           <div
             className="text-center py-24 text-sm"
             style={{ color: 'var(--theme-colors-muted)' }}
@@ -490,18 +552,30 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
               primaryLocale={state.primaryLocale}
               currency={state.currency}
             >
-              <SectionRenderer
-                theme={theme}
-                sections={renderSections}
-                locale={state.locale}
-                primaryLocale={state.primaryLocale}
-                storeSlug={storeSlug}
-                product={state.product}
-                listing={state.listing}
-                currency={state.currency}
-                storeContext={state.storeContext}
-                builderPreview
-              />
+              {blogFallback && state.blogTemplate ? (
+                <BlogPreviewFallback
+                  type={state.blogTemplate}
+                  blog={state.blog}
+                  locale={state.locale}
+                  primaryLocale={state.primaryLocale}
+                  storeSlug={storeSlug}
+                  currency={state.currency}
+                />
+              ) : (
+                <SectionRenderer
+                  theme={theme}
+                  sections={blogSections ?? renderSections}
+                  locale={state.locale}
+                  primaryLocale={state.primaryLocale}
+                  storeSlug={storeSlug}
+                  product={state.product}
+                  listing={state.listing}
+                  {...(state.blog ? { blog: state.blog } : null)}
+                  currency={state.currency}
+                  storeContext={state.storeContext}
+                  builderPreview
+                />
+              )}
             </PreviewProductState>
           </DesignerSessionProvider>
           </ProductCardProvider>
@@ -705,4 +779,46 @@ function PreviewStoreSettings({
   if (apps !== undefined) out = <StoreAppsProvider value={apps}>{out}</StoreAppsProvider>;
   if (tax !== undefined) out = <StoreTaxProvider value={tax}>{out}</StoreTaxProvider>;
   return <>{out}</>;
+}
+
+/**
+ * Blog template without a visible magic section (M185 3.5): the live route
+ * renders its built-in page, so the preview renders it too (the magic
+ * section with its defaults) under a builder-only banner.
+ */
+function BlogPreviewFallback({
+  type,
+  blog,
+  locale,
+  primaryLocale,
+  storeSlug,
+  currency,
+}: {
+  type: BlogTemplateType;
+  blog: BlogTemplateContext | undefined;
+  locale: string;
+  primaryLocale: string;
+  storeSlug: string;
+  currency?: string;
+}) {
+  const t = useTranslations('blog');
+  const post = type === 'BLOG_POST_TEMPLATE';
+  const Magic = post ? BlogArticleSection : BlogListingSection;
+  const defaults = post ? BLOG_ARTICLE_DEFAULT_SETTINGS : BLOG_LISTING_DEFAULT_SETTINGS;
+  const base = { locale, primaryLocale, storeSlug, currency };
+  const props = blog
+    ? { ...blogMagicProps(blog, defaults, base), builderPreview: true }
+    : { settings: defaults, content: {}, ...base, builderPreview: true };
+  return (
+    <>
+      <div
+        role="note"
+        data-blog-preview-fallback=""
+        className="mx-auto my-4 max-w-3xl rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900"
+      >
+        {t('previewFallback', { section: t(post ? 'articleSectionName' : 'listingSectionName') })}
+      </div>
+      <Magic {...props} />
+    </>
+  );
 }

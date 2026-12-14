@@ -1,0 +1,138 @@
+import { render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import fixture from '@/lib/blog/__fixtures__/blogPreviewSample.json';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/blog' }));
+vi.mock('next-intl', () => ({
+  useLocale: () => 'sv',
+  useTranslations: () => (k: string, v?: Record<string, unknown>) => (v ? `${k}:${JSON.stringify(v)}` : k),
+}));
+vi.mock('@/components/StoreImage', () => ({ StoreImage: () => null }));
+
+import { BlogListing } from './BlogListing.client';
+import { BlogArticle } from './BlogArticle.client';
+import { BLOG_ARTICLE_DEFAULT_SETTINGS, BLOG_LISTING_DEFAULT_SETTINGS } from './templateDefaults';
+import { blogPreviewContext } from '@/lib/blog/templateContext';
+import type { BlogTemplateContext } from '@/lib/blog/templateTypes';
+
+// M185 4.1/4.2/5: the two magic sections render every setting; one h1 per page.
+
+const opts = { locale: 'sv', primaryLocale: 'sv', currency: 'SEK', labels: { home: 'Hem', blogTitle: 'Blogg', allPosts: 'Alla' } };
+const listingCtx = (s: unknown) => blogPreviewContext('BLOG_INDEX_TEMPLATE', s, opts) as BlogTemplateContext;
+const postCtx = (extra: Partial<Record<string, unknown>> = {}) =>
+  ({ ...(blogPreviewContext('BLOG_POST_TEMPLATE', fixture.post, opts) as object), ...extra }) as unknown as BlogTemplateContext;
+
+const listing = (settings: Record<string, unknown> = {}, ctx = listingCtx(fixture.listingIndex)) =>
+  render(<BlogListing storeSlug="demo" locale="sv" primaryLocale="sv" content={{}} blog={ctx} settings={{ ...BLOG_LISTING_DEFAULT_SETTINGS, ...settings }} />);
+const article = (settings: Record<string, unknown> = {}, ctx = postCtx()) =>
+  render(<BlogArticle storeSlug="demo" locale="sv" primaryLocale="sv" content={{}} blog={ctx} settings={{ ...BLOG_ARTICLE_DEFAULT_SETTINGS, ...settings }} />);
+
+describe('blog-listing magic section', () => {
+  it('band header sits outside the frame; one h1', () => {
+    const { container } = listing();
+    const band = container.querySelector('[data-blog-header="band"]');
+    expect(band).not.toBeNull();
+    expect(band?.closest('[data-blog-frame]')).toBeNull();
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it('plain and hidden headers (hidden keeps an sr-only h1)', () => {
+    expect(listing({ header_style: 'plain' }).container.querySelector('[data-blog-header="plain"]')).not.toBeNull();
+    const { container } = listing({ header_style: 'hidden' });
+    expect(container.querySelector('[data-blog-header]')).toBeNull();
+    const h1s = container.querySelectorAll('h1');
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0].className).toBe('sr-only');
+  });
+
+  it('chips mark the current one; hidden when off', () => {
+    const { container } = listing();
+    expect(container.querySelector('[data-blog-chips] [aria-current="page"]')).not.toBeNull();
+    expect(listing({ show_chips: false }).container.querySelector('[data-blog-chips]')).toBeNull();
+  });
+
+  it('card styles and the sidebar positions', () => {
+    expect(listing({ card_style: 'list' }).container.querySelector('[data-blog-list="list"]')).not.toBeNull();
+    expect(listing({ sidebar: 'none' }).container.querySelector('[data-blog-sidebar]')).toBeNull();
+    const start = listing({ sidebar: 'start' }).container.querySelector('[data-blog-sidebar]');
+    expect(start?.className).toContain('lg:order-first');
+  });
+
+  it('xl columns are capped at 3 with a sidebar', () => {
+    const { container } = listing({ columns: 4, card_style: 'grid' });
+    const grid = container.querySelector('[data-blog-list="grid"]');
+    expect(grid?.className).not.toContain('xl:grid-cols-4');
+  });
+
+  it('empty state', () => {
+    const { container } = listing({}, listingCtx(fixture.empty));
+    expect(container.querySelector('[data-blog-empty]')).not.toBeNull();
+  });
+
+  it('builder placeholder without a context; nothing on a live page', () => {
+    const preview = render(<BlogListing storeSlug="demo" locale="sv" primaryLocale="sv" content={{}} settings={{}} builderPreview />);
+    expect(preview.container.querySelector('[data-blog-placeholder="listing"]')).not.toBeNull();
+    const live = render(<BlogListing storeSlug="demo" locale="sv" primaryLocale="sv" content={{}} settings={{}} />);
+    expect(live.container.innerHTML).toBe('');
+  });
+});
+
+describe('blog-article magic section', () => {
+  it('classic header, one h1, TOC inline, progress bar and the embed price', () => {
+    const { container } = article();
+    expect(container.querySelector('[data-blog-header="classic"]')).not.toBeNull();
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(container.querySelector('[data-blog-toc="inline"]')).not.toBeNull();
+    expect(container.querySelector('[data-blog-progress]')).not.toBeNull();
+    const embed = container.querySelector('[data-blog-product-embed]');
+    expect(embed?.textContent).toContain('Mugg');
+    expect(embed?.textContent).toMatch(/SEK|kr/);
+  });
+
+  it('split and overlay layouts', () => {
+    expect(article({ header_layout: 'split' }).container.querySelector('[data-blog-header="split"]')).not.toBeNull();
+    expect(article({ header_layout: 'overlay' }).container.querySelector('[data-blog-header="overlay"]')).not.toBeNull();
+  });
+
+  it('TOC sticky / off, and needs three headings', () => {
+    expect(article({ toc: 'sticky' }).container.querySelector('[data-blog-toc="sticky"]')).not.toBeNull();
+    expect(article({ toc: 'off' }).container.querySelector('[data-blog-toc]')).toBeNull();
+    const short = postCtx();
+    if (short.kind === 'post') short.toc = short.toc.slice(0, 2);
+    expect(article({}, short).container.querySelector('[data-blog-toc]')).toBeNull();
+  });
+
+  it('progress bar off by setting and when the store runs its own', () => {
+    expect(article({ show_progress: false }).container.querySelector('[data-blog-progress]')).toBeNull();
+    expect(article({}, postCtx({ storeProgressBar: true })).container.querySelector('[data-blog-progress]')).toBeNull();
+  });
+
+  it('toggles hide their parts', () => {
+    const { container } = article({ show_tags: false, show_prev_next: false, show_related_products: false, show_related_posts: false, sidebar: 'none' });
+    expect(container.querySelector('[data-blog-tags]')).toBeNull();
+    expect(container.querySelector('[data-blog-nav]')).toBeNull();
+    expect(container.querySelector('[data-blog-related-products]')).toBeNull();
+    expect(container.querySelector('[data-blog-related-posts]')).toBeNull();
+    expect(container.querySelector('[data-blog-sidebar]')).toBeNull();
+  });
+
+  it('prev link renders as a card', () => {
+    expect(article().container.querySelector('[data-blog-nav]')).not.toBeNull();
+  });
+
+  it('builder placeholder without a post', () => {
+    const { container } = render(<BlogArticle storeSlug="demo" locale="sv" primaryLocale="sv" content={{}} settings={{}} builderPreview />);
+    expect(container.querySelector('[data-blog-placeholder="post"]')).not.toBeNull();
+  });
+});
+
+describe('blog.css prose rules', () => {
+  const css = readFileSync(join(__dirname, '..', 'blog.css'), 'utf8');
+  it('restores list markers and a borderless hr', () => {
+    expect(css).toMatch(/\.blog-prose ul\s*\{[^}]*list-style:\s*disc/);
+    expect(css).toMatch(/\.blog-prose ol\s*\{[^}]*list-style:\s*decimal/);
+    expect(css).toMatch(/\.blog-prose hr\s*\{[^}]*border:\s*0/);
+  });
+});

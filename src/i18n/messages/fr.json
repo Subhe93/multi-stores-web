@@ -1532,6 +1532,13 @@
     "noResults": "Aucun article ne correspond à votre recherche. Essayez d’autres mots.",
     "recentPosts": "Articles récents",
     "tagCloud": "Étiquettes",
-    "tagCount": "{name} ({count, plural, one {# article} other {# articles}})"
+    "tagCount": "{name} ({count, plural, one {# article} other {# articles}})",
+    "toc": "Dans cet article",
+    "previewEmpty": "Vos articles de blog apparaîtront ici.",
+    "previewNoPost": "Publiez un article de blog pour prévisualiser cette page.",
+    "productPlaceholder": "Fiche produit",
+    "previewFallback": "Aucune section « {section} » visible : les visiteurs voient la page intégrée.",
+    "listingSectionName": "Liste des articles",
+    "articleSectionName": "Article de blog"
   }
 }

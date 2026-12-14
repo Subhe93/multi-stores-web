@@ -18,6 +18,8 @@ import type { MarketRef } from './market';
 import { cardQuery, type ProductCardSettings } from './productCard/settings';
 import type { SectionInstance } from '@/themes/types';
 import type { BlogPostsParams } from './blog/types';
+import { toBlogCardProduct } from './blog/templateContext';
+import type { BlogCardProduct } from './blog/templateTypes';
 import {
   PICKED_MAX_SLUGS,
   PICKED_SECTION_KEYS,
@@ -199,7 +201,7 @@ export async function preloadBlogProducts(
   storeSlug: string,
   ids: readonly string[],
   opts: { locale: string; fallbackLocale?: string; marketRef?: MarketRef; refSlug?: (id: string) => Promise<string | null> },
-): Promise<Record<string, PickedProduct>> {
+): Promise<Record<string, BlogCardProduct>> {
   if (ids.length === 0 || !opts.refSlug) return {};
   const refSlug = opts.refSlug;
   const slugs = await Promise.all(
@@ -217,11 +219,11 @@ export async function preloadBlogProducts(
       return slug ? (storefront.getProduct(storeSlug, slug, opts.locale, opts.marketRef) as Promise<unknown>) : Promise.resolve(null);
     }),
   );
-  const out: Record<string, PickedProduct> = {};
+  const out: Record<string, BlogCardProduct> = {};
   rows.forEach((r, i) => {
     if (r.status !== 'fulfilled' || !r.value || typeof r.value !== 'object') return;
-    const row = r.value as PickedSourceRow & { currency?: unknown };
-    const product = toPickedProduct(row, slugs[i]!, opts.locale, opts.fallbackLocale ?? opts.locale, typeof row.currency === 'string' ? row.currency : undefined);
+    // M185 D7: the picked product plus the id and tax rate the store card needs.
+    const product = toBlogCardProduct(r.value, ids[i]!, slugs[i]!, opts.locale, opts.fallbackLocale ?? opts.locale);
     if (product) out[ids[i]!] = product;
   });
   return out;

@@ -1532,6 +1532,13 @@
     "noResults": "Aramanızla eşleşen yazı yok. Başka kelimeler deneyin.",
     "recentPosts": "Son yazılar",
     "tagCloud": "Etiketler",
-    "tagCount": "{name} ({count, plural, one {# yazı} other {# yazı}})"
+    "tagCount": "{name} ({count, plural, one {# yazı} other {# yazı}})",
+    "toc": "Bu yazıda",
+    "previewEmpty": "Blog yazılarınız burada görünecek.",
+    "previewNoPost": "Bu sayfayı önizlemek için bir blog yazısı yayınlayın.",
+    "productPlaceholder": "Ürün kartı",
+    "previewFallback": "Görünür \"{section}\" bölümü yok: ziyaretçiler yerleşik sayfayı görür.",
+    "listingSectionName": "Blog yazıları listesi",
+    "articleSectionName": "Blog yazısı"
   }
 }

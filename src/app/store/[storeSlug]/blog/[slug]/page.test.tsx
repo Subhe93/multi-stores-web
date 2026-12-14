@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 // M184 post route: app switch, the slug / locale redirects (308 / 307 D5),
 // previews never redirect, embeds become cards, JSON-LD only when indexable,
 // canonical + hreflang from the public translations.
+// M185: the published template branch against the built-in page.
 
 const ID1 = '00000000-0000-4000-8000-000000000001';
 const ID2 = '00000000-0000-4000-8000-000000000002';
@@ -16,6 +17,7 @@ const state = {
   focus: null as unknown,
   noindex: false,
   postError: null as unknown,
+  template: null as unknown,
 };
 const seen = { body: null as unknown, preloadIds: null as unknown, related: null as unknown, share: 0 };
 
@@ -43,6 +45,7 @@ vi.mock('@/lib/api', () => ({
       return structuredClone(state.post);
     },
     getBlogSidebar: async () => null,
+    getPublishedBlogTemplate: async () => structuredClone(state.template),
   },
   resolveMediaUrl: (u?: string | null) => (u ? (u.startsWith('http') ? u : `https://api.example.com${u}`) : ''),
   getSingleReadPreviewToken: async () => state.token,
@@ -58,14 +61,30 @@ vi.mock('@/lib/focusedStorefront.server', () => ({
   redirectFocusedBrowsing: async () => undefined,
 }));
 vi.mock('@/lib/productLinkCanonical.server', () => ({
-  productLinkRewriter: async () => ({ html: async (h: string) => h, refSlug: () => null }),
+  productLinkRewriter: async () => ({ html: async (h: string) => h, sections: async (s: unknown) => s, refSlug: () => null }),
 }));
 vi.mock('@/lib/preloadSections', () => ({
   preloadBlogProducts: async (_s: string, ids: string[]) => {
     seen.preloadIds = ids;
     return Object.fromEntries(ids.map((id) => [id, { id, title: `P ${id.slice(-1)}` }]));
   },
+  preloadSectionData: async () => ({}),
 }));
+// The lazy chunk boundary renders the magic components directly here.
+vi.mock('@/components/blog/sections/lazyBlogTemplates', async () => ({
+  BlogListingLazy: (await import('@/components/blog/sections/BlogListing.client')).BlogListing,
+  BlogArticleLazy: (await import('@/components/blog/sections/BlogArticle.client')).BlogArticle,
+}));
+// A small theme: the blog sections plus a hero that defaults to h1.
+vi.mock('@/themes/registry', async () => {
+  const { blogSections } = await import('@/components/blog/sections/registry');
+  const { createElement } = await import('react');
+  const hero = {
+    schema: { id: 'hero-banner', label: { en: 'Hero' }, category: 'showcase', translatable: [], schema: [] },
+    Component: ({ settings }: { settings: Record<string, unknown> }) => createElement(String(settings.heading_level || 'h1'), { 'data-hero': '' }, 'Hero'),
+  };
+  return { resolveTheme: () => ({ key: 'minimal', sections: { ...blogSections, 'hero-banner': hero } }) };
+});
 vi.mock('@/hooks/useMarket', () => ({ MarketPathsRegistrar: () => null }));
 vi.mock('@/components/layout/ProductPreview', () => ({ BlogPreviewBanner: () => <div data-testid="preview-banner" /> }));
 vi.mock('@/components/StoreImage', () => ({ StoreImage: () => null }));
@@ -90,6 +109,7 @@ vi.mock('@/components/blog/BlogRelated', () => ({
 }));
 
 import BlogPostPage, { generateMetadata } from './page';
+import { BLOG_ARTICLE_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 
 const STORE = {
   name: 'Anna',
@@ -147,6 +167,7 @@ beforeEach(() => {
   state.focus = null;
   state.noindex = false;
   state.postError = null;
+  state.template = null;
   seen.body = null;
   seen.preloadIds = null;
   seen.related = null;
@@ -226,5 +247,66 @@ describe('blog post route', () => {
     const meta = await generateMetadata(props('hej'));
     expect(meta.robots).toEqual({ index: false, follow: false });
     expect(meta.alternates?.languages).toEqual({});
+  });
+});
+
+// ── M185: published template vs built-in page ─────────────────────────────
+
+const articleSection = (settings: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
+  id: 'a1',
+  section_key: 'blog-article',
+  settings: { ...BLOG_ARTICLE_DEFAULT_SETTINGS, ...settings },
+  sort_order: 1,
+  translations: [],
+  ...extra,
+});
+const heroSection = () => ({ id: 'h1', section_key: 'hero-banner', settings: {}, sort_order: 0, translations: [] });
+function magicHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.querySelector('[data-blog-article]')?.outerHTML ?? '';
+}
+const ldOf = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const h1Count = (html: string) => (html.match(/<h1[\s>]/g) ?? []).length;
+
+describe('M185 blog post template', () => {
+  it('a template with only the magic section at its defaults renders the same article markup and JSON-LD as the built-in page', async () => {
+    const fallback = await render();
+    state.template = { snapshot: { sections: [articleSection()] } };
+    const templated = await render();
+    expect(templated).toContain('data-section-key="blog-article"');
+    expect(fallback).not.toContain('data-section-id');
+    expect(magicHtml(fallback)).not.toBe('');
+    expect(magicHtml(templated)).toBe(magicHtml(fallback));
+    expect(ldOf(templated)).toEqual(ldOf(fallback));
+    expect(h1Count(fallback)).toBe(1);
+  });
+
+  it('other sections are demoted (one h1); without a visible magic section: the built-in page', async () => {
+    state.template = { snapshot: { sections: [heroSection(), articleSection()] } };
+    const html = await render();
+    expect(html).toContain('<h2 data-hero="">Hero</h2>');
+    expect(h1Count(html)).toBe(1);
+    state.template = { snapshot: { sections: [heroSection()] } };
+    const fallback = await render();
+    expect(fallback).not.toContain('data-hero');
+    expect(fallback).toContain('data-blog-article');
+  });
+
+  it('redirects run before the template is used', async () => {
+    state.template = { snapshot: { sections: [articleSection()] } };
+    await expect(render('hello')).rejects.toThrow('308 /blog/hej');
+  });
+
+  it('settings of the template apply: share, tags and the body toggles', async () => {
+    state.template = { snapshot: { sections: [articleSection({ show_share: false, show_tags: false })] } };
+    const html = await render();
+    expect(seen.share).toBe(0);
+    expect(html).not.toContain('rel="tag"');
+  });
+
+  it('the store creative progress bar replaces the article bar', async () => {
+    expect(await render()).toContain('data-blog-progress');
+    state.store = { ...STORE, theme_customizations: { motion: { creative: { enabled: true, progress: 'bar' } } } };
+    expect(await render()).not.toContain('data-blog-progress');
   });
 });

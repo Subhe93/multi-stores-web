@@ -10,6 +10,7 @@ import { productBlocksB2 } from './minimal/sections/product/blocks/registryB2';
 import { productBlocksB3 } from './minimal/sections/product/blocks/registryB3';
 import { PRODUCT_BLOCK_KEYS } from './minimal/sections/product/blocks/productBlockKeys';
 import type { SectionDefinition } from './types';
+import { BLOG_ARTICLE_DEFAULT_SETTINGS, BLOG_LISTING_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 
 // The section registry of every theme against a recording made from the code
 // BEFORE the sections of the `catalog_quote` store app were registered
@@ -31,6 +32,9 @@ const APP_SECTION_KEYS: Record<string, string> = {
   'catalog-versions': 'catalog_quote',
   // M184: the latest-posts section of the `blog` store app.
   'blog-latest-posts': 'blog',
+  // M185: the magic sections of the four blog templates.
+  'blog-listing': 'blog',
+  'blog-article': 'blog',
 };
 
 const FIXTURE = resolve(dirname(fileURLToPath(import.meta.url)), '__fixtures__/registryKeys.json');
@@ -140,5 +144,31 @@ describe('section registry against the recording', () => {
     expect(def.schema.requiresApp).toBe('blog');
     expect(def.schema.translatable).toEqual(['heading', 'subheading', 'link_label']);
     expect(def.needsStoreContext).toBeUndefined();
+  });
+
+  it('M185: the blog template magic sections are content sections of the blog templates, with the shared defaults', () => {
+    const listing = minimalTheme.sections['blog-listing'];
+    expect(listing.schema.id).toBe('blog-listing');
+    expect(listing.schema.category).toBe('content');
+    expect(listing.schema.pageTypes).toEqual(['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+    expect(listing.schema.requiresApp).toBe('blog');
+    expect(listing.schema.translatable).toEqual([]);
+    expect(listing.needsBuilderPreview).toBe(true);
+    expect(listing.defaultSettings).toEqual(BLOG_LISTING_DEFAULT_SETTINGS);
+    expect(Object.keys(listing.defaultSettings ?? {})).toEqual(Object.keys(BLOG_LISTING_DEFAULT_SETTINGS));
+    // Every field carries its default, in the order of the defaults.
+    expect(listing.schema.schema.map((f) => f.key)).toEqual(Object.keys(BLOG_LISTING_DEFAULT_SETTINGS));
+    for (const f of listing.schema.schema) expect(f.defaultValue, f.key).toEqual((BLOG_LISTING_DEFAULT_SETTINGS as Record<string, unknown>)[f.key]);
+
+    const article = minimalTheme.sections['blog-article'];
+    expect(article.schema.id).toBe('blog-article');
+    expect(article.schema.category).toBe('content');
+    expect(article.schema.pageTypes).toEqual(['BLOG_POST_TEMPLATE']);
+    expect(article.schema.requiresApp).toBe('blog');
+    expect(article.schema.translatable).toEqual([]);
+    expect(article.needsBuilderPreview).toBe(true);
+    expect(article.defaultSettings).toEqual(BLOG_ARTICLE_DEFAULT_SETTINGS);
+    expect(article.schema.schema.map((f) => f.key)).toEqual(Object.keys(BLOG_ARTICLE_DEFAULT_SETTINGS));
+    for (const f of article.schema.schema) expect(f.defaultValue, f.key).toEqual((BLOG_ARTICLE_DEFAULT_SETTINGS as Record<string, unknown>)[f.key]);
   });
 });

@@ -1,0 +1,219 @@
+/*
+ * M185 (plans/blog/M185-BLOG-TEMPLATES-DESIGN.md 5.2, 5.3): blog typography
+ * that is awkward in utility classes. Everything reads the store theme
+ * tokens (--theme-*) with neutral fallbacks. Imported by the blog magic
+ * sections (client components).
+ */
+
+/* ── Titles ─────────────────────────────────────────────────────────── */
+
+.blog-title {
+  font-family: var(--theme-font-heading, inherit);
+  font-weight: var(--theme-weight-heading, 700);
+  line-height: var(--theme-line-heading, 1.1);
+  letter-spacing: var(--theme-tracking-heading, normal);
+  color: var(--theme-colors-text, #111827);
+  text-wrap: balance;
+}
+
+.blog-title--listing {
+  font-size: clamp(2rem, 1.35rem + 2.6vw, var(--theme-scale-h1, 3.5rem));
+}
+
+.blog-title--post {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, var(--theme-scale-h1, 3.5rem));
+}
+
+.blog-title--hero {
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  line-height: 1.12;
+}
+
+.blog-title--light {
+  color: #ffffff;
+}
+
+/* ── Article measure and body size ──────────────────────────────────── */
+
+.blog-article {
+  --blog-measure: 44rem;
+  --blog-body-size: 1.0625rem;
+}
+.blog-article[data-content-width='narrow'] { --blog-measure: 38rem; }
+.blog-article[data-content-width='wide'] { --blog-measure: 52rem; }
+.blog-article[data-font-size='sm'] { --blog-body-size: 1rem; }
+.blog-article[data-font-size='lg'] { --blog-body-size: 1.125rem; }
+@media (min-width: 640px) {
+  .blog-article[data-font-size='md'] { --blog-body-size: 1.125rem; }
+  .blog-article[data-font-size='lg'] { --blog-body-size: 1.25rem; }
+}
+
+/* The cover of the overlay header: white text over a dark gradient. */
+.blog-overlay-shade {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.1) 70%);
+}
+
+/* ── Inline product card ────────────────────────────────────────────── */
+
+.blog-embed {
+  box-shadow: var(--theme-shadow-sm, 0 1px 2px rgb(0 0 0 / 0.06));
+}
+.blog-embed:hover {
+  box-shadow: var(--theme-shadow-md, 0 6px 16px rgb(0 0 0 / 0.08));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blog-embed {
+    transition: box-shadow 200ms ease, transform 200ms ease;
+  }
+  .blog-embed:hover {
+    transform: translateY(-2px);
+  }
+}
+.blog-embed__price {
+  color: var(--theme-colors-price, var(--theme-colors-primary, #111827));
+  background: var(--theme-price-bg, transparent);
+  padding: var(--theme-price-pad, 0);
+  box-shadow: var(--theme-price-shadow, none);
+}
+
+/* ── Post body typography ───────────────────────────────────────────── */
+
+.blog-prose {
+  font-family: var(--theme-font-body, inherit);
+  font-size: var(--blog-body-size, 1.125rem);
+  line-height: 1.75;
+  color: var(--theme-colors-text, #111827);
+  overflow-wrap: anywhere;
+}
+
+.blog-prose > :first-child {
+  margin-top: 0;
+}
+
+.blog-prose :where(p, ul, ol, blockquote, figure, pre, table) {
+  margin-block: 0 1.25em;
+}
+
+/* The owner found the inner headings too big: the theme scale is an upper bound only. */
+.blog-prose h2 {
+  font-family: var(--theme-font-heading, inherit);
+  font-weight: var(--theme-weight-heading, 700);
+  font-size: min(1.5em, var(--theme-scale-h3, 1.5em));
+  line-height: var(--theme-line-heading, 1.25);
+  letter-spacing: var(--theme-tracking-heading, normal);
+  margin-block: 1.8em 0.6em;
+  scroll-margin-top: 6rem;
+}
+
+.blog-prose h3 {
+  font-family: var(--theme-font-heading, inherit);
+  font-weight: var(--theme-weight-heading, 700);
+  font-size: min(1.25em, var(--theme-scale-h4, 1.25em));
+  line-height: var(--theme-line-heading, 1.3);
+  margin-block: 1.5em 0.5em;
+  scroll-margin-top: 6rem;
+}
+
+.blog-prose h4 {
+  font-size: 1.0625em;
+  font-weight: 600;
+  margin-block: 1.4em 0.4em;
+}
+
+.blog-prose h5,
+.blog-prose h6 {
+  font-size: 1em;
+  font-weight: 600;
+  margin-block: 1.2em 0.4em;
+}
+
+.blog-prose a {
+  color: var(--theme-colors-link, var(--theme-colors-primary, #111827));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.blog-prose a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Tailwind preflight removes list markers: restore them in the body. */
+.blog-prose ul {
+  list-style: disc;
+  padding-inline-start: 1.4em;
+}
+.blog-prose ol {
+  list-style: decimal;
+  padding-inline-start: 1.4em;
+}
+.blog-prose ul ul {
+  list-style: circle;
+}
+.blog-prose ol ol {
+  list-style: lower-alpha;
+}
+.blog-prose li + li {
+  margin-top: 0.4em;
+}
+.blog-prose li::marker {
+  color: var(--theme-colors-primary, #111827);
+}
+
+.blog-prose blockquote {
+  border-inline-start: 3px solid var(--theme-colors-primary, #111827);
+  padding-inline-start: 1.25em;
+  font-size: 1.125em;
+  font-style: italic;
+  color: var(--theme-colors-text, #111827);
+}
+
+.blog-prose :where(img, video) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--theme-radius-md, 0.5rem);
+}
+
+.blog-prose figcaption {
+  text-align: center;
+  font-size: 0.875em;
+  color: var(--theme-colors-muted, #6b7280);
+  margin-top: 0.6em;
+}
+
+/* Preflight draws hr as a 1px top border: a centred dinkus instead. */
+.blog-prose hr {
+  border: 0;
+  height: auto;
+  margin-block: 2.5em;
+  text-align: center;
+}
+.blog-prose hr::before {
+  content: '···';
+  letter-spacing: 0.6em;
+  color: var(--theme-colors-muted, #6b7280);
+}
+
+.blog-prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.blog-prose :where(th, td) {
+  border-bottom: 1px solid var(--theme-colors-border, #e5e7eb);
+  padding: 0.5em 0.75em;
+  text-align: start;
+}
+
+.blog-prose pre {
+  overflow-x: auto;
+  background: var(--theme-colors-surface, #f9fafb);
+  padding: 1em;
+  border-radius: var(--theme-radius-md, 0.5rem);
+  font-size: 0.875em;
+}
+.blog-prose :not(pre) > code {
+  background: var(--theme-colors-surface, #f9fafb);
+  padding: 0.1em 0.35em;
+  border-radius: var(--theme-radius-sm, 0.25rem);
+  font-size: 0.9em;
+}

@@ -1,61 +1,67 @@
 'use client';
 
-// Product card inside a post body (M184, D8, D9, 6.3): live price (market
-// aware, tax display of the store), compare-at price, image and a "View
-// product" link to its canonical slug. The image is decorative (`alt=""`):
-// the product name is right next to it. No Product JSON-LD.
+// Product card inside a post body (M184, D8, D9, 6.3; redesigned M185 5.3):
+// live price in the store's product card format (useCardPriceFormatter, the
+// same string as the product cards under the post), compare-at price, image
+// and a "View product" button to its canonical slug. The image is a second,
+// non-focusable link and decorative (`alt=""`): the product name is right
+// next to it. The title is a <p>, not a heading (it sits inside the body's
+// outline). No Product JSON-LD.
 
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/api';
 import { StoreImage } from '@/components/StoreImage';
-import { useDisplayPrice } from '@/hooks/useDisplayPrice';
-import { intlLocale } from '@/lib/intlLocale';
+import { useCardPriceFormatter } from '@/hooks/useCardPriceFormatter';
 import type { PickedProduct } from '@/themes/creative/data/pickedProducts';
+import { cx, ui } from './ui';
 
 export function BlogProductEmbed({
   product,
   href,
   currency,
-  locale,
   viewLabel,
 }: {
-  product: PickedProduct;
+  product: PickedProduct & { taxRateBp?: number | null };
   /** Localized product URL. */
   href: string;
   currency: string;
-  locale: string;
+  /** Page locale; the price follows the store card rule instead (kept for callers). */
+  locale?: string;
   viewLabel: string;
 }) {
-  const display = useDisplayPrice();
+  const fmt = useCardPriceFormatter();
   const cur = product.currency || currency;
-  const fmt = (amount: number) => {
-    try {
-      return new Intl.NumberFormat(intlLocale(locale), { style: 'currency', currency: cur }).format(display(amount, null, cur).amount);
-    } catch {
-      return String(amount);
-    }
-  };
-  const price = typeof product.price === 'number' ? fmt(product.price) : null;
-  const compare = typeof product.compareAt === 'number' && typeof product.price === 'number' && product.compareAt > product.price ? fmt(product.compareAt) : null;
+  const tax = product.taxRateBp ?? null;
+  const price = typeof product.price === 'number' ? fmt(product.price, cur, tax) : null;
+  const compare =
+    typeof product.compareAt === 'number' && typeof product.price === 'number' && product.compareAt > product.price ? fmt(product.compareAt, cur, tax) : null;
   return (
-    <aside className="not-prose my-8 flex items-center gap-4 rounded-lg border border-gray-200 p-4" data-blog-product-embed="">
+    <aside className={cx('blog-embed not-prose my-8 flex items-center gap-4 border p-4 sm:gap-5 sm:p-5', ui.rlg, ui.border, ui.bg)} data-blog-product-embed="">
       {product.image && (
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-gray-100">
-          <StoreImage src={resolveMediaUrl(product.image)} alt="" fill className="object-cover" sizes="96px" />
-        </div>
+        <Link href={href} tabIndex={-1} aria-hidden="true" className={cx('relative h-24 w-24 shrink-0 overflow-hidden sm:h-28 sm:w-28', ui.rmd, ui.surface)}>
+          <StoreImage src={resolveMediaUrl(product.image)} alt="" fill className="object-cover" sizes="112px" />
+        </Link>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-semibold leading-snug">{product.title}</p>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className={cx('line-clamp-2 text-base font-semibold leading-snug sm:text-lg', ui.text)}>{product.title}</p>
         {price && (
-          <p className="text-sm">
-            <span className="font-medium">{price}</span>
-            {compare && <s className="ms-2 text-gray-500">{compare}</s>}
+          <p className="mt-1 text-base font-semibold">
+            <span className="blog-embed__price" data-blog-price="">
+              {price}
+            </span>
+            {compare && <s className={cx('ms-2 text-sm font-normal', ui.muted)}>{compare}</s>}
           </p>
         )}
-        <p>
-          <Link href={href} className="text-sm font-medium underline underline-offset-4 hover:no-underline">
+        <p className="mt-3">
+          <Link
+            href={href}
+            className={cx('inline-flex h-10 items-center gap-1.5 px-4 text-sm font-semibold', ui.rbtn, ui.primaryBg, ui.onPrimary, ui.focus)}
+            data-on-primary=""
+          >
             {viewLabel}
             <span className="sr-only">: {product.title}</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </p>
       </div>

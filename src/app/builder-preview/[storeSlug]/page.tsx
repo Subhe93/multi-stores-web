@@ -11,6 +11,7 @@ import { normalizeStoreApps } from '@/lib/storeApps';
 import { hasSupplierSync } from '@/lib/productCard/settings';
 import { adoptPreviewBrand } from '@/themes/builderPreviewHelpers';
 import { PRODUCT_CONTENT_PAGE_TYPE } from '@multi-stores/core/product-content';
+import { isBlogTemplateType } from '@/lib/blog/templateContext';
 import { storeLocales, defaultLocale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/loadMessages';
 import type { StoreHero } from '@/lib/hero';
@@ -54,7 +55,9 @@ interface BuilderPreviewProps {
 // the store's live products and collections. A PRODUCT_CONTENT page (M180,
 // the content of one product) gets no server-side sample: the dashboard posts
 // the real product it belongs to, and the client wraps the sections in the
-// same product state as a PRODUCT_TEMPLATE preview from then on.
+// same product state as a PRODUCT_TEMPLATE preview from then on. The four
+// blog templates (M185) get no server sample either: the dashboard posts an
+// owner-read blog sample.
 // StoreProviders wraps the tree so client sections (AddToCart) can use
 // the cart hook even though no item is actually addable here.
 export default async function BuilderPreviewPage({
@@ -196,6 +199,9 @@ export default async function BuilderPreviewPage({
             // Spread only for a content page, so every other preview keeps
             // exactly the initial state it had.
             ...(type === PRODUCT_CONTENT_PAGE_TYPE ? { productContent: true as const } : null),
+            // M185: a blog template. No server sample: the dashboard posts the
+            // owner-read blog sample (UPDATE_SECTIONS.blog).
+            ...(isBlogTemplateType(type) ? { blogTemplate: type } : null),
           }}
         />
       </NextIntlClientProvider>

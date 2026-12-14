@@ -1532,6 +1532,13 @@
     "noResults": "Tu nivîs li gorî lêgerîna te nîne. Peyvên din biceribîne.",
     "recentPosts": "Nivîsên dawî",
     "tagCloud": "Etîket",
-    "tagCount": "{name} ({count, plural, one {# nivîs} other {# nivîs}})"
+    "tagCount": "{name} ({count, plural, one {# nivîs} other {# nivîs}})",
+    "toc": "Di vê gotarê de",
+    "previewEmpty": "Gotarên te yên blogê dê li vir xuya bibin.",
+    "previewNoPost": "Ji bo pêşdîtina vê rûpelê gotareke blogê biweşîne.",
+    "productPlaceholder": "Karta berhemê",
+    "previewFallback": "Beşa \"{section}\" ya xuya tune: mêvan rûpela çêkirî dibînin.",
+    "listingSectionName": "Lîsteya gotarên blogê",
+    "articleSectionName": "Gotara blogê"
   }
 }

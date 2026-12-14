@@ -11,6 +11,17 @@ import type { MarketRoute } from '@/lib/market';
 import type { CardExtras } from '@/lib/productCard/model';
 import type { ProductCardStored } from '@/lib/productCard/settings';
 import type { ChildLayout } from './sectionTree';
+import type { BlogTemplateContext, BlogTemplateType } from '@/lib/blog/templateTypes';
+
+// M185: the blog template contexts (lib/blog/templateTypes.ts).
+export type {
+  BlogCardProduct,
+  BlogListingContext,
+  BlogPostContext,
+  BlogPreviewSample,
+  BlogTemplateContext,
+  BlogTemplateType,
+} from '@/lib/blog/templateTypes';
 
 export type LocalizedString = Record<string, string>;
 
@@ -209,7 +220,9 @@ export type SectionPageType =
   | 'HEADER'
   | 'FOOTER'
   | 'CATALOG_TEMPLATE'
-  | 'COLLECTION_TEMPLATE';
+  | 'COLLECTION_TEMPLATE'
+  // M185: blog builder templates (store app `blog`).
+  | BlogTemplateType;
 
 export interface SectionSchema {
   id: string;
@@ -237,6 +250,7 @@ export interface SectionSchema {
     | 'FOOTER'
     | 'CATALOG_TEMPLATE'
     | 'COLLECTION_TEMPLATE'
+    | BlogTemplateType
   >;
   // Also allowed in the HEADER and FOOTER builders, on top of the page types
   // above (or of the default when `pageTypes` is omitted). For sections that
@@ -477,6 +491,9 @@ export interface SectionRenderProps {
   // Populated for sections rendered inside a CATALOG_TEMPLATE /
   // COLLECTION_TEMPLATE page. Only the `product-listing` magic section reads it.
   listing?: ListingContext;
+  // Populated on the four blog template pages (M185). Only `blog-listing` /
+  // `blog-article` read it; absent on every other render.
+  blog?: BlogTemplateContext;
   currency?: string;
   // Populated by StoreLayout when rendering HEADER / FOOTER chrome. Undefined
   // for page sections — they shouldn't depend on global store data.

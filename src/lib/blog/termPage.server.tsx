@@ -12,10 +12,9 @@ import { ldJsonSafe } from '../jsonld';
 import { buildStoreOpenGraph, ogFallbackImage, requestCountry } from '../storeOpenGraph';
 import { isReviewLocale } from '../storeLocales';
 import { MarketPathsRegistrar } from '@/hooks/useMarket';
-import { BlogShell } from '@/components/blog/BlogShell';
-import { BlogListView } from '@/components/blog/BlogListView';
-import { BlogSidebar } from '@/components/blog/BlogSidebar';
-import { BlogBreadcrumb } from '@/components/blog/BlogBreadcrumb';
+import { blogDir } from '@/components/blog/format';
+import { BlogListingSection } from '@/components/blog/sections/BlogListingSection';
+import { BLOG_LISTING_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 import {
   blogAlternates,
   blogCategoryPath,
@@ -31,7 +30,9 @@ import {
 import { blogLabels, isBlogNotFound, loadBlogRequest, loadBlogSidebar, type BlogRequest } from './page.server';
 import { withoutPage } from './query';
 import { buildBlogArchiveLd, buildBlogBreadcrumbLd } from './jsonLd';
-import type { PublicPostList, PublicTerm } from './types';
+import type { PublicCategory, PublicPostList, PublicTerm } from './types';
+import { blogListingContext, blogTemplateSections, BLOG_LISTING_SECTION_KEY } from './templateContext';
+import { blogTemplateNode, type PublishedBlogTemplate } from './templateRender.server';
 
 // Category and tag archives (M184, plans/blog/BLOG-DESIGN.md D18, D19, 6.1):
 // posts of the term in the request locale (a category with its
@@ -40,6 +41,10 @@ import type { PublicPostList, PublicTerm } from './types';
 // A slug of another locale (or another letter case) gets one 308 to the
 // term's slug in the served locale, never for previews, review locales or
 // focused stores (case rule only there).
+//
+// M185: a published BLOG_CATEGORY_TEMPLATE / BLOG_TAG_TEMPLATE renders its
+// sections around the `blog-listing` magic section; without one the route
+// renders that same section with its defaults (the built-in page).
 
 export type TermKind = 'category' | 'tag';
 
@@ -145,11 +150,17 @@ export async function TermArchivePage({ kind, props }: { kind: TermKind; props: 
   if ('redirect' in pageParam) permanentRedirect(canonicalRedirectHref(termPath(kind, rawSlug), withoutPage(query), req.pathPrefix));
   const page = pageParam.page;
 
-  const [list, sidebarData, labels, previewing] = await Promise.all([
+  const [list, sidebarData, labels, previewing, template, categories] = await Promise.all([
     loadTerm(kind, req, routeSlug(rawSlug), page),
     loadBlogSidebar(req),
     blogLabels(req.locale),
     isPreviewing(req),
+    // Published template; null when none is published or the read failed.
+    storefront.getPublishedBlogTemplate(storeSlug, kind).catch(() => null) as Promise<PublishedBlogTemplate>,
+    // Category page 1: the children chips (cached, store tag).
+    kind === 'category' && page === 1
+      ? (storefront.getBlogCategories(storeSlug, req.locale, req.marketKey).catch(() => []) as Promise<PublicCategory[]>)
+      : Promise.resolve([] as PublicCategory[]),
   ]);
   const term = termOf(kind, list);
   const target = blogSlugRedirect({
@@ -178,15 +189,32 @@ export async function TermArchivePage({ kind, props }: { kind: TermKind; props: 
   ];
   const termPaths = blogPathByLocale(term.translations, (slug) => termPath(kind, slug));
 
-  const sidebar =
-    blog.sidebar_widgets.length > 0 ? (
-      <BlogSidebar widgets={blog.sidebar_widgets} data={sidebarData} lp={req.lp} locale={req.locale} labels={labels.sidebar} />
-    ) : undefined;
+  const ctx = blogListingContext({
+    mode: kind,
+    locale: req.locale,
+    lp: req.lp,
+    list,
+    categories: Array.isArray(categories) ? categories : [],
+    page,
+    pager,
+    search: '',
+    sidebar: sidebarData,
+    labels: { home: commonT('home'), blogTitle, allPosts: t('allPosts') },
+  });
+  const sections = blogTemplateSections(template?.snapshot?.sections, BLOG_LISTING_SECTION_KEY, { firstPageOnly: page > 1 });
+  const body = await blogTemplateNode({
+    req,
+    ctx,
+    locale: req.locale,
+    sections,
+    Magic: BlogListingSection,
+    defaults: BLOG_LISTING_DEFAULT_SETTINGS,
+  });
 
   return (
     <>
       {req.store.market && <MarketPathsRegistrar pathByLocale={switcherPathByLocale(termPaths, servedLocales(req.store))} />}
-      <BlogShell locale={req.locale} sidebar={sidebar}>
+      <div data-blog-page={kind} dir={blogDir(req.locale)} lang={req.locale}>
         {!noindex && (
           <>
             <script
@@ -205,26 +233,8 @@ export async function TermArchivePage({ kind, props }: { kind: TermKind; props: 
             />
           </>
         )}
-        <BlogListView
-          heading={term.name}
-          kicker={t(kind === 'category' ? 'category' : 'tag')}
-          description={page === 1 ? term.description : null}
-          top={
-            <BlogBreadcrumb
-              label={t('breadcrumb')}
-              items={[...crumbs.map((c) => ({ name: c.name, href: c.path ? blogHref(req.lp, c.path) : `${req.lp}/` })), { name: term.name }]}
-            />
-          }
-          items={list.items}
-          pager={pager}
-          lp={req.lp}
-          locale={req.locale}
-          cardLabels={labels.card}
-          paginationLabels={labels.pagination}
-          showReadingTime={blog.show_reading_time}
-          empty={<p className="text-gray-600">{t('emptyCategory')}</p>}
-        />
-      </BlogShell>
+        {body}
+      </div>
     </>
   );
 }

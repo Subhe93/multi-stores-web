@@ -309,7 +309,20 @@ export const socialIconsSection: SectionDefinition = {
     },
     // Available on every page type — explicitly include HEADER and FOOTER so
     // creators can drop a social row into the chrome (very common for stores).
-    pageTypes: ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER'],
+    pageTypes: [
+      'HOME',
+      'STATIC',
+      'LANDING',
+      'PRODUCT_TEMPLATE',
+      'CATALOG_TEMPLATE',
+      'COLLECTION_TEMPLATE',
+      'BLOG_INDEX_TEMPLATE',
+      'BLOG_POST_TEMPLATE',
+      'BLOG_CATEGORY_TEMPLATE',
+      'BLOG_TAG_TEMPLATE',
+      'HEADER',
+      'FOOTER',
+    ],
     translatable: ['heading', 'subheading', 'items'],
     schema: [
       // ── Content ────────────────────────────────────────────────

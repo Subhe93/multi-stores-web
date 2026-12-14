@@ -76,6 +76,10 @@ export interface PublicPostList {
 export interface PostNavLink {
   slug: string;
   title: string;
+  /** M185: cover thumbnail; optional so an older API answer still renders. */
+  cover?: { url: string; alt: string | null } | null;
+  /** M185: ISO publication date; optional for the same reason. */
+  published_at?: string;
 }
 
 export interface PublicPost extends PublicPostCard {

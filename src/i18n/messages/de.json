@@ -1532,6 +1532,13 @@
     "noResults": "Keine Beiträge passen zu Ihrer Suche. Versuchen Sie andere Wörter.",
     "recentPosts": "Neueste Beiträge",
     "tagCloud": "Schlagwörter",
-    "tagCount": "{name} ({count, plural, one {# Beitrag} other {# Beiträge}})"
+    "tagCount": "{name} ({count, plural, one {# Beitrag} other {# Beiträge}})",
+    "toc": "In diesem Beitrag",
+    "previewEmpty": "Hier erscheinen Ihre Blogbeiträge.",
+    "previewNoPost": "Veröffentlichen Sie einen Blogbeitrag, um diese Seite in der Vorschau zu sehen.",
+    "productPlaceholder": "Produktkarte",
+    "previewFallback": "Kein sichtbarer Abschnitt „{section}“: Besucher sehen die eingebaute Seite.",
+    "listingSectionName": "Liste der Blogbeiträge",
+    "articleSectionName": "Blogbeitrag"
   }
 }

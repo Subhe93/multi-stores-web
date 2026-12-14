@@ -1532,6 +1532,13 @@
     "noResults": "لا توجد مقالات تطابق بحثك. جرّب كلمات أخرى.",
     "recentPosts": "أحدث المقالات",
     "tagCloud": "الوسوم",
-    "tagCount": "{name} ({count, plural, zero {لا مقالات} one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}})"
+    "tagCount": "{name} ({count, plural, zero {لا مقالات} one {مقال واحد} two {مقالان} few {# مقالات} many {# مقالاً} other {# مقال}})",
+    "toc": "في هذا المقال",
+    "previewEmpty": "ستظهر مقالات مدونتك هنا.",
+    "previewNoPost": "انشر مقالاً لمعاينة هذه الصفحة.",
+    "productPlaceholder": "بطاقة منتج",
+    "previewFallback": "لا يوجد قسم \"{section}\" ظاهر: يرى الزوار الصفحة المدمجة.",
+    "listingSectionName": "قائمة مقالات المدونة",
+    "articleSectionName": "المقال"
   }
 }

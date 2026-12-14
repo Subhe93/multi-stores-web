@@ -4,11 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // M184 index, search and term archives: the search / page canonicals, the
 // sticky read, the past-the-end 404, the term slug 308 and the metadata
 // rules (search noindex without canonical, page > 1 self canonical).
+// M185: the published template branch against the built-in page (same
+// magic markup, same JSON-LD, one h1, extra sections on page 1 only).
 
 const state = {
   store: {} as Record<string, unknown>,
   list: {} as Record<string, unknown>,
   token: null as string | null,
+  template: null as unknown,
+  categories: [] as unknown[],
 };
 const reads = { posts: [] as unknown[], search: [] as unknown[] };
 
@@ -39,8 +43,9 @@ vi.mock('@/lib/api', () => ({
       reads.search.push(params);
       return { ...structuredClone(state.list), search: { q: (params as { s: string }).s } };
     },
-    getBlogCategories: async () => [],
+    getBlogCategories: async () => structuredClone(state.categories),
     getBlogSidebar: async () => null,
+    getPublishedBlogTemplate: async () => structuredClone(state.template),
   },
   resolveMediaUrl: (u?: string | null) => u ?? '',
   getSingleReadPreviewToken: async () => state.token,
@@ -57,8 +62,28 @@ vi.mock('@/lib/focusedStorefront.server', () => ({
 }));
 vi.mock('@/hooks/useMarket', () => ({ MarketPathsRegistrar: () => null }));
 vi.mock('@/components/StoreImage', () => ({ StoreImage: () => null }));
+vi.mock('@/lib/productLinkCanonical.server', () => ({
+  productLinkRewriter: async () => ({ sections: async (s: unknown) => s, html: async (h: string) => h, refSlug: async () => null }),
+}));
+vi.mock('@/lib/preloadSections', () => ({ preloadSectionData: async () => ({}) }));
+// The lazy chunk boundary renders the magic components directly here.
+vi.mock('@/components/blog/sections/lazyBlogTemplates', async () => ({
+  BlogListingLazy: (await import('@/components/blog/sections/BlogListing.client')).BlogListing,
+  BlogArticleLazy: (await import('@/components/blog/sections/BlogArticle.client')).BlogArticle,
+}));
+// A small theme: the blog sections plus a hero that defaults to h1.
+vi.mock('@/themes/registry', async () => {
+  const { blogSections } = await import('@/components/blog/sections/registry');
+  const { createElement } = await import('react');
+  const hero = {
+    schema: { id: 'hero-banner', label: { en: 'Hero' }, category: 'showcase', translatable: [], schema: [] },
+    Component: ({ settings }: { settings: Record<string, unknown> }) => createElement(String(settings.heading_level || 'h1'), { 'data-hero': '' }, 'Hero'),
+  };
+  return { resolveTheme: () => ({ key: 'minimal', sections: { ...blogSections, 'hero-banner': hero } }) };
+});
 
 import BlogIndexPage, { generateMetadata as indexMetadata } from './page';
+import { BLOG_LISTING_DEFAULT_SETTINGS } from '@/components/blog/sections/templateDefaults';
 import BlogTagPage, { generateMetadata as tagMetadata } from './tag/[slug]/page';
 import BlogCategoryPage from './category/[slug]/page';
 
@@ -115,6 +140,8 @@ beforeEach(() => {
   state.store = structuredClone(STORE);
   state.list = structuredClone(LIST);
   state.token = null;
+  state.template = null;
+  state.categories = [];
   reads.posts = [];
   reads.search = [];
 });
@@ -216,5 +243,101 @@ describe('tag and category archives', () => {
       en: 'https://anna.se/en/blog/tag/red',
       'x-default': 'https://anna.se/blog/tag/rod',
     });
+  });
+});
+
+// ── M185: published template vs built-in page ─────────────────────────────
+
+const magicSection = (settings: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
+  id: 'm1',
+  section_key: 'blog-listing',
+  settings: { ...BLOG_LISTING_DEFAULT_SETTINGS, ...settings },
+  sort_order: 1,
+  translations: [],
+  ...extra,
+});
+const heroSection = (extra: Record<string, unknown> = {}) => ({ id: 'h1', section_key: 'hero-banner', settings: {}, sort_order: 0, translations: [], ...extra });
+
+function magicHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.querySelector('[data-blog-listing]')?.outerHTML ?? '';
+}
+const ldOf = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const h1Count = (html: string) => (html.match(/<h1[\s>]/g) ?? []).length;
+
+describe('M185 blog templates: index and archives', () => {
+  it('index: a template with only the magic section at its defaults renders the same magic markup and JSON-LD as the built-in page', async () => {
+    const fallback = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    state.template = { snapshot: { sections: [magicSection()] } };
+    const templated = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    expect(templated).toContain('data-section-key="blog-listing"');
+    expect(fallback).not.toContain('data-section-id');
+    expect(magicHtml(fallback)).not.toBe('');
+    expect(magicHtml(templated)).toBe(magicHtml(fallback));
+    expect(ldOf(templated)).toEqual(ldOf(fallback));
+    expect(h1Count(fallback)).toBe(1);
+  });
+
+  it('template without a visible magic section: the built-in page', async () => {
+    state.template = { snapshot: { sections: [heroSection(), magicSection({}, { is_hidden: true })] } };
+    const html = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    expect(html).not.toContain('data-section-id');
+    expect(html).not.toContain('data-hero');
+    expect(html).toContain('data-blog-listing="index"');
+  });
+
+  it('other sections: no stored heading level -> h2 (one h1 per page); only the magic section on page 2 and on search', async () => {
+    state.template = { snapshot: { sections: [heroSection(), magicSection()] } };
+    const html = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    expect(html).toContain('<h2 data-hero="">Hero</h2>');
+    expect(h1Count(html)).toBe(1);
+    const page2 = renderToStaticMarkup(await BlogIndexPage(indexProps({ page: '2' })));
+    expect(page2).not.toContain('data-hero');
+    expect(page2).toContain('data-section-key="blog-listing"');
+    const search = renderToStaticMarkup(await BlogIndexPage(indexProps({ s: 'mugg' })));
+    expect(search).not.toContain('data-hero');
+    state.template = { snapshot: { sections: [heroSection(), magicSection({ extra_sections: 'all_pages' })] } };
+    expect(renderToStaticMarkup(await BlogIndexPage(indexProps({ page: '2' })))).toContain('data-hero');
+  });
+
+  it('redirects and 404s run the same with a template', async () => {
+    state.template = { snapshot: { sections: [magicSection()] } };
+    await expect(BlogIndexPage(indexProps({ page: '1' }))).rejects.toThrow('308 /blog');
+    await expect(BlogIndexPage(indexProps({ page: '3' }))).rejects.toThrow('NOT_FOUND');
+  });
+
+  it('index page 1: "All posts" chip (current) and the top-level categories', async () => {
+    state.categories = [
+      { id: 'c1', slug: 'mat', name: 'Mat', parent_id: null, depth: 1, post_count: 2, translations: [] },
+      { id: 'c2', slug: 'kaffe', name: 'Kaffe', parent_id: 'c1', depth: 2, post_count: 1, translations: [] },
+    ];
+    const html = renderToStaticMarkup(await BlogIndexPage(indexProps()));
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('href="/blog/category/mat"');
+    expect(html).not.toContain('href="/blog/category/kaffe"');
+  });
+
+  it('tag archive: same magic markup and JSON-LD in both branches; breadcrumb in the header', async () => {
+    state.list = { ...structuredClone(LIST), sticky: [], tag: TAG };
+    const fallback = renderToStaticMarkup(await BlogTagPage(termProps('rod')));
+    state.template = { snapshot: { sections: [heroSection(), magicSection()] } };
+    const templated = renderToStaticMarkup(await BlogTagPage(termProps('rod')));
+    expect(magicHtml(templated)).toBe(magicHtml(fallback));
+    expect(ldOf(templated)).toEqual(ldOf(fallback));
+    expect(h1Count(templated)).toBe(1);
+    expect(fallback).toContain('aria-current="page"');
+    expect(fallback).toContain('href="/blog"');
+  });
+
+  it('category archive page 1: children of the term as chips', async () => {
+    const cat = { ...TAG, id: 'c1', slug: 'mat', translations: [{ locale: 'sv', slug: 'mat' }] };
+    state.list = { ...structuredClone(LIST), sticky: [], category: cat };
+    state.categories = [
+      { id: 'c1', slug: 'mat', name: 'Mat', parent_id: null, depth: 1, post_count: 2, translations: [] },
+      { id: 'c2', slug: 'kaffe', name: 'Kaffe', parent_id: 'c1', depth: 2, post_count: 1, translations: [] },
+    ];
+    const html = renderToStaticMarkup(await BlogCategoryPage(termProps('mat')));
+    expect(html).toContain('href="/blog/category/kaffe"');
+    expect(html).toContain('data-blog-chips');
   });
 });

@@ -1532,6 +1532,13 @@
     "noResults": "Inga inlägg matchar din sökning. Prova andra ord.",
     "recentPosts": "Senaste inläggen",
     "tagCloud": "Etiketter",
-    "tagCount": "{name} ({count, plural, one {# inlägg} other {# inlägg}})"
+    "tagCount": "{name} ({count, plural, one {# inlägg} other {# inlägg}})",
+    "toc": "I den här artikeln",
+    "previewEmpty": "Dina blogginlägg visas här.",
+    "previewNoPost": "Publicera ett blogginlägg för att förhandsgranska den här sidan.",
+    "productPlaceholder": "Produktkort",
+    "previewFallback": "Ingen synlig sektion \"{section}\": besökarna ser den inbyggda sidan.",
+    "listingSectionName": "Lista över blogginlägg",
+    "articleSectionName": "Blogginlägg"
   }
 }
