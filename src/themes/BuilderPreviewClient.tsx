@@ -119,6 +119,8 @@ interface InitialPreviewState {
   blogTemplate?: BlogTemplateType;
   blog?: BlogTemplateContext;
   blogKey?: string;
+  /** Store brand name: byline of a sample post without an author. */
+  blogStoreName?: string;
 }
 
 interface BuilderPreviewClientProps {
@@ -216,13 +218,16 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
           let blog = prev.blog;
           let blogKey = prev.blogKey;
           if (prev.blogTemplate && data.blog !== undefined && typeof data.blogKey === 'string' && data.blogKey !== prev.blogKey) {
-            blog =
-              blogPreviewContext(prev.blogTemplate, data.blog, {
-                locale: nextLocale,
-                primaryLocale: nextPrimary,
-                currency: nextCurrency,
-                labels: blogLabelsRef.current,
-              }) ?? prev.blog;
+            // A new sample replaces the old one even when it has nothing to
+            // show (e.g. no post in the new locale): the placeholder renders
+            // instead of the previous locale's post.
+            blog = blogPreviewContext(prev.blogTemplate, data.blog, {
+              locale: nextLocale,
+              primaryLocale: nextPrimary,
+              currency: nextCurrency,
+              labels: blogLabelsRef.current,
+              storeName: prev.blogStoreName ?? prev.storeContext?.storeName ?? '',
+            });
             blogKey = data.blogKey;
           }
           return {
@@ -251,7 +256,9 @@ export function BuilderPreviewClient({ storeSlug, initial }: BuilderPreviewClien
             tax: adoptPreviewTax(data.tax, prev.tax),
             brand: adoptPreviewBrand(data.theme, prev.brand),
             ...(prev.productContent ? { productContent: true } : null),
-            ...(prev.blogTemplate ? { blogTemplate: prev.blogTemplate, blog, blogKey } : null),
+            ...(prev.blogTemplate
+              ? { blogTemplate: prev.blogTemplate, blog, blogKey, ...(prev.blogStoreName !== undefined ? { blogStoreName: prev.blogStoreName } : null) }
+              : null),
           };
         });
       } else if (data.type === 'SCROLL_TO_SECTION') {

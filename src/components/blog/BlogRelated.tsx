@@ -29,19 +29,22 @@ export function BlogRelatedProducts({
   lp,
   currency,
   heading,
+  withSidebar = false,
 }: {
   ids: readonly string[];
   products: Readonly<Record<string, BlogCardProduct>>;
   lp: string;
   currency: string;
   heading: string;
+  /** Beside the sidebar the main column is narrower: fewer columns. */
+  withSidebar?: boolean;
 }) {
   const list = ids.map((id) => products[id.toLowerCase()]).filter((p): p is BlogCardProduct => Boolean(p));
   if (list.length === 0) return null;
   return (
     <section aria-labelledby="blog-related-products" className="mt-16" data-blog-related-products="">
       <SectionHeading id="blog-related-products">{heading}</SectionHeading>
-      <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <ul className={cx('grid grid-cols-2 gap-4', withSidebar ? 'md:grid-cols-3 xl:grid-cols-4' : 'md:grid-cols-4')}>
         {list.map((p) => (
           <li key={p.id}>
             <StoreProductCard

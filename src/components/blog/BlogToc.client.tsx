@@ -7,7 +7,7 @@
 // scroll-margin-top); with the store's smooth scrolling on, the creative
 // runtime already glides same-page anchors below the sticky header, so no
 // scroll script lives here. The active item follows the reading position
-// (IntersectionObserver) and carries aria-current.
+// (one passive scroll listener, batched per frame) and carries aria-current.
 
 import { useEffect, useState } from 'react';
 import type { BlogTocItem } from '@/lib/blog/templateTypes';
@@ -17,21 +17,42 @@ function useActiveHeading(ids: readonly string[]): string | null {
   const [active, setActive] = useState<string | null>(null);
   const key = ids.join('\n');
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined' || ids.length === 0) return;
-    const visible = new Map<string, boolean>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) visible.set(e.target.id, e.isIntersecting);
-        const first = ids.find((id) => visible.get(id));
-        if (first) setActive(first);
-      },
-      { rootMargin: '0px 0px -70% 0px' },
-    );
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    if (ids.length === 0) return;
+    let frame = 0;
+    // The active item is the last heading above the reading line (30% of
+    // the viewport), in either scroll direction; at the end of the page the
+    // last heading, so a short closing section is reached too.
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.3;
+      const doc = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 2) {
+        const last = [...ids].reverse().find((id) => document.getElementById(id));
+        if (last) {
+          setActive(last);
+          return;
+        }
+      }
+      let current: string | null = null;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= line) current = id;
+        else break;
+      }
+      setActive(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
     // `key` stands for `ids`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -81,7 +102,8 @@ export function BlogToc({ items, label, variant }: { items: readonly BlogTocItem
   return (
     <nav aria-label={label} data-blog-toc="sticky" className="mb-10 xl:sticky xl:top-24 xl:mb-0 xl:self-start">
       <div className="xl:hidden">{card}</div>
-      <div className="hidden xl:block">
+      {/* Bounded to the viewport: every item stays reachable while sticky. */}
+      <div className="hidden xl:block xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto xl:overscroll-contain xl:pe-2">
         <p className={cx('text-xs font-semibold uppercase tracking-[0.12em]', ui.muted)}>{label}</p>
         <TocList items={items} active={active} />
       </div>

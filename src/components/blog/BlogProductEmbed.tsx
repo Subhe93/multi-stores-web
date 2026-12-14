@@ -44,7 +44,7 @@ export function BlogProductEmbed({
         </Link>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className={cx('line-clamp-2 text-base font-semibold leading-snug sm:text-lg', ui.text)}>{product.title}</p>
+        <p className={cx('line-clamp-2 break-words text-base font-semibold leading-snug sm:text-lg', ui.text)}>{product.title}</p>
         {price && (
           <p className="mt-1 text-base font-semibold">
             <span className="blog-embed__price" data-blog-price="">
@@ -56,7 +56,7 @@ export function BlogProductEmbed({
         <p className="mt-3">
           <Link
             href={href}
-            className={cx('inline-flex h-10 items-center gap-1.5 px-4 text-sm font-semibold', ui.rbtn, ui.primaryBg, ui.onPrimary, ui.focus)}
+            className={cx('inline-flex h-11 items-center gap-1.5 whitespace-nowrap px-4 text-sm font-semibold', ui.rbtn, ui.primaryBg, ui.onPrimary, ui.focus)}
             data-on-primary=""
           >
             {viewLabel}

@@ -58,11 +58,11 @@ export const BLOG_TAG_CHIP_CLASS = cx(
 
 function CategoryList({ nodes, lp, nested }: { nodes: CategoryNode[]; lp: string; nested?: boolean }) {
   return (
-    <ul className={nested ? cx('ms-1 border-s ps-4', ui.border) : undefined}>
+    <ul className={cx('divide-y', ui.divide, nested && cx('ms-1 border-s border-t ps-4', ui.border))}>
       {nodes.map(({ cat, children }) => (
         <li key={cat.id}>
-          <div className={cx('flex items-center justify-between gap-3 border-b py-2', ui.border)}>
-            <Link href={blogHref(lp, blogCategoryPath(cat.slug))} className={cx('min-w-0 text-sm hover:underline', ui.text, ui.focus)}>
+          <div className="flex items-center justify-between gap-3 py-2">
+            <Link href={blogHref(lp, blogCategoryPath(cat.slug))} className={cx('min-w-0 break-words text-sm hover:underline', ui.text, ui.focus)}>
               {cat.name}
             </Link>
             {cat.post_count !== null && (
@@ -121,7 +121,7 @@ export function BlogSidebar({
                   {p.cover?.url && <StoreImage src={resolveMediaUrl(p.cover.url)} alt="" fill className="object-cover" sizes="56px" />}
                 </Link>
                 <div className="min-w-0">
-                  <Link href={href} className={cx('line-clamp-2 text-sm font-medium leading-snug hover:underline', ui.text, ui.focus)}>
+                  <Link href={href} className={cx('line-clamp-2 break-words text-sm font-medium leading-snug hover:underline', ui.text, ui.focus)}>
                     {p.title}
                   </Link>
                   {date && (

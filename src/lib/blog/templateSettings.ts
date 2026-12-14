@@ -150,14 +150,14 @@ export function blogSidebarRendered(side: BlogSidebarSide, blog: Pick<BlogMeta, 
   return side !== 'none' && blog.sidebar_widgets.length > 0 && sidebarHasContent(blog, data);
 }
 
-/** Desktop column counts (4.3): beside the sidebar xl <= 3 and lg <= 2. */
+/** Desktop column counts (4.3): beside the sidebar xl <= 3 and lg <= 2; without it lg <= 3 (four columns from xl only). */
 export function blogListingColumns(s: Pick<BlogListingSettings, 'columns' | 'columns_tablet' | 'columns_mobile' | 'card_style'>, hasSidebar: boolean) {
   if (s.card_style === 'list') return { mobile: 1, tablet: 1, lg: 1, xl: 1 };
   const cols = s.columns;
   return {
     mobile: s.columns_mobile,
     tablet: s.columns_tablet,
-    lg: hasSidebar ? Math.min(cols, 2) : cols,
+    lg: Math.min(cols, hasSidebar ? 2 : 3),
     xl: hasSidebar ? Math.min(cols, 3) : cols,
   };
 }

@@ -56,7 +56,7 @@ function NavCard({ link, lp, rel, labels }: { link: PostNavLink; lp: string; rel
             />
           )}
         </span>
-        <span className={cx('line-clamp-2 text-sm font-semibold sm:text-base', ui.text)}>{link.title}</span>
+        <span className={cx('line-clamp-2 break-words text-sm font-semibold sm:text-base', ui.text)}>{link.title}</span>
       </span>
     </Link>
   );

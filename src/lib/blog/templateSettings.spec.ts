@@ -79,10 +79,10 @@ describe('sidebar and columns', () => {
     expect(blogSidebarRendered('start', { sidebar_widgets: [] }, null)).toBe(false);
   });
 
-  it('beside the sidebar xl <= 3 and lg <= 2; without it lg = xl = columns; list = one column', () => {
+  it('beside the sidebar xl <= 3 and lg <= 2; without it lg <= 3 and xl = columns; list = one column', () => {
     const s = { ...readBlogListingSettings({ columns: 4 }) };
     expect(blogListingColumns(s, true)).toEqual({ mobile: 1, tablet: 2, lg: 2, xl: 3 });
-    expect(blogListingColumns(s, false)).toEqual({ mobile: 1, tablet: 2, lg: 4, xl: 4 });
+    expect(blogListingColumns(s, false)).toEqual({ mobile: 1, tablet: 2, lg: 3, xl: 4 });
     expect(blogListingColumns({ ...s, card_style: 'list' }, false)).toEqual({ mobile: 1, tablet: 1, lg: 1, xl: 1 });
     expect(blogGridClass(blogListingColumns(s, true))).toBe('grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3');
   });

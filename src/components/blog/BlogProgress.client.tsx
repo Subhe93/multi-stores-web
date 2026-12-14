@@ -5,13 +5,24 @@
 // the reading start, so it mirrors in RTL). One passive scroll / resize
 // listener batched with requestAnimationFrame; no CSS transition (it tracks
 // the position, so reduced motion needs nothing extra). Hidden while the
-// article fits in the viewport. Decorative: aria-hidden.
+// article fits in the viewport. Decorative: aria-hidden. Rendered into
+// document.body after mount: a transformed ancestor (motion scopes, page
+// transitions) would otherwise turn `fixed` into "scrolls with the page".
+// In place only an empty hidden marker renders (server and client).
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 
-export function BlogProgress({ target }: { target: RefObject<HTMLElement | null> }) {
+export function BlogProgress({ target, dir }: { target: RefObject<HTMLElement | null>; dir?: 'ltr' | 'rtl' }) {
   const bar = useRef<HTMLDivElement>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
+    // The portal target exists only in the browser; set once after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHost(document.body);
+  }, []);
+  useEffect(() => {
+    if (!host) return;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -40,14 +51,21 @@ export function BlogProgress({ target }: { target: RefObject<HTMLElement | null>
       window.removeEventListener('resize', schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [target]);
+  }, [target, host]);
   return (
+    <>
+      <span hidden data-blog-progress-slot="" />
+      {host && createPortal(
     <div
       ref={bar}
       aria-hidden="true"
+      dir={dir}
       data-blog-progress=""
       className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] bg-[color:var(--theme-colors-primary,#111827)] ltr:origin-left rtl:origin-right"
-      style={{ transform: 'scaleX(0)' }}
-    />
+      style={{ transform: 'scaleX(0)', visibility: 'hidden' }}
+    />,
+        host,
+      )}
+    </>
   );
 }

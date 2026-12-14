@@ -112,6 +112,13 @@ html {
      stick to a non-scrolling body and slide away with the page. */
   overflow-x: clip;
 }
+/* Reduced motion: anchor jumps (blog table of contents, in-page links) are
+   instant instead of smooth. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 html, body {
   max-width: 100vw;

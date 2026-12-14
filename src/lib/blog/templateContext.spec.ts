@@ -52,6 +52,12 @@ describe('addHeadingIds', () => {
     expect(headingSlug('a'.repeat(80))).toHaveLength(60);
   });
 
+  it('a repeated owner id: the first heading keeps it, the next gets a generated id (unique TOC ids)', () => {
+    const { segments, toc } = addHeadingIds([html('<h2 id="faq">Fr\u00e5gor</h2><h2 id="faq" class="b">Mer</h2>')]);
+    expect((segments[0] as { html: string }).html).toBe('<h2 id="faq">Fr\u00e5gor</h2><h2 id="h-mer" class="b">Mer</h2>');
+    expect(toc.map((t) => t.id)).toEqual(['faq', 'h-mer']);
+  });
+
   it('deterministic', () => {
     const input = [html('<h2>A</h2><h2>A</h2>')];
     expect(addHeadingIds(input)).toEqual(addHeadingIds(input));
@@ -177,7 +183,7 @@ describe('blogListingContext', () => {
 });
 
 describe('blogPostContext', () => {
-  it('breadcrumb with the category ancestors, heading ids + TOC, related product ids lower-cased', () => {
+  it('breadcrumb with the category ancestors, heading ids + TOC, related product ids (products and custom products) lower-cased', () => {
     const post = fixture.post.post as unknown as PublicPost;
     const ctx = blogPostContext({
       post: { ...post, products: [{ kind: 'product', id: 'ABC' }, { kind: 'custom_product', id: 'x' }] },
@@ -199,7 +205,7 @@ describe('blogPostContext', () => {
       { name: 'Första' },
     ]);
     expect(ctx.toc).toEqual([{ id: 'h-ett', text: 'Ett', level: 2 }]);
-    expect(ctx.relatedProductIds).toEqual(['abc']);
+    expect(ctx.relatedProductIds).toEqual(['abc', 'x']);
   });
 });
 
@@ -236,6 +242,18 @@ describe('blogPreviewContext over the shared fixture', () => {
     expect(k).toMatchObject({ title: 'Kanna', slug: 'kanna', price: 299, taxRateBp: 2500, currency: 'SEK' });
     expect(ctx.products['00000000-0000-4000-8000-000000000002']).toMatchObject({ compareAt: 199, taxRateBp: null });
     expect(ctx.relatedProductIds).toEqual(['00000000-0000-4000-8000-000000000001']);
+  });
+
+  it('post sample: a custom product is a related card too; without an author the byline is the store name', () => {
+    const post = { ...(fixture.post.post as Record<string, unknown>), author_name: null, products: [{ kind: 'custom_product', id: 'C1' }] };
+    const ctx = blogPreviewContext(
+      'BLOG_POST_TEMPLATE',
+      { ...fixture.post, post, products: { c1: { id: 'C1', base_price: 100, translations: [{ locale: 'sv', title: 'Egen mugg', slug: 'egen-mugg' }] } } },
+      { ...opts, storeName: 'Kaffebutiken' },
+    ) as BlogPostContext;
+    expect(ctx.relatedProductIds).toEqual(['c1']);
+    expect(ctx.products.c1).toMatchObject({ title: 'Egen mugg', slug: 'egen-mugg' });
+    expect(ctx.byline).toBe('Kaffebutiken');
   });
 
   it('empty: a listing with no posts; no post context', () => {

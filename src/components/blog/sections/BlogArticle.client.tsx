@@ -46,7 +46,12 @@ function initialOf(name: string): string {
   }
 }
 
-const COVER_SIZES = '(max-width: 1024px) 100vw, 1024px';
+/** Image `sizes` per cover column: wide (64rem), content (max 52rem) or the split half. */
+const COVER_SIZES = {
+  wide: '(max-width: 1024px) 100vw, 1024px',
+  content: '(max-width: 768px) 100vw, 832px',
+  split: '(max-width: 767px) 100vw, 512px',
+} as const;
 
 function ArticleHeader({ ctx, s, labels, light }: { ctx: BlogPostContext; s: BlogArticleSettings; labels: Labels; light: boolean }) {
   const { t } = labels;
@@ -64,7 +69,7 @@ function ArticleHeader({ ctx, s, labels, light }: { ctx: BlogPostContext; s: Blo
     ) : null,
     minutes ? <span key="m">{minutes}</span> : null,
   ].filter(Boolean);
-  const muted = light ? 'text-white/85' : ui.muted;
+  const muted = light ? 'text-white/90' : ui.muted;
   return (
     <header>
       {s.show_breadcrumb && ctx.breadcrumb.length > 0 && (
@@ -78,7 +83,7 @@ function ArticleHeader({ ctx, s, labels, light }: { ctx: BlogPostContext; s: Blo
               'inline-flex px-3 py-1 text-xs font-semibold uppercase tracking-wide',
               ui.rfull,
               ui.focus,
-              light ? 'bg-white/15 text-white' : cx(ui.surface, ui.primaryText),
+              light ? 'bg-white/20 text-white' : cx(ui.surface, ui.accentText),
             )}
           >
             {post.category.name}
@@ -98,24 +103,31 @@ function ArticleHeader({ ctx, s, labels, light }: { ctx: BlogPostContext; s: Blo
               {initialOf(author)}
             </span>
           )}
-          {metaParts.map((part, i) => (
-            <span key={i} className="inline-flex items-center gap-3">
-              {i > 0 && <span aria-hidden="true">·</span>}
+          {/* Separators are their own items: a wrapped row never starts with one. */}
+          {metaParts.flatMap((part, i) => [
+            ...(i > 0
+              ? [
+                  <span key={`s${i}`} aria-hidden="true">
+                    ·
+                  </span>,
+                ]
+              : []),
+            <span key={i} className="inline-flex items-center">
               {part}
-            </span>
-          ))}
+            </span>,
+          ])}
         </div>
       )}
     </header>
   );
 }
 
-function Cover({ ctx, className, aspect }: { ctx: BlogPostContext; className?: string; aspect: string }) {
+function Cover({ ctx, className, aspect, sizes }: { ctx: BlogPostContext; className?: string; aspect: string; sizes: string }) {
   const cover = ctx.post.cover;
   if (!cover?.url) return null;
   return (
     <div className={cx('relative w-full overflow-hidden', aspect, ui.rlg, ui.surface, className)} data-blog-cover="">
-      <StoreImage src={resolveMediaUrl(cover.url)} alt={cover.alt ?? ''} fill priority className="object-cover" sizes={COVER_SIZES} />
+      <StoreImage src={resolveMediaUrl(cover.url)} alt={cover.alt ?? ''} fill priority className="object-cover" sizes={sizes} />
     </div>
   );
 }
@@ -131,19 +143,30 @@ function ArticleView({ ctx, s, labels, storeSlug, builderPreview }: { ctx: BlogP
   const showToc = s.toc !== 'off' && ctx.toc.length >= 3;
   const stickyToc = showToc && s.toc === 'sticky';
   const dir = blogDir(ctx.locale);
-  // Centred columns without a sidebar; start-aligned inside the main column beside it.
+  // Centred columns without a sidebar; start-aligned inside the main column
+  // beside it. The header shares the body's measure, so the title and the
+  // text start on one edge (the cover may be wider).
   const align = hasSidebar ? 'mx-auto lg:mx-0' : 'mx-auto';
-  const headerCol = cx('max-w-[max(var(--blog-measure),48rem)]', align);
-  const coverCol = s.cover_width === 'wide' ? cx('max-w-[64rem]', align) : cx('max-w-[var(--blog-measure)]', align);
   const measure = cx('max-w-[var(--blog-measure)]', align);
+  const headerCol = measure;
+  const coverCol = s.cover_width === 'wide' ? cx('max-w-[64rem]', align) : measure;
+  const coverSizes = s.cover_width === 'wide' ? COVER_SIZES.wide : COVER_SIZES.content;
+  // Beside the sidebar the sticky TOC takes the start gutter of the main
+  // column at xl: the head moves with the body so both keep one edge.
+  const headShift = stickyToc && hasSidebar ? 'xl:ps-[15.5rem]' : undefined;
 
   let head: React.ReactNode;
   if (layout === 'overlay') {
     head = (
-      <div className={cx('relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/9]', ui.rlg, coverCol)} data-blog-header="overlay">
-        <StoreImage src={resolveMediaUrl(post.cover!.url)} alt={post.cover!.alt ?? ''} fill priority className="object-cover" sizes={COVER_SIZES} />
+      // The text block sets the height (min 28rem / 16:9): a long title or
+      // excerpt grows the header instead of being cut at the top.
+      <div
+        className={cx('relative grid min-h-[28rem] w-full items-end overflow-hidden sm:min-h-[min(36rem,56.25vw)]', ui.rlg, coverCol)}
+        data-blog-header="overlay"
+      >
+        <StoreImage src={resolveMediaUrl(post.cover!.url)} alt={post.cover!.alt ?? ''} fill priority className="object-cover" sizes={coverSizes} />
         <div className="blog-overlay-shade absolute inset-0" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
+        <div className="blog-overlay-text relative p-6 pt-24 sm:p-10 sm:pt-28">
           <ArticleHeader ctx={ctx} s={s} labels={labels} light />
         </div>
       </div>
@@ -152,7 +175,7 @@ function ArticleView({ ctx, s, labels, storeSlug, builderPreview }: { ctx: BlogP
     head = (
       <div className={cx('max-w-[64rem]', align, hasCover && 'md:grid md:grid-cols-2 md:items-center md:gap-10')} data-blog-header="split">
         <ArticleHeader ctx={ctx} s={s} labels={labels} light={false} />
-        <Cover ctx={ctx} aspect="aspect-[4/3]" className="mt-8 md:mt-0" />
+        <Cover ctx={ctx} aspect="aspect-[4/3]" className="mt-8 md:mt-0" sizes={COVER_SIZES.split} />
       </div>
     );
   } else {
@@ -161,7 +184,7 @@ function ArticleView({ ctx, s, labels, storeSlug, builderPreview }: { ctx: BlogP
         <div className={headerCol} data-blog-header="classic">
           <ArticleHeader ctx={ctx} s={s} labels={labels} light={false} />
         </div>
-        <Cover ctx={ctx} aspect="aspect-[16/9]" className={cx('mt-8', coverCol)} />
+        <Cover ctx={ctx} aspect="aspect-[16/9]" className={cx('mt-8', coverCol)} sizes={coverSizes} />
       </>
     );
   }
@@ -204,20 +227,39 @@ function ArticleView({ ctx, s, labels, storeSlug, builderPreview }: { ctx: BlogP
   const main = (
     <div className="min-w-0" data-blog-main="">
       <article ref={articleRef} lang={ctx.locale} dir={dir} className="pt-10 lg:pt-14">
-        {head}
+        <div className={headShift}>{head}</div>
         <div className="mt-10">
           {stickyToc ? (
-            <div className={cx('xl:grid xl:max-w-[calc(var(--blog-measure)+15.5rem)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10', align)} data-blog-toc-layout="">
-              <BlogToc items={ctx.toc} label={t('toc')} variant="sticky" />
-              <div className={cx('min-w-0', measure, 'xl:mx-0')}>{body}</div>
-            </div>
+            hasSidebar ? (
+              <div className="xl:grid xl:max-w-[calc(var(--blog-measure)+15.5rem)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10" data-blog-toc-layout="">
+                <BlogToc items={ctx.toc} label={t('toc')} variant="sticky" />
+                <div className={cx('min-w-0', measure, 'xl:mx-0')}>{body}</div>
+              </div>
+            ) : (
+              // Body on the page axis, TOC in the start gutter, an empty
+              // gutter of the same width at the end.
+              <div
+                className="mx-auto xl:grid xl:max-w-[calc(var(--blog-measure)+31rem)] xl:grid-cols-[13rem_minmax(0,var(--blog-measure))_13rem] xl:gap-10"
+                data-blog-toc-layout=""
+              >
+                <BlogToc items={ctx.toc} label={t('toc')} variant="sticky" />
+                <div className={cx('min-w-0', measure, 'xl:mx-0')}>{body}</div>
+              </div>
+            )
           ) : (
             body
           )}
         </div>
       </article>
       {s.show_related_products && (
-        <BlogRelatedProducts ids={ctx.relatedProductIds} products={ctx.products} lp={ctx.lp} currency={ctx.currency} heading={t('relatedProducts')} />
+        <BlogRelatedProducts
+          ids={ctx.relatedProductIds}
+          products={ctx.products}
+          lp={ctx.lp}
+          currency={ctx.currency}
+          heading={t('relatedProducts')}
+          withSidebar={hasSidebar}
+        />
       )}
       {s.show_related_posts && (
         <BlogRelatedPosts
@@ -234,8 +276,8 @@ function ArticleView({ ctx, s, labels, storeSlug, builderPreview }: { ctx: BlogP
   );
 
   return (
-    <div className="blog-article" data-content-width={s.content_width} data-font-size={s.font_size} data-blog-article="">
-      {s.show_progress && !ctx.storeProgressBar && <BlogProgress target={articleRef} />}
+    <div className="blog-article" data-content-width={s.content_width} data-font-size={s.font_size} data-blog-article="" data-blog-scope="">
+      {s.show_progress && !ctx.storeProgressBar && <BlogProgress target={articleRef} dir={dir} />}
       <div className={cx(ui.frame, 'pb-16 lg:pb-24')} data-blog-frame="">
         {hasSidebar ? (
           <div className={cx('grid gap-10 lg:gap-12', s.sidebar === 'start' ? 'lg:grid-cols-[18rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>

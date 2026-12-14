@@ -7,8 +7,13 @@ export const ui = {
   text: 'text-[color:var(--theme-colors-text,#111827)]',
   muted: 'text-[color:var(--theme-colors-muted,#6b7280)]',
   primaryText: 'text-[color:var(--theme-colors-primary,#111827)]',
+  /** Small accent text (kickers, category labels): the primary mixed towards
+   * the text colour, readable even with a light or pastel primary. */
+  accentText: 'text-[color:color-mix(in_oklab,var(--theme-colors-primary,#111827)_70%,var(--theme-colors-text,#111827))]',
   link: 'text-[color:var(--theme-colors-link,var(--theme-colors-primary,#111827))]',
   border: 'border-[color:var(--theme-colors-border,#e5e7eb)]',
+  /** Border colour of `divide-*` rows. */
+  divide: 'divide-[color:var(--theme-colors-border,#e5e7eb)]',
   surface: 'bg-[color:var(--theme-colors-surface,#f9fafb)]',
   bg: 'bg-[color:var(--theme-colors-background,#ffffff)]',
   primaryBg: 'bg-[color:var(--theme-colors-primary,#111827)]',

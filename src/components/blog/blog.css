@@ -5,6 +5,25 @@
  * sections (client components).
  */
 
+/* ── Legacy store typography ──────────────────────────────────────────
+ * A store with the legacy `theme.typography` gets unlayered rules from the
+ * layout (lib/storeTypography.ts): `.store-root main :is(h1..h6)`,
+ * `:is(p, li, span)` and `a`, specificity (0,1,2). They beat every Tailwind
+ * utility (layered) and would set one fixed size and colour on every blog
+ * heading, meta line and link. Rules below:
+ * - `SCOPE` = `:is(.store-root main, html)`, (0,1,1), lifts the blog's own
+ *   size and colour rules above the legacy rules; font families stay low so
+ *   the store's legacy families still apply (same fonts as the rest of the
+ *   store).
+ * - Blog chrome (everything in [data-blog-scope] outside the post body and
+ *   the classes styled here) rolls size and colour back to the layered
+ *   utilities with `revert-layer`.
+ */
+:is(.store-root main, html) [data-blog-scope] :is(h1, h2, h3, h4, h5, h6, p, li, span, a):not(.blog-prose *, .blog-title, .blog-embed__price) {
+  font-size: revert-layer;
+  color: revert-layer;
+}
+
 /* ── Titles ─────────────────────────────────────────────────────────── */
 
 .blog-title {
@@ -12,25 +31,32 @@
   font-weight: var(--theme-weight-heading, 700);
   line-height: var(--theme-line-heading, 1.1);
   letter-spacing: var(--theme-tracking-heading, normal);
-  color: var(--theme-colors-text, #111827);
   text-wrap: balance;
+  /* Long compounds and unbroken queries wrap instead of overflowing. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
-.blog-title--listing {
+:is(.store-root main, html) .blog-title {
+  color: var(--theme-colors-text, #111827);
+}
+
+:is(.store-root main, html) .blog-title--listing {
   font-size: clamp(2rem, 1.35rem + 2.6vw, var(--theme-scale-h1, 3.5rem));
 }
 
-.blog-title--post {
+:is(.store-root main, html) .blog-title--post {
   font-size: clamp(2rem, 1.4rem + 2.6vw, var(--theme-scale-h1, 3.5rem));
 }
 
-.blog-title--hero {
+:is(.store-root main, html) .blog-title--hero {
   font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
   line-height: 1.12;
 }
 
-.blog-title--light {
+:is(.store-root main, html) .blog-title--light {
   color: #ffffff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 /* ── Article measure and body size ──────────────────────────────────── */
@@ -48,9 +74,16 @@
   .blog-article[data-font-size='lg'] { --blog-body-size: 1.25rem; }
 }
 
-/* The cover of the overlay header: white text over a dark gradient. */
+/* The cover of the overlay header: a light shade on the whole image, and a
+   dark gradient anchored to the text block itself, so the breadcrumb, the
+   category and the title always sit on a dark enough ground (4.5:1),
+   however tall the text block is. */
 .blog-overlay-shade {
-  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.1) 70%);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.08) 60%);
+}
+.blog-overlay-text {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0));
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 /* ── Inline product card ────────────────────────────────────────────── */
@@ -69,7 +102,7 @@
     transform: translateY(-2px);
   }
 }
-.blog-embed__price {
+:is(.store-root main, html) .blog-embed__price {
   color: var(--theme-colors-price, var(--theme-colors-primary, #111827));
   background: var(--theme-price-bg, transparent);
   padding: var(--theme-price-pad, 0);
@@ -86,6 +119,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Text runs follow the body size (the owner's size setting), not a fixed
+   legacy px size. Colours and families stay the store's. */
+:is(.store-root main, html) .blog-prose :is(p, li, span, a) {
+  font-size: inherit;
+}
+
 .blog-prose > :first-child {
   margin-top: 0;
 }
@@ -94,19 +133,21 @@
   margin-block: 0 1.25em;
 }
 
-/* The owner found the inner headings too big: the theme scale is an upper bound only. */
-.blog-prose h2 {
+.blog-prose :is(h2, h3, h4) {
   font-family: var(--theme-font-heading, inherit);
+  letter-spacing: var(--theme-tracking-heading, normal);
+}
+
+/* The owner found the inner headings too big: the theme scale is an upper bound only. */
+:is(.store-root main, html) .blog-prose h2 {
   font-weight: var(--theme-weight-heading, 700);
   font-size: min(1.5em, var(--theme-scale-h3, 1.5em));
   line-height: var(--theme-line-heading, 1.25);
-  letter-spacing: var(--theme-tracking-heading, normal);
   margin-block: 1.8em 0.6em;
   scroll-margin-top: 6rem;
 }
 
-.blog-prose h3 {
-  font-family: var(--theme-font-heading, inherit);
+:is(.store-root main, html) .blog-prose h3 {
   font-weight: var(--theme-weight-heading, 700);
   font-size: min(1.25em, var(--theme-scale-h4, 1.25em));
   line-height: var(--theme-line-heading, 1.3);
@@ -114,20 +155,19 @@
   scroll-margin-top: 6rem;
 }
 
-.blog-prose h4 {
+:is(.store-root main, html) .blog-prose h4 {
   font-size: 1.0625em;
   font-weight: 600;
   margin-block: 1.4em 0.4em;
 }
 
-.blog-prose h5,
-.blog-prose h6 {
+:is(.store-root main, html) .blog-prose :is(h5, h6) {
   font-size: 1em;
   font-weight: 600;
   margin-block: 1.2em 0.4em;
 }
 
-.blog-prose a {
+:is(.store-root main, html) .blog-prose a {
   color: var(--theme-colors-link, var(--theme-colors-primary, #111827));
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -165,6 +205,12 @@
   font-size: 1.125em;
   font-style: italic;
   color: var(--theme-colors-text, #111827);
+}
+/* Arabic script has no true italic: a synthesised slant hurts legibility. */
+[dir='rtl'] .blog-prose blockquote,
+.blog-prose :lang(ar) blockquote,
+.blog-prose blockquote:lang(ar) {
+  font-style: normal;
 }
 
 .blog-prose :where(img, video) {

@@ -21,6 +21,7 @@ import {
   readBlogListingSettings,
   type BlogListingSettings,
 } from '@/lib/blog/templateSettings';
+import { BLOG_PATH, blogHref } from '@/lib/blog/paths';
 import { BlogPostCard } from '../BlogPostCard';
 import { BlogPagination } from '../BlogPagination';
 import { BlogSidebar } from '../BlogSidebar';
@@ -79,7 +80,7 @@ function HeaderParts({ ctx, s, labels, hidden }: { ctx: BlogListingContext; s: B
       {showCrumbs && (
         <BlogBreadcrumb label={t('breadcrumb')} items={ctx.breadcrumb} className={cx('mb-5', center && '[&_ol]:justify-center')} />
       )}
-      {kicker && !hidden && <p className={cx('mb-3 text-xs font-semibold uppercase tracking-[0.12em]', ui.primaryText)}>{kicker}</p>}
+      {kicker && !hidden && <p className={cx('mb-3 text-xs font-semibold uppercase tracking-[0.12em]', ui.accentText)}>{kicker}</p>}
       <h1 className={hidden ? 'sr-only' : 'blog-title blog-title--listing'}>{headingOf(ctx, labels)}</h1>
       {description && (
         <p className={cx('mt-4 max-w-[42rem] whitespace-pre-line text-base leading-relaxed sm:text-lg', ui.muted, center && 'mx-auto')}>{description}</p>
@@ -106,6 +107,15 @@ function EmptyState({ ctx, labels }: { ctx: BlogListingContext; labels: Labels }
         <Newspaper className="h-6 w-6" aria-hidden="true" />
       </span>
       <p className={ui.muted}>{text}</p>
+      {(ctx.mode === 'category' || ctx.mode === 'tag') && (
+        <Link
+          href={blogHref(ctx.lp, BLOG_PATH)}
+          className={cx('mt-6 inline-flex h-11 items-center border px-5 text-sm font-medium motion-safe:transition-colors', ui.rfull, ui.border, ui.bg, ui.text, ui.hoverSurface, ui.focus)}
+          data-blog-empty-action=""
+        >
+          {t('allPosts')}
+        </Link>
+      )}
     </div>
   );
 }
@@ -204,7 +214,7 @@ function ListingView({ ctx, settings, labels }: { ctx: BlogListingContext; setti
   );
 
   return (
-    <div data-blog-listing={ctx.mode}>
+    <div data-blog-listing={ctx.mode} data-blog-scope="">
       {!hidden &&
         (s.header_style === 'band' ? (
           <div className={cx('mb-10 w-full border-b pb-8 pt-10 sm:pb-10 sm:pt-14 lg:mb-14 lg:pb-14 lg:pt-20', ui.surface, ui.border)} data-blog-header="band">

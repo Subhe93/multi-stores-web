@@ -38,7 +38,16 @@ export function BlogSearchForm({
           defaultValue={defaultValue}
           maxLength={BLOG_SEARCH_MAX}
           placeholder={labels.searchPlaceholder}
-          className={cx('w-full border pe-3 ps-10', lg ? 'h-12 text-base' : 'h-11 text-sm', ui.rmd, ui.border, ui.bg, ui.text, ui.focus)}
+          className={cx(
+            // 16px on phones: iOS Safari zooms the page into smaller fields.
+            'w-full border pe-3 ps-10 placeholder:text-[color:var(--theme-colors-muted,#6b7280)]',
+            lg ? 'h-12 text-base' : 'h-11 text-base sm:text-sm',
+            ui.rmd,
+            ui.border,
+            ui.bg,
+            ui.text,
+            ui.focus,
+          )}
         />
       </div>
       <button

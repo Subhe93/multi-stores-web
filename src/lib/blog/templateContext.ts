@@ -166,7 +166,8 @@ export function blogPostContext(input: BlogPostInput): BlogPostContext {
     segments,
     toc,
     products: input.products,
-    relatedProductIds: (post.products ?? []).filter((p) => p.kind === 'product').map((p) => p.id.toLowerCase()),
+    // Every picked kind (product and custom_product), as the M184 route passed them.
+    relatedProductIds: (post.products ?? []).map((p) => p.id.toLowerCase()),
     currency: input.currency,
     share: input.share,
     sidebar: input.sidebar,
@@ -215,7 +216,8 @@ const ID_ATTR_RE = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
 
 /**
  * Gives every h2 / h3 of the body an id (`h-<slug>`, duplicates `-2`, `-3`
- * across the whole body; an existing id is kept and used) and returns the
+ * across the whole body; an existing id is kept and used, a repeated one
+ * is replaced by a generated id) and returns the
  * table of contents. Deterministic: same output on server and client.
  */
 export function addHeadingIds(segments: readonly BlogBodySegment[]): { segments: BlogBodySegment[]; toc: BlogTocItem[] } {
@@ -230,6 +232,7 @@ export function addHeadingIds(segments: readonly BlogBodySegment[]): { segments:
     }
   }
   const toc: BlogTocItem[] = [];
+  const seenOwner = new Set<string>();
   const out = segments.map((seg): BlogBodySegment => {
     if (seg.kind !== 'html') return seg;
     const html = seg.html.replace(HEADING_RE, (whole, tag: string, attrs: string | undefined, inner: string) => {
@@ -238,15 +241,21 @@ export function addHeadingIds(segments: readonly BlogBodySegment[]): { segments:
       const idm = ID_ATTR_RE.exec(attrs ?? '');
       const existing = idm ? (idm[1] ?? idm[2] ?? idm[3] ?? '') : '';
       if (existing) {
-        if (text) toc.push({ id: existing, text, level });
-        return whole;
+        // First use of an owner id: kept as is. A repeated owner id gets a
+        // fresh generated id, so every TOC entry points at its own heading.
+        if (!seenOwner.has(existing)) {
+          seenOwner.add(existing);
+          if (text) toc.push({ id: existing, text, level });
+          return whole;
+        }
       }
       const base = `h-${headingSlug(text)}`;
       let id = base;
       for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
       used.add(id);
       if (text) toc.push({ id, text, level });
-      return `<${tag} id="${id}"${attrs ?? ''}>${inner}</${tag}>`;
+      const rest = existing ? (attrs ?? '').replace(ID_ATTR_RE, '') : (attrs ?? '');
+      return `<${tag} id="${id}"${rest}>${inner}</${tag}>`;
     });
     return { kind: 'html', html };
   });
@@ -345,6 +354,8 @@ export interface BlogPreviewOptions {
   primaryLocale: string;
   currency?: string;
   labels: BlogContextLabels;
+  /** Store brand name: the byline of a post without an author (as on the live page). */
+  storeName?: string;
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -424,7 +435,7 @@ export function blogPreviewContext(type: BlogTemplateType, sample: unknown, opts
     const p = post as unknown as PublicPost;
     const locale = typeof p.locale === 'string' ? p.locale : opts.locale;
     const raw = splitBlogBody(p.body_html);
-    const related = (Array.isArray(p.products) ? p.products : []).filter((x) => x?.kind === 'product').map((x) => String(x.id).toLowerCase());
+    const related = (Array.isArray(p.products) ? p.products : []).filter((x) => x && x.id).map((x) => String(x.id).toLowerCase());
     const cardIds = blogCardProductIds(related, blogEmbedIds(raw));
     const products: Record<string, BlogCardProduct> = {};
     if (isObject(s.products)) {
@@ -446,7 +457,8 @@ export function blogPreviewContext(type: BlogTemplateType, sample: unknown, opts
         products: Array.isArray(p.products) ? p.products : [],
       },
       lp: '',
-      byline: (typeof p.author_name === 'string' && p.author_name.trim()) || '',
+      // Same rule as the live route: the author, else the store's brand name.
+      byline: (typeof p.author_name === 'string' && p.author_name.trim()) || (opts.storeName ?? '').trim(),
       segments: withCardSlots(raw, new Set(cardIds)),
       products,
       currency: opts.currency || 'EUR',

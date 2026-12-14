@@ -85,7 +85,9 @@ describe('blog-article magic section', () => {
     expect(container.querySelector('[data-blog-header="classic"]')).not.toBeNull();
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(container.querySelector('[data-blog-toc="inline"]')).not.toBeNull();
-    expect(container.querySelector('[data-blog-progress]')).not.toBeNull();
+    expect(container.querySelector('[data-blog-progress-slot]')).not.toBeNull();
+    // The bar itself is portalled to <body> (viewport-fixed whatever the ancestors).
+    expect(document.body.querySelector(':scope > [data-blog-progress]')).not.toBeNull();
     const embed = container.querySelector('[data-blog-product-embed]');
     expect(embed?.textContent).toContain('Mugg');
     expect(embed?.textContent).toMatch(/SEK|kr/);
@@ -105,8 +107,8 @@ describe('blog-article magic section', () => {
   });
 
   it('progress bar off by setting and when the store runs its own', () => {
-    expect(article({ show_progress: false }).container.querySelector('[data-blog-progress]')).toBeNull();
-    expect(article({}, postCtx({ storeProgressBar: true })).container.querySelector('[data-blog-progress]')).toBeNull();
+    expect(article({ show_progress: false }).container.querySelector('[data-blog-progress-slot]')).toBeNull();
+    expect(article({}, postCtx({ storeProgressBar: true })).container.querySelector('[data-blog-progress-slot]')).toBeNull();
   });
 
   it('toggles hide their parts', () => {
@@ -134,5 +136,46 @@ describe('blog.css prose rules', () => {
     expect(css).toMatch(/\.blog-prose ul\s*\{[^}]*list-style:\s*disc/);
     expect(css).toMatch(/\.blog-prose ol\s*\{[^}]*list-style:\s*decimal/);
     expect(css).toMatch(/\.blog-prose hr\s*\{[^}]*border:\s*0/);
+  });
+});
+
+describe('legacy store typography (storeTypography.ts, specificity 0,1,2)', () => {
+  const css = readFileSync(join(__dirname, '..', 'blog.css'), 'utf8');
+  it('blog chrome rolls size and colour back to the utilities; titles and body rules sit above the legacy rules', () => {
+    expect(css).toMatch(
+      /:is\(\.store-root main, html\) \[data-blog-scope\] :is\(h1, h2, h3, h4, h5, h6, p, li, span, a\):not\(\.blog-prose \*, \.blog-title, \.blog-embed__price\) \{\s*font-size: revert-layer;\s*color: revert-layer;/,
+    );
+    for (const sel of ['.blog-title {', '.blog-title--post {', '.blog-prose h2 {', '.blog-prose h3 {', '.blog-prose a {', '.blog-embed__price {']) {
+      expect(css).toContain(`:is(.store-root main, html) ${sel}`);
+    }
+  });
+
+  it('both magic sections mark their root as the blog scope', () => {
+    expect(listing().container.querySelector('[data-blog-listing][data-blog-scope]')).not.toBeNull();
+    expect(article().container.querySelector('[data-blog-article][data-blog-scope]')).not.toBeNull();
+  });
+});
+
+describe('cards and empty states', () => {
+  it('a grid card without a cover keeps a tinted image box; the hero without a cover runs full width', () => {
+    const ctx = listingCtx(fixture.listingIndex);
+    if (ctx.kind === 'listing') {
+      ctx.items = ctx.items.map((p) => ({ ...p, cover: null }));
+      ctx.sticky = ctx.sticky.map((p) => ({ ...p, cover: null }));
+    }
+    const { container } = listing({}, ctx);
+    expect(container.querySelector('[data-blog-card="card"] [data-blog-card-placeholder]')).not.toBeNull();
+    const hero = container.querySelector('[data-blog-card="hero"]');
+    if (hero) expect(hero.className).not.toContain('md:grid-cols-12');
+  });
+
+  it('an empty category links back to all posts', () => {
+    const ctx = blogPreviewContext('BLOG_CATEGORY_TEMPLATE', fixture.listingCategory, opts) as BlogTemplateContext;
+    if (ctx.kind === 'listing') {
+      ctx.items = [];
+      ctx.sticky = [];
+    }
+    const { container } = listing({}, ctx);
+    expect(container.querySelector('[data-blog-empty-action]')?.getAttribute('href')).toBe('/blog');
   });
 });

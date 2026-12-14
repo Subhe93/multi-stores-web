@@ -12,6 +12,7 @@ import { hasSupplierSync } from '@/lib/productCard/settings';
 import { adoptPreviewBrand } from '@/themes/builderPreviewHelpers';
 import { PRODUCT_CONTENT_PAGE_TYPE } from '@multi-stores/core/product-content';
 import { isBlogTemplateType } from '@/lib/blog/templateContext';
+import { storeBrandName, type StoreBrandInput } from '@/lib/storeBrand';
 import { storeLocales, defaultLocale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/loadMessages';
 import type { StoreHero } from '@/lib/hero';
@@ -201,7 +202,9 @@ export default async function BuilderPreviewPage({
             ...(type === PRODUCT_CONTENT_PAGE_TYPE ? { productContent: true as const } : null),
             // M185: a blog template. No server sample: the dashboard posts the
             // owner-read blog sample (UPDATE_SECTIONS.blog).
-            ...(isBlogTemplateType(type) ? { blogTemplate: type } : null),
+            // Byline of a sample post without an author. The store read carries the
+            // whole `theme` block (seo.brandName); StoreLite types only part of it.
+            ...(isBlogTemplateType(type) ? { blogTemplate: type, blogStoreName: storeBrandName(store as unknown as StoreBrandInput) || store.name || '' } : null),
           }}
         />
       </NextIntlClientProvider>

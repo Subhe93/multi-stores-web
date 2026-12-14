@@ -28,18 +28,21 @@ export function BlogBreadcrumb({
   const light = tone === 'light';
   return (
     <nav aria-label={label} className={cx('text-sm', className ?? 'mb-6')}>
-      <ol className={cx('flex flex-wrap items-center gap-x-1.5 gap-y-1', light ? 'text-white/80' : ui.muted)}>
+      <ol className={cx('flex flex-wrap items-center gap-x-1.5 gap-y-1', light ? 'text-white/90' : ui.muted)}>
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (
             <li key={`${i}-${c.name}`} className="inline-flex min-w-0 items-center gap-1.5">
               {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true" />}
               {last || !c.href ? (
-                <span aria-current={last ? 'page' : undefined} className={cx('truncate', last && (light ? 'font-medium text-white' : cx('font-medium', ui.text)))}>
+                <span
+                  aria-current={last ? 'page' : undefined}
+                  className={cx('min-w-0 [overflow-wrap:anywhere]', last && 'line-clamp-2', last && (light ? 'font-medium text-white' : cx('font-medium', ui.text)))}
+                >
                   {c.name}
                 </span>
               ) : (
-                <Link href={c.href} className={cx('hover:underline', light ? 'hover:text-white' : ui.hoverText, ui.focus)}>
+                <Link href={c.href} className={cx('min-w-0 [overflow-wrap:anywhere] hover:underline', light ? 'hover:text-white' : ui.hoverText, ui.focus)}>
                   {c.name}
                 </Link>
               )}

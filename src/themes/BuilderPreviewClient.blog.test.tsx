@@ -97,7 +97,16 @@ describe('builder preview of the blog templates', () => {
     expect(container.querySelector('[data-blog-product-embed]')?.textContent).toContain('Mugg');
     expect(container.querySelector('[data-blog-toc]')).not.toBeNull();
     // The builder never runs the creative engine: the article bar shows.
-    expect(container.querySelector('[data-blog-progress]')).not.toBeNull();
+    expect(container.querySelector('[data-blog-progress-slot]')).not.toBeNull();
+  });
+
+  it('post template: a new sample key without a post (other locale) shows the placeholder, not the old post', () => {
+    const { container } = renderPreview('BLOG_POST_TEMPLATE');
+    post({ sections: [magic('a1', 0, 'blog-article')], blog: fixture.post, blogKey: 'p-sv' });
+    expect(container.querySelector('h1')?.textContent).toBe('Första');
+    post({ sections: [magic('a1', 0, 'blog-article')], locale: 'en', blog: fixture.empty, blogKey: 'p-en' });
+    expect(container.querySelector('h1')).toBeNull();
+    expect(container.querySelector('[data-blog-placeholder="post"]')).not.toBeNull();
   });
 
   it('a non-blog page ignores a posted blog sample', () => {
