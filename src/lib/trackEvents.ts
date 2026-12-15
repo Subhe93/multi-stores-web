@@ -9,7 +9,7 @@
 // the goods as the cart / order already exposes it (no tax math here).
 
 import { getActiveTrackers, isMetaPixelActive } from '@/lib/consent';
-import { pushGtmPurchase } from '@/lib/gtm';
+import { gtmRanInDocument, pushGtmPurchase } from '@/lib/gtm';
 
 type VendorFn = (...args: unknown[]) => void;
 
@@ -63,8 +63,11 @@ function vendors(): Vendors {
     fbq: active.meta && typeof window.fbq === 'function' ? window.fbq : null,
     gtag: active.ga4 && typeof window.gtag === 'function' ? window.gtag : null,
     ttqTrack: active.tiktok && ttq && typeof ttq.track === 'function' ? (...args: unknown[]) => ttq.track!(...(args as [string, Record<string, unknown>?])) : null,
+    // Ready only once the container init ran: it pushes the Consent Mode
+    // default + update before `gtm.start`, so an event pushed earlier would
+    // be processed without the visitor's consent state.
     gtmPush:
-      active.gtm && Array.isArray(window.dataLayer)
+      active.gtm && gtmRanInDocument() && Array.isArray(window.dataLayer)
         ? (o: Record<string, unknown>) => {
             window.dataLayer!.push(o);
           }
@@ -75,6 +78,11 @@ function vendors(): Vendors {
 function hasVendor(v: Vendors): boolean {
   // GTM counts as a vendor, so a store with only GTM still fires its purchase.
   return Boolean(v.fbq || v.gtag || v.ttqTrack || v.gtmPush);
+}
+
+/** GTM is mounted for this store but its container init has not run yet. */
+function gtmPending(v: Vendors): boolean {
+  return !v.gtmPush && getActiveTrackers().gtm;
 }
 
 /** A vendor tag that throws must never break the storefront. */
@@ -140,7 +148,9 @@ function whenVendorsReady(fire: (v: Vendors) => void, giveUp?: () => void): void
   let attempts = 0;
   const attempt = () => {
     const v = vendors();
-    if (hasVendor(v)) {
+    // A mounted GTM whose init is still pending is waited for (bounded by
+    // the retries), so the other tags firing first never drops its event.
+    if (hasVendor(v) && (!gtmPending(v) || attempts >= VENDOR_MAX_RETRIES)) {
       fire(v);
       return;
     }

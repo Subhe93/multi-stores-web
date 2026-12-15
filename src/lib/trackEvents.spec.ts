@@ -352,8 +352,39 @@ describe('whenPurchaseSettled (headless P3 auto return)', () => {
 });
 
 describe('GTM purchase (M188)', () => {
+  beforeEach(() => {
+    // The container init ran (gtmLoaderSnippet sets it).
+    window.__msGtmId = 'GTM-WH48P24B';
+  });
   afterEach(() => {
     delete (window as { dataLayer?: unknown[] }).dataLayer;
+    delete window.__msGtmId;
+  });
+
+  it('waits for the GTM init while another tag is already there, then both get the purchase', () => {
+    delete window.__msGtmId;
+    setActiveTrackers({ meta: true, gtm: true });
+    const { fbq } = mountVendors();
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase(purchase);
+    expect(fbq).not.toHaveBeenCalled();
+    window.__msGtmId = 'GTM-WH48P24B';
+    vi.advanceTimersByTime(VENDOR_RETRY_DELAY_MS);
+    expect(fbq).toHaveBeenCalledWith('track', 'Purchase', expect.anything(), expect.anything());
+    expect(dl).toHaveLength(2);
+  });
+
+  it('a GTM init that never runs does not hold back the other tags beyond the retries', () => {
+    delete window.__msGtmId;
+    setActiveTrackers({ meta: true, gtm: true });
+    const { fbq } = mountVendors();
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase(purchase);
+    vi.advanceTimersByTime(VENDOR_RETRY_DELAY_MS * VENDOR_MAX_RETRIES);
+    expect(fbq).toHaveBeenCalledTimes(1);
+    expect(dl).toEqual([]);
   });
 
   it('a GTM-only store fires the purchase: ecommerce reset, then the event', () => {

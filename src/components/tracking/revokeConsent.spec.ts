@@ -98,4 +98,12 @@ describe('revokeConsentCategories: Google Tag Manager (M188)', () => {
     expect(cookieNames()).not.toContain('_ga');
     expect(ran).toBe(true);
   });
+
+  it('analytics withdrawn in a store without consent_required: ungated GA4 keeps its _ga cookies', () => {
+    (window as { __msGtmId?: string }).__msGtmId = 'GTM-WH48P24B';
+    const ran = revokeConsentCategories({ analytics: true, marketing: false, gated: ['clarity', 'gtm'], consentRequired: false });
+    expect(window.gtag).not.toHaveBeenCalled();
+    expect(cookieNames()).toContain('_ga');
+    expect(ran).toBe(false);
+  });
 });

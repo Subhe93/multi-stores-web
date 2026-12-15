@@ -94,6 +94,12 @@ export interface RevokeOptions {
   marketing: boolean;
   /** Vendors that are consent-gated in this store (ungated ones are left alone, D10). */
   gated: readonly TrackerVendor[];
+  /**
+   * The store's `consent_required` (default true). When off, GA4 runs ungated
+   * and GTM keeps analytics_storage granted, so an analytics withdrawal
+   * leaves GTM's analytics state and the `_ga` cookies alone.
+   */
+  consentRequired?: boolean;
 }
 
 /**
@@ -104,7 +110,7 @@ export interface RevokeOptions {
  * unmounts). Granting more never reloads. Returns whether a reload was
  * requested.
  */
-export function revokeConsentCategories({ analytics, marketing, gated }: RevokeOptions): boolean {
+export function revokeConsentCategories({ analytics, marketing, gated, consentRequired = true }: RevokeOptions): boolean {
   let ran = false;
   const cleared: CookieGroup[] = [];
   const ga4Gated = gated.includes('ga4');
@@ -176,8 +182,10 @@ export function revokeConsentCategories({ analytics, marketing, gated }: RevokeO
   }
   // Analytics withdrawn while a GTM container ran and marketing is kept:
   // the container's analytics tags get a denied update; after the reload GTM
-  // loads again with analytics_storage denied.
-  if (analytics && !marketing && gtmGated && gtmRanInDocument()) {
+  // loads again with analytics_storage denied. Not in a store without
+  // consent_required: there GTM's analytics stays granted (StoreTracking
+  // analyticsSignals) and an ungated GA4 keeps its `_ga` cookies.
+  if (analytics && !marketing && consentRequired && gtmGated && gtmRanInDocument()) {
     cleared.push('ga4');
     ran = true;
     if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' });

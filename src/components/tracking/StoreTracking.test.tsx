@@ -16,6 +16,7 @@ import {
   type StoreTracking as StoreTrackingIds,
 } from '@/lib/consent';
 import { logConsent } from '@/lib/consentLog';
+import { syncGtmPreviewFromUrl } from '@/lib/gtm';
 import { openBannerGate, resetBannerGate } from './bannerGate';
 import { reloadPage } from './pageReload';
 import { StoreTracking } from './StoreTracking';
@@ -668,6 +669,35 @@ describe('StoreTracking: Google Tag Manager (M188)', () => {
   });
   afterEach(() => {
     window.sessionStorage.clear();
+    delete window.__msGtmId;
+  });
+
+  it('a container that ran and no longer applies (?gtm_preview=0) reloads the page', async () => {
+    window.history.replaceState(null, '', '/?gtm_preview=1');
+    seed({ analytics: false, marketing: true }, GTM_PREVIEW);
+    renderTracking({ tracking: GTM_PREVIEW });
+    await waitFor(() => expect(gtmInit()).toBeDefined());
+    // The inline init ran (next/script is a stand-in here).
+    window.__msGtmId = 'GTM-WH48P24B';
+    expect(reloadPage).not.toHaveBeenCalled();
+    window.history.replaceState(null, '', '/?gtm_preview=0');
+    // A client navigation re-syncs the flag from the URL.
+    act(() => {
+      syncGtmPreviewFromUrl(SLUG, window.location.search);
+    });
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
+  });
+
+  it('a container from another store in this document reloads; the same container does not', async () => {
+    seed({ analytics: false, marketing: true }, GTM_LIVE);
+    window.__msGtmId = 'GTM-WH48P24B';
+    const view = renderTracking({ tracking: GTM_LIVE });
+    await waitFor(() => expect(gtmInit()).toBeDefined());
+    expect(reloadPage).not.toHaveBeenCalled();
+    view.unmount();
+    window.__msGtmId = 'GTM-OTHER123';
+    renderTracking({ tracking: GTM_LIVE });
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
   });
 
   it('live: nothing before a decision, nothing after "Reject all"', async () => {

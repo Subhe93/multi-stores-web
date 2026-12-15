@@ -16,7 +16,7 @@ import {
   type StoreTracking as StoreTrackingIds,
   type TrackerVendor,
 } from '@/lib/consent';
-import { effectiveGtmId, gtmPreviewActive, subscribeGtmPreview, syncGtmPreviewFromUrl } from '@/lib/gtm';
+import { effectiveGtmId, gtmPreviewActive, gtmRanInDocument, subscribeGtmPreview, syncGtmPreviewFromUrl } from '@/lib/gtm';
 import { ClarityScript } from './ClarityScript';
 import {
   clarityAllowedFor,
@@ -208,8 +208,17 @@ export function StoreTracking({ storeSlug, tracking, cookiePolicyHref = null, pr
     if (!was) return;
     const lostA = was.analytics && !allowA;
     const lostM = was.marketing && !allowM;
-    if (lostA || lostM) revokeConsentCategories({ analytics: lostA, marketing: lostM, gated: gatedVendors });
-  }, [hydrated, allowA, allowM, gatedVendors]);
+    if (lostA || lostM) revokeConsentCategories({ analytics: lostA, marketing: lostM, gated: gatedVendors, consentRequired });
+  }, [hydrated, allowA, allowM, gatedVendors, consentRequired]);
+
+  // A GTM container that ran in this document keeps running after its
+  // component unmounts. When it no longer applies (`?gtm_preview=0`, the mode
+  // changed, or a client navigation to a store with another or no container)
+  // the page reloads into a fresh document; the effective id decides again.
+  useEffect(() => {
+    if (!hydrated || !gtmRanInDocument()) return;
+    if (window.__msGtmId !== gtmId) reloadPage();
+  }, [hydrated, gtmId]);
 
   // Excluded routes: unmounting <ClarityScript> does not stop a Clarity tag
   // that already ran (it follows client navigations). Links to account /
