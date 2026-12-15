@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useSelectedLayoutSegments } from 'next/navigation';
+import { usePathname, useSelectedLayoutSegments } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import {
   CONSENT_OPEN_EVENT,
@@ -16,6 +16,7 @@ import {
   type StoreTracking as StoreTrackingIds,
   type TrackerVendor,
 } from '@/lib/consent';
+import { effectiveGtmId, gtmPreviewActive, subscribeGtmPreview, syncGtmPreviewFromUrl } from '@/lib/gtm';
 import { ClarityScript } from './ClarityScript';
 import {
   clarityAllowedFor,
@@ -51,7 +52,9 @@ const loadCookieBanner = () => import('./CookieBanner');
 //   ad_* signals), external media (YouTube, Vimeo, Google Maps; the facades
 //   read it themselves). Each vendor mounts only under its category; with
 //   `consent_required = false` GA4 / Meta / TikTok load without consent
-//   (D10) and Clarity stays gated;
+//   (D10) and Clarity stays gated; Google Tag Manager (M188) is always
+//   marketing-gated, and in `preview` mode only offered in a tab that
+//   opened the store with `?gtm_preview=1`;
 // - the first-layer banner shows while a store with gated trackers has no
 //   valid decision; the settings dialog opens from the banner, the desktop
 //   pill, the footer link (CONSENT_OPEN_EVENT), any `#cookie-settings` link
@@ -78,13 +81,27 @@ const noopSubscribe = () => () => {};
 export function StoreTracking({ storeSlug, tracking, cookiePolicyHref = null, privacyHref = '/legal/privacy' }: StoreTrackingProps) {
   const locale = useLocale();
   const segments = useSelectedLayoutSegments();
+  const pathname = usePathname();
   const t = tracking ?? null;
+
+  // GTM preview flag of this tab (sessionStorage), applied from the URL
+  // after hydration and on every client navigation.
+  useEffect(() => {
+    syncGtmPreviewFromUrl(storeSlug, window.location.search);
+  }, [storeSlug, pathname]);
+  const gtmPreview = useSyncExternalStore(
+    subscribeGtmPreview,
+    () => gtmPreviewActive(storeSlug),
+    () => false,
+  );
 
   // Stable per tracking config (the payload object may be recreated).
   const ga4Id = t?.ga4_measurement_id ?? null;
   const metaId = t?.meta_pixel_id ?? null;
   const tiktokId = t?.tiktok_pixel_id ?? null;
   const clarityId = t?.clarity_project_id || '';
+  const gtmMode = t?.gtm_mode ?? 'off';
+  const gtmId = effectiveGtmId(t, gtmPreview);
   const consentRequired = t?.consent_required !== false;
   const hasConfig = t !== null;
   const ids = useMemo<StoreTrackingIds | null>(
@@ -95,10 +112,12 @@ export function StoreTracking({ storeSlug, tracking, cookiePolicyHref = null, pr
             meta_pixel_id: metaId,
             tiktok_pixel_id: tiktokId,
             clarity_project_id: clarityId || null,
+            gtm_container_id: gtmId || null,
+            gtm_mode: gtmMode,
             consent_required: consentRequired,
           }
         : null,
-    [hasConfig, ga4Id, metaId, tiktokId, clarityId, consentRequired],
+    [hasConfig, ga4Id, metaId, tiktokId, clarityId, gtmId, gtmMode, consentRequired],
   );
   const vendors = useMemo(() => storeVendors(ids), [ids]);
   const offered = useMemo(
@@ -268,6 +287,10 @@ export function StoreTracking({ storeSlug, tracking, cookiePolicyHref = null, pr
   const metaOn = tagsAllowed && ((allowM && vendors.marketing.includes('meta')) || ungated.includes('meta'));
   const tiktokOn = tagsAllowed && ((allowM && vendors.marketing.includes('tiktok')) || ungated.includes('tiktok'));
   const adSignals = allowM || !consentRequired;
+  // GTM: marketing must be granted; deliberately no ungated branch.
+  const gtmOn = tagsAllowed && allowM && vendors.marketing.includes('gtm');
+  // Mirrors adSignals: in an ungated store GTM's update keeps analytics granted.
+  const analyticsSignals = allowA || !consentRequired;
   const clarityOn = allowA && Boolean(clarityId) && routeAllowed;
 
   // The banner stays mounted (hidden + inert) while the dialog is open, so
@@ -280,8 +303,16 @@ export function StoreTracking({ storeSlug, tracking, cookiePolicyHref = null, pr
 
   return (
     <>
-      {ids && (ga4On || metaOn || tiktokOn) && (
-        <TrackingScripts tracking={ids} ga4={ga4On} meta={metaOn} tiktok={tiktokOn} adSignals={adSignals} />
+      {ids && (ga4On || metaOn || tiktokOn || gtmOn) && (
+        <TrackingScripts
+          tracking={ids}
+          ga4={ga4On}
+          meta={metaOn}
+          tiktok={tiktokOn}
+          adSignals={adSignals}
+          gtm={gtmOn}
+          analyticsSignals={analyticsSignals}
+        />
       )}
       {clarityOn && <ClarityScript projectId={clarityId} />}
       {showBanner && (

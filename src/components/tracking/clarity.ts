@@ -15,6 +15,7 @@
 //   review pages (`reviews/write` arrives with a review-link token in its
 //   URL and shows the review form of the buyer).
 import type { TrackerVendor } from '@/lib/consent';
+import { gtmRanInDocument } from '@/lib/gtm';
 import { clearVendorCookies, type CookieGroup } from './consentCookies';
 import { reloadPage } from './pageReload';
 
@@ -107,6 +108,7 @@ export function revokeConsentCategories({ analytics, marketing, gated }: RevokeO
   let ran = false;
   const cleared: CookieGroup[] = [];
   const ga4Gated = gated.includes('ga4');
+  const gtmGated = gated.includes('gtm');
   if (analytics) {
     if (ga4Gated) {
       // GA4 stops entirely (ad signals included), so its ad cookies go too.
@@ -155,6 +157,30 @@ export function revokeConsentCategories({ analytics, marketing, gated }: RevokeO
         if (typeof window.ttq.revokeConsent === 'function') window.ttq.revokeConsent();
       }
     }
+    // GTM (M188, always marketing-gated): its tags keep auto-firing, so a
+    // container that ran gets a denied update and the page reloads.
+    if (gtmGated) {
+      cleared.push('gtm', 'google_ads');
+      if (gtmRanInDocument()) {
+        ran = true;
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            ...(analytics ? { analytics_storage: 'denied' } : {}),
+          });
+        }
+      }
+    }
+  }
+  // Analytics withdrawn while a GTM container ran and marketing is kept:
+  // the container's analytics tags get a denied update; after the reload GTM
+  // loads again with analytics_storage denied.
+  if (analytics && !marketing && gtmGated && gtmRanInDocument()) {
+    cleared.push('ga4');
+    ran = true;
+    if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' });
   }
   clearVendorCookies(cleared);
   if (ran) reloadPage();

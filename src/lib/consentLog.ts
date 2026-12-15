@@ -106,7 +106,7 @@ export function consentLogPayload(
     marketing: tr && offered.marketing.length > 0 ? tr.marketing : null,
     external_media: rec.external ? rec.external.granted : null,
     consent_version: String(CONSENT_PURPOSE_VERSION),
-    vendors: tr ? Array.from(new Set(tr.vendors)).slice(0, 4) : [],
+    vendors: tr ? Array.from(new Set(tr.vendors)).slice(0, 5) : [],
     text_hash: TEXT_HASH_RE.test(meta.textHash) ? meta.textHash : 'unavailable',
     locale: normalizeConsentLocale(meta.locale),
   };

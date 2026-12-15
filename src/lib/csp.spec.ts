@@ -79,6 +79,22 @@ describe('storefront policy', () => {
     expect(csp['connect-src']).not.toContain('https:');
     expect(csp['connect-src']).not.toContain('ws:');
   });
+  it('allows Google Tag Manager / Google Ads conversion endpoints (M188)', () => {
+    expect(csp['connect-src']).toEqual(
+      expect.arrayContaining([
+        'https://*.googletagmanager.com',
+        'https://www.googleadservices.com',
+        'https://*.googleadservices.com',
+        'https://*.doubleclick.net',
+        'https://pagead2.googlesyndication.com',
+        'https://tagassistant.google.com',
+        'https://www.google.com',
+        'https://*.google-analytics.com',
+        'https://*.analytics.google.com',
+      ]),
+    );
+    expect(marketingCspDirectives(prod)['connect-src']).not.toContain('https://www.googleadservices.com');
+  });
   it('allows Microsoft Clarity uploads (connect-src) and its tag script (script-src https:)', () => {
     expect(csp['connect-src']).toEqual(expect.arrayContaining(['https://*.clarity.ms', 'https://c.bing.com']));
     expect(csp['script-src']).toContain('https:');

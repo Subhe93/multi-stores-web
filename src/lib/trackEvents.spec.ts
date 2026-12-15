@@ -350,3 +350,71 @@ describe('whenPurchaseSettled (headless P3 auto return)', () => {
     await expect(whenPurchaseSettled(null)).resolves.toBeUndefined();
   });
 });
+
+describe('GTM purchase (M188)', () => {
+  afterEach(() => {
+    delete (window as { dataLayer?: unknown[] }).dataLayer;
+  });
+
+  it('a GTM-only store fires the purchase: ecommerce reset, then the event', () => {
+    setActiveTrackers({ gtm: true });
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase({ ...purchase, value: 368.456 });
+    expect(dl).toEqual([
+      { ecommerce: null },
+      { event: 'purchase', ecommerce: { transaction_id: ORDER, value: 368.46, currency: 'SEK' } },
+    ]);
+    expect(window.localStorage.getItem(purchaseTrackedKey(ORDER))).not.toBeNull();
+  });
+
+  it('pushes once per order (same page and after a reload)', () => {
+    setActiveTrackers({ gtm: true });
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase(purchase);
+    trackPurchase(purchase);
+    resetPurchaseTrackingForTests();
+    trackPurchase(purchase);
+    expect(dl).toHaveLength(2);
+  });
+
+  it('waits for the container to mount like the other vendors', () => {
+    setActiveTrackers(null);
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase(purchase);
+    expect(dl).toEqual([]);
+    setActiveTrackers({ gtm: true });
+    vi.advanceTimersByTime(VENDOR_RETRY_DELAY_MS);
+    expect(dl).toHaveLength(2);
+  });
+
+  it('pushes nothing while GTM is not active (consent withdrawn or another store)', () => {
+    setActiveTrackers({ ga4: true });
+    const { gtag } = mountVendors();
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase(purchase);
+    expect(gtag).toHaveBeenCalledWith('event', 'purchase', expect.anything());
+    expect(dl).toEqual([]);
+  });
+
+  it('GA4 and GTM both get the purchase with the same id and value', () => {
+    setActiveTrackers({ ga4: true, gtm: true });
+    const { gtag } = mountVendors();
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackPurchase(purchase);
+    expect(gtag).toHaveBeenCalledWith('event', 'purchase', expect.objectContaining({ transaction_id: ORDER, value: 368, currency: 'SEK' }));
+    expect(dl[1]).toEqual({ event: 'purchase', ecommerce: { transaction_id: ORDER, value: 368, currency: 'SEK' } });
+  });
+
+  it('add to cart never pushes to the GTM dataLayer', () => {
+    setActiveTrackers({ gtm: true });
+    const dl: unknown[] = [];
+    window.dataLayer = dl;
+    trackAddToCart({ productId: 'p1', value: 10, currency: 'SEK', quantity: 1 });
+    expect(dl).toEqual([]);
+  });
+});

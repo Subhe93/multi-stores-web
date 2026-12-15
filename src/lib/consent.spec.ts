@@ -498,3 +498,48 @@ describe('legacy migration (§3.4)', () => {
     window.localStorage.removeItem(OTHER_XKEY);
   });
 });
+
+describe('Google Tag Manager vendor (M188)', () => {
+  const GTM = 'GTM-WH48P24B';
+
+  it('is always in marketing, also with consent_required=false', () => {
+    expect(storeVendors({ gtm_container_id: GTM }).marketing).toEqual(['gtm']);
+    expect(storeVendors({ ...FULL, gtm_container_id: GTM, consent_required: false })).toMatchObject({
+      marketing: ['gtm'],
+      ungated: expect.not.arrayContaining(['gtm']),
+    });
+    expect(hasTrackingIds({ gtm_container_id: GTM })).toBe(true);
+  });
+
+  it('marketingVendorKeys names Google Ads for GTM without GA4, once with GA4', () => {
+    expect(marketingVendorKeys(storeVendors({ gtm_container_id: GTM }))).toEqual(['gtm', 'google_ads']);
+    expect(marketingVendorKeys(storeVendors({ ...FULL, gtm_container_id: GTM }))).toEqual(['meta', 'gtm', 'google_ads']);
+  });
+
+  it('a stored record with gtm parses, and the active flag exists', () => {
+    const t: StoreTracking = { ...FULL, gtm_container_id: GTM };
+    saveTrackingChoice(SLUG, { analytics: true, marketing: true }, t, {
+      action: 'accept_all',
+      source: 'banner',
+      textHash: 'unavailable',
+      locale: 'en',
+    });
+    expect(readConsentRecord(SLUG)?.tracking?.vendors).toContain('gtm');
+    expect(trackingDecision(readConsentRecord(SLUG), t)).toMatchObject({ marketing: true });
+    setActiveTrackers({ gtm: true });
+    expect(getActiveTrackers()).toMatchObject({ gtm: true, ga4: false });
+    setActiveTrackers(null);
+    expect(getActiveTrackers().gtm).toBe(false);
+  });
+
+  it('adding GTM to a store re-asks a visitor who granted marketing', () => {
+    saveTrackingChoice(SLUG, { analytics: true, marketing: true }, FULL, {
+      action: 'accept_all',
+      source: 'banner',
+      textHash: 'unavailable',
+      locale: 'en',
+    });
+    expect(trackingDecision(readConsentRecord(SLUG), FULL)).not.toBeNull();
+    expect(trackingDecision(readConsentRecord(SLUG), { ...FULL, gtm_container_id: GTM })).toBeNull();
+  });
+});

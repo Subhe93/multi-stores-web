@@ -130,6 +130,14 @@ const ANALYTICS = [
   'https://*.analytics.google.com',
   'https://*.googletagmanager.com',
   'https://*.g.doubleclick.net',
+  // Google Tag Manager containers (M188): Google Ads conversion /
+  // remarketing and the Tag Assistant preview. Global (built once for all
+  // stores); *.doubleclick.net supersedes *.g.doubleclick.net.
+  'https://www.googleadservices.com',
+  'https://*.googleadservices.com',
+  'https://*.doubleclick.net',
+  'https://pagead2.googlesyndication.com',
+  'https://tagassistant.google.com',
   'https://www.google.com',
   'https://*.facebook.com',
   'https://*.facebook.net',

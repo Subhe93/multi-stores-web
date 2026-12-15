@@ -9,6 +9,7 @@
 // the goods as the cart / order already exposes it (no tax math here).
 
 import { getActiveTrackers, isMetaPixelActive } from '@/lib/consent';
+import { pushGtmPurchase } from '@/lib/gtm';
 
 type VendorFn = (...args: unknown[]) => void;
 
@@ -47,10 +48,12 @@ interface Vendors {
   fbq: VendorFn | null;
   gtag: VendorFn | null;
   ttqTrack: VendorFn | null;
+  /** GTM dataLayer push (M188): only the purchase uses it. */
+  gtmPush: ((o: Record<string, unknown>) => void) | null;
 }
 
 function vendors(): Vendors {
-  if (typeof window === 'undefined') return { fbq: null, gtag: null, ttqTrack: null };
+  if (typeof window === 'undefined') return { fbq: null, gtag: null, ttqTrack: null, gtmPush: null };
   // A vendor counts only while its tag is mounted for this store: the
   // globals survive a consent withdrawal and a client navigation to another
   // store, and must not receive events then.
@@ -60,11 +63,18 @@ function vendors(): Vendors {
     fbq: active.meta && typeof window.fbq === 'function' ? window.fbq : null,
     gtag: active.ga4 && typeof window.gtag === 'function' ? window.gtag : null,
     ttqTrack: active.tiktok && ttq && typeof ttq.track === 'function' ? (...args: unknown[]) => ttq.track!(...(args as [string, Record<string, unknown>?])) : null,
+    gtmPush:
+      active.gtm && Array.isArray(window.dataLayer)
+        ? (o: Record<string, unknown>) => {
+            window.dataLayer!.push(o);
+          }
+        : null,
   };
 }
 
 function hasVendor(v: Vendors): boolean {
-  return Boolean(v.fbq || v.gtag || v.ttqTrack);
+  // GTM counts as a vendor, so a store with only GTM still fires its purchase.
+  return Boolean(v.fbq || v.gtag || v.ttqTrack || v.gtmPush);
 }
 
 /** A vendor tag that throws must never break the storefront. */
@@ -294,6 +304,14 @@ function firePurchase(v: Vendors, event: PurchaseEvent): void {
     safely(() =>
       v.ttqTrack!('CompletePayment', { contents: tiktokContents(items), content_type: 'product', value, currency }),
     );
+  }
+  // GTM (M188): same transaction id and value as the GA4 purchase above.
+  // value = order grand total in major units as the customer paid it
+  // (subtotal + shipping - discount, tax included: Order.total), or the
+  // Kustom session total for guests (the same figure). Items are left out
+  // on purpose: the dataLayer contract is { transaction_id, value, currency }.
+  if (v.gtmPush) {
+    safely(() => pushGtmPurchase(v.gtmPush!, { transaction_id: event.orderId, value, currency }));
   }
 }
 

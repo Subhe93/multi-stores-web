@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { setActiveTrackers, type StoreTracking } from '@/lib/consent';
+import { GOOGLE_CONSENT_DEFAULT_JS, gtmConsentUpdate, gtmLoaderSnippet, safeGtmId } from '@/lib/gtm';
 
 // Vendor tags (GA4, Meta Pixel, TikTok Pixel). <StoreTracking> decides per
 // category (consent v2 §7.1) and passes the enabled vendors explicitly:
@@ -13,6 +14,8 @@ import { setActiveTrackers, type StoreTracking } from '@/lib/consent';
 // only after analytics consent, with the ad_* signals following marketing.
 // Microsoft Clarity is not here: it has its own route gate
 // (<ClarityScript>, mounted by <StoreTracking>).
+// Google Tag Manager (M188) mounts only with marketing granted (never
+// ungated); its init shares the Consent Mode default with GA4 (lib/gtm.ts).
 
 interface TrackingScriptsProps {
   tracking: StoreTracking;
@@ -24,6 +27,10 @@ interface TrackingScriptsProps {
   tiktok: boolean;
   /** Google ad_storage / ad_user_data / ad_personalization granted. */
   adSignals: boolean;
+  /** Mount the GTM container (marketing granted; `tracking.gtm_container_id` is the effective id). */
+  gtm?: boolean;
+  /** Google analytics_storage granted (analytics granted, or GA4 ungated). Sent with the GTM update. */
+  analyticsSignals?: boolean;
 }
 
 declare global {
@@ -53,11 +60,20 @@ function ga4ConsentUpdate(adSignals: boolean): Record<string, 'granted' | 'denie
   return { analytics_storage: 'granted', ad_storage: ads, ad_user_data: ads, ad_personalization: ads };
 }
 
-export function TrackingScripts({ tracking, ga4: ga4On, meta: metaOn, tiktok: tiktokOn, adSignals }: TrackingScriptsProps) {
+export function TrackingScripts({
+  tracking,
+  ga4: ga4On,
+  meta: metaOn,
+  tiktok: tiktokOn,
+  adSignals,
+  gtm: gtmOn = false,
+  analyticsSignals = false,
+}: TrackingScriptsProps) {
   const pathname = usePathname();
   const ga4 = ga4On && tracking.ga4_measurement_id ? safeId(tracking.ga4_measurement_id) : '';
   const meta = metaOn && tracking.meta_pixel_id ? safeId(tracking.meta_pixel_id) : '';
   const tiktok = tiktokOn && tracking.tiktok_pixel_id ? safeId(tracking.tiktok_pixel_id) : '';
+  const gtm = gtmOn ? safeGtmId(tracking.gtm_container_id) : '';
 
   // The vendor snippets send the first page view themselves; later client
   // navigations (App Router keeps the document) are reported here for Meta
@@ -83,9 +99,9 @@ export function TrackingScripts({ tracking, ga4: ga4On, meta: metaOn, tiktok: ti
   // the "Meta pixel active" flag checkout reads before sending `_fbp` /
   // `_fbc` to the API (cleared again when consent is withdrawn).
   useEffect(() => {
-    setActiveTrackers({ ga4: Boolean(ga4), meta: Boolean(meta), tiktok: Boolean(tiktok) });
+    setActiveTrackers({ ga4: Boolean(ga4), meta: Boolean(meta), tiktok: Boolean(tiktok), gtm: Boolean(gtm) });
     return () => setActiveTrackers(null);
-  }, [ga4, meta, tiktok]);
+  }, [ga4, meta, tiktok, gtm]);
 
   // Re-sent on every change of the ad signals and on a re-accept in the same
   // document (withdraw, then accept again without a reload): next/script
@@ -99,6 +115,14 @@ export function TrackingScripts({ tracking, ga4: ga4On, meta: metaOn, tiktok: ti
     }
   }, [ga4, adSignals]);
 
+  // Same for GTM: its inline init is deduped by id (and by window.__msGtmId),
+  // so a later change of the analytics choice is sent here.
+  useEffect(() => {
+    if (gtm && typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', gtmConsentUpdate({ analytics: analyticsSignals, ads: adSignals }));
+    }
+  }, [gtm, analyticsSignals, adSignals]);
+
   // A pixel that already ran in this document (re-grant without a reload,
   // which happens only when its consent was revoked and the reload was
   // skipped): its snippet is deduped, so grant explicitly.
@@ -109,7 +133,7 @@ export function TrackingScripts({ tracking, ga4: ga4On, meta: metaOn, tiktok: ti
     if (tiktok && typeof window.ttq?.grantConsent === 'function') window.ttq.grantConsent();
   }, [tiktok]);
 
-  if (!ga4 && !meta && !tiktok) return null;
+  if (!ga4 && !meta && !tiktok && !gtm) return null;
 
   return (
     <>
@@ -121,13 +145,16 @@ export function TrackingScripts({ tracking, ga4: ga4On, meta: metaOn, tiktok: ti
             strategy="afterInteractive"
           />
           <Script id="ms-ga4-init" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
-gtag('set','ads_data_redaction',true);
-gtag('consent','update',${JSON.stringify(ga4ConsentUpdate(adSignals))});
-gtag('js',new Date());gtag('config','${ga4}');`}
+            {`${GOOGLE_CONSENT_DEFAULT_JS}
+window.gtag('consent','update',${JSON.stringify(ga4ConsentUpdate(adSignals))});
+window.gtag('js',new Date());window.gtag('config','${ga4}');`}
           </Script>
         </>
+      )}
+      {gtm && (
+        <Script id="ms-gtm-init" strategy="afterInteractive">
+          {gtmLoaderSnippet(gtm, gtmConsentUpdate({ analytics: analyticsSignals, ads: adSignals }))}
+        </Script>
       )}
       {meta && (
         <Script id="ms-meta-pixel" strategy="afterInteractive">

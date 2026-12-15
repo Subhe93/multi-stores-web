@@ -1,7 +1,7 @@
 // Cookie consent v2 (plans/consent-v2/CONTRACT.md, binding).
 //
 // Categories: necessary (always on), analytics (GA4, Microsoft Clarity),
-// marketing (Meta Pixel, TikTok Pixel and Google's ad_* signals) and
+// marketing (Meta Pixel, TikTok Pixel, Google Tag Manager and Google's ad_* signals) and
 // external_media (YouTube, Vimeo, Google Maps). The visitor's choice is kept
 // per store in one schema-3 record:
 // - localStorage `consent:<slug>` (JSON, see ConsentRecord);
@@ -24,7 +24,7 @@ export type { ConsentAction, ConsentSource } from './consentLog';
 // ── Categories and vendors (§2) ──
 
 export type ConsentCategory = 'analytics' | 'marketing' | 'external_media';
-export type TrackerVendor = 'ga4' | 'clarity' | 'meta' | 'tiktok';
+export type TrackerVendor = 'ga4' | 'clarity' | 'meta' | 'tiktok' | 'gtm';
 export type MediaVendor = 'youtube' | 'vimeo' | 'google_maps';
 /**
  * Google's ad signals (ad_storage, ad_user_data, ad_personalization). Not a
@@ -40,6 +40,7 @@ export const VENDOR_LABELS: Record<VendorKey, string> = {
   clarity: 'Microsoft Clarity (Microsoft Ireland Operations Ltd)',
   meta: 'Meta Pixel (Meta Platforms Ireland Ltd)',
   tiktok: 'TikTok Pixel (TikTok Technology Ltd)',
+  gtm: 'Google Tag Manager (Google Ireland Ltd)',
   youtube: 'YouTube (Google Ireland Ltd)',
   vimeo: 'Vimeo (Vimeo.com, Inc.)',
   google_maps: 'Google Maps (Google Ireland Ltd)',
@@ -55,6 +56,7 @@ export const TRACKER_CATEGORY: Record<TrackerVendor, 'analytics' | 'marketing'> 
   clarity: 'analytics',
   meta: 'marketing',
   tiktok: 'marketing',
+  gtm: 'marketing',
 };
 
 // ── Record format (§3.1) ──
@@ -141,6 +143,14 @@ export interface StoreTracking {
    * category), even when `consent_required` is false.
    */
   clarity_project_id?: string | null;
+  /**
+   * Google Tag Manager container (M188). ALWAYS consent-gated (marketing
+   * category), even when `consent_required` is false. <StoreTracking> passes
+   * the EFFECTIVE id here (mode and preview flag already resolved, see
+   * effectiveGtmId), so storeVendors only checks presence.
+   */
+  gtm_container_id?: string | null;
+  gtm_mode?: 'off' | 'preview' | 'live';
   consent_required?: boolean;
 }
 
@@ -148,7 +158,11 @@ export interface StoreTracking {
 export function hasTrackingIds(tracking: StoreTracking | null | undefined): boolean {
   if (!tracking) return false;
   return Boolean(
-    tracking.ga4_measurement_id || tracking.meta_pixel_id || tracking.tiktok_pixel_id || tracking.clarity_project_id,
+    tracking.ga4_measurement_id ||
+      tracking.meta_pixel_id ||
+      tracking.tiktok_pixel_id ||
+      tracking.clarity_project_id ||
+      tracking.gtm_container_id,
   );
 }
 
@@ -171,6 +185,8 @@ export function storeVendors(t: StoreTracking | null | undefined): StoreVendors 
   if (t.clarity_project_id) out.analytics.push('clarity');
   if (t.meta_pixel_id) (gated ? out.marketing : out.ungated).push('meta');
   if (t.tiktok_pixel_id) (gated ? out.marketing : out.ungated).push('tiktok');
+  // Never ungated: a container carries Google Ads conversions.
+  if (t.gtm_container_id) out.marketing.push('gtm');
   return out;
 }
 
@@ -181,7 +197,8 @@ export function storeVendors(t: StoreTracking | null | undefined): StoreVendors 
  */
 export function marketingVendorKeys(v: StoreVendors): VendorKey[] {
   if (v.marketing.length === 0) return [];
-  return v.analytics.includes('ga4') ? [...v.marketing, 'google_ads'] : [...v.marketing];
+  // GTM containers carry Google Ads tags too (M188).
+  return v.analytics.includes('ga4') || v.marketing.includes('gtm') ? [...v.marketing, 'google_ads'] : [...v.marketing];
 }
 
 function offeredVendors(t: StoreTracking | null | undefined): TrackerVendor[] {
@@ -257,7 +274,7 @@ function base64UrlDecode(s: string): string {
   return atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
 }
 
-const TRACKER_VENDORS: readonly TrackerVendor[] = ['ga4', 'clarity', 'meta', 'tiktok'];
+const TRACKER_VENDORS: readonly TrackerVendor[] = ['ga4', 'clarity', 'meta', 'tiktok', 'gtm'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isVendorList(v: unknown): v is TrackerVendor[] {
@@ -767,9 +784,11 @@ export interface ActiveTrackers {
   tiktok: boolean;
   /** Clarity tag mounted (owned by <ClarityScript>, see setClarityActive). */
   clarity: boolean;
+  /** GTM container mounted for this store (M188, owned by <TrackingScripts>). */
+  gtm: boolean;
 }
 
-const NO_TRACKERS: ActiveTrackers = { ga4: false, meta: false, tiktok: false, clarity: false };
+const NO_TRACKERS: ActiveTrackers = { ga4: false, meta: false, tiktok: false, clarity: false, gtm: false };
 let activeTrackers: ActiveTrackers = NO_TRACKERS;
 
 /**

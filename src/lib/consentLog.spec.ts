@@ -45,6 +45,12 @@ describe('consentLogPayload', () => {
     });
   });
 
+  it('keeps five vendors (GTM included, M188)', () => {
+    const vendors = ['clarity', 'ga4', 'gtm', 'meta', 'tiktok'] as const;
+    const p = consentLogPayload({ ...REC, tracking: { ...REC.tracking!, vendors: [...vendors] } }, META, TRACKING);
+    expect(p.vendors).toEqual([...vendors]);
+  });
+
   it('null for categories not offered or not decided', () => {
     const p = consentLogPayload({ ...REC, tracking: null, external: null }, META, null);
     expect(p).toMatchObject({ analytics: null, marketing: null, external_media: null, vendors: [] });

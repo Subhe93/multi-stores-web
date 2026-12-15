@@ -23,6 +23,8 @@ const VENDOR_COOKIES: Record<CookieGroup, readonly string[]> = {
   clarity: ['_clck', '_clsk'],
   meta: ['_fbp', '_fbc'],
   tiktok: ['_ttp', '_tt_enable_cookie', 'ttcsid*'],
+  // GTM itself sets no cookies; these are the Google Ads cookies its tags write (M188).
+  gtm: ['_gcl_*', '_gac_*'],
 };
 
 /** Clarity also keeps its ids in localStorage. */

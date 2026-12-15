@@ -64,3 +64,38 @@ describe('revokeConsentCategories', () => {
     expect(window.gtag).not.toHaveBeenCalled();
   });
 });
+
+describe('revokeConsentCategories: Google Tag Manager (M188)', () => {
+  afterEach(() => {
+    delete (window as { __msGtmId?: string }).__msGtmId;
+  });
+
+  it('marketing withdrawn after GTM ran: ad_* denied, _gcl_* cleared, reload', () => {
+    (window as { __msGtmId?: string }).__msGtmId = 'GTM-WH48P24B';
+    const ran = revokeConsentCategories({ analytics: false, marketing: true, gated: ['gtm'] });
+    expect(window.gtag).toHaveBeenCalledWith('consent', 'update', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    expect(cookieNames()).not.toContain('_gcl_au');
+    expect(cookieNames()).toContain('_ga');
+    expect(ran).toBe(true);
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('marketing withdrawn while GTM never ran: cookies cleared, no reload', () => {
+    const ran = revokeConsentCategories({ analytics: false, marketing: true, gated: ['gtm'] });
+    expect(cookieNames()).not.toContain('_gcl_au');
+    expect(window.gtag).not.toHaveBeenCalled();
+    expect(ran).toBe(false);
+  });
+
+  it('analytics withdrawn while GTM ran and marketing kept: analytics_storage denied, reload', () => {
+    (window as { __msGtmId?: string }).__msGtmId = 'GTM-WH48P24B';
+    const ran = revokeConsentCategories({ analytics: true, marketing: false, gated: ['gtm'] });
+    expect(window.gtag).toHaveBeenCalledWith('consent', 'update', { analytics_storage: 'denied' });
+    expect(cookieNames()).not.toContain('_ga');
+    expect(ran).toBe(true);
+  });
+});

@@ -650,3 +650,98 @@ describe('StoreTracking: banner deferral (LCP)', () => {
     expect(banner()).toBeNull();
   });
 });
+
+describe('StoreTracking: Google Tag Manager (M188)', () => {
+  const GTM_LIVE: StoreTrackingIds = {
+    ga4_measurement_id: null,
+    meta_pixel_id: null,
+    tiktok_pixel_id: null,
+    gtm_container_id: 'GTM-WH48P24B',
+    gtm_mode: 'live',
+    consent_required: true,
+  };
+  const GTM_PREVIEW: StoreTrackingIds = { ...GTM_LIVE, gtm_mode: 'preview' };
+  const gtmInit = () => screen.queryAllByTestId('tracker').find((s) => s.id === 'ms-gtm-init');
+
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+  afterEach(() => {
+    window.sessionStorage.clear();
+  });
+
+  it('live: nothing before a decision, nothing after "Reject all"', async () => {
+    renderTracking({ tracking: GTM_LIVE });
+    expect(await screen.findByTestId('consent-banner')).toBeInTheDocument();
+    expect(gtmInit()).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Reject all' }));
+    await waitFor(() => expect(banner()).toBeNull());
+    expect(gtmInit()).toBeUndefined();
+    expect(getActiveTrackers().gtm).toBe(false);
+  });
+
+  it('live: analytics only never loads GTM', async () => {
+    seed({ analytics: true, marketing: false }, { ...GTM_LIVE, ga4_measurement_id: 'G-ABCD1234' });
+    renderTracking({ tracking: { ...GTM_LIVE, ga4_measurement_id: 'G-ABCD1234' } });
+    await waitFor(() => expect(trackerIds()).toEqual(['ms-ga4-src', 'ms-ga4-init']));
+    expect(gtmInit()).toBeUndefined();
+  });
+
+  it('live: loads after a marketing grant with the consent update before gtm.start', async () => {
+    seed({ analytics: false, marketing: true }, GTM_LIVE);
+    renderTracking({ tracking: GTM_LIVE });
+    await waitFor(() => expect(gtmInit()).toBeDefined());
+    const js = gtmInit()!.getAttribute('data-inline') ?? '';
+    expect(js).toContain('gtm.js?id=GTM-WH48P24B');
+    expect(js).toContain('"ad_storage":"granted"');
+    expect(js).toContain('"analytics_storage":"denied"');
+    expect(js.indexOf("'consent','default'")).toBeLessThan(js.indexOf("'gtm.start'"));
+    expect(getActiveTrackers().gtm).toBe(true);
+  });
+
+  it('ungated store (consent_required=false): GA4 loads at once, GTM still waits for marketing', async () => {
+    const t = { ...GTM_LIVE, ga4_measurement_id: 'G-ABCD1234', consent_required: false };
+    renderTracking({ tracking: t });
+    await waitFor(() => expect(trackerIds()).toEqual(['ms-ga4-src', 'ms-ga4-init']));
+    expect(await screen.findByTestId('consent-banner')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept all' }));
+    await waitFor(() => expect(gtmInit()).toBeDefined());
+    // GA4 runs ungated, so GTM's update keeps analytics granted.
+    expect(gtmInit()!.getAttribute('data-inline')).toContain('"analytics_storage":"granted"');
+  });
+
+  it('preview: absent without the flag even with marketing granted', async () => {
+    seed({ analytics: true, marketing: true }, FULL);
+    renderTracking({ tracking: { ...FULL, gtm_container_id: 'GTM-WH48P24B', gtm_mode: 'preview' } });
+    await waitFor(() => expect(trackerIds()).toContain('ms-meta-pixel'));
+    expect(gtmInit()).toBeUndefined();
+    // Ordinary visitors see no new vendor, so no re-prompt.
+    expect(banner()).toBeNull();
+  });
+
+  it('preview: ?gtm_preview=1 loads it (after marketing), ?gtm_preview=0 turns it off on the next mount', async () => {
+    window.history.replaceState(null, '', '/?gtm_preview=1');
+    seed({ analytics: false, marketing: true }, GTM_PREVIEW);
+    const view = renderTracking({ tracking: GTM_PREVIEW });
+    await waitFor(() => expect(gtmInit()).toBeDefined());
+    view.unmount();
+
+    // The flag survives navigation without the param (cart / checkout).
+    window.history.replaceState(null, '', '/checkout/confirmation?payment_intent=pi_1');
+    const again = renderTracking({ tracking: GTM_PREVIEW });
+    await waitFor(() => expect(gtmInit()).toBeDefined());
+    again.unmount();
+
+    window.history.replaceState(null, '', '/?gtm_preview=0');
+    renderTracking({ tracking: GTM_PREVIEW });
+    await act(async () => {});
+    await waitFor(() => expect(gtmInit()).toBeUndefined());
+  });
+
+  it('preview flag still needs marketing consent', async () => {
+    window.history.replaceState(null, '', '/?gtm_preview=1');
+    renderTracking({ tracking: GTM_PREVIEW });
+    expect(await screen.findByTestId('consent-banner')).toBeInTheDocument();
+    expect(gtmInit()).toBeUndefined();
+  });
+});
