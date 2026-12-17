@@ -6,16 +6,41 @@
 // legacy single cost / days so old data still renders.
 
 import { useTranslations } from 'next-intl';
-import { Globe, Package, Truck } from 'lucide-react';
+import { ChevronDown, Globe, Package, Truck } from 'lucide-react';
 import { useOptionalProductPageState } from '@/components/product/state/ProductPageState';
 import { shippingRowsForZone } from '@/components/product/shippingRows';
 import { useHandlingDays } from '@/hooks/useHandlingDays';
 import { formatPrice } from '@/lib/format';
+import { countryName } from '@/lib/marketSwitch';
 import type { SectionRenderProps } from '../../../../types';
 import { blockLabel, ProductBlockPlaceholder, ProductBlockScope } from './b2Shared';
 
 // The rows live next to the built-in layout, which renders the same table.
 export { shippingRowsForZone, type ShippingRow } from '@/components/product/shippingRows';
+
+/**
+ * The countries of a zone by name (`country_names`): up to three in one line,
+ * a longer list opens on request, so every buyer can find their country. The
+ * server and the browser may know a country by a slightly different name:
+ * the server's text stays.
+ */
+function ZoneCountryNames({ countries, locale }: { countries: string[]; locale: string }) {
+  const names = countries.map((code) => countryName(code, locale));
+  const list = (items: string[]) => items.join(locale === 'ar' ? '، ' : ', ');
+  if (names.length <= 3) {
+    return <p className="mt-0.5 text-xs text-gray-500" suppressHydrationWarning>{list(names)}</p>;
+  }
+  return (
+    <details className="group/countries text-xs text-gray-500">
+      <summary className="flex min-h-6 w-fit cursor-pointer list-none flex-wrap items-center gap-x-1 [&::-webkit-details-marker]:hidden">
+        <span suppressHydrationWarning>{list(names.slice(0, 3))}</span>
+        <span dir="ltr">+{names.length - 3}</span>
+        <ChevronDown className="size-3.5 shrink-0 transition-transform group-open/countries:rotate-180" aria-hidden="true" />
+      </summary>
+      <p className="pb-1 leading-relaxed" suppressHydrationWarning>{list(names.slice(3))}</p>
+    </details>
+  );
+}
 
 export function ProductShippingBlock({ settings, locale, product, builderPreview }: SectionRenderProps) {
   const t = useTranslations();
@@ -35,6 +60,9 @@ export function ProductShippingBlock({ settings, locale, product, builderPreview
   const { currency } = state;
   const lang = state.locale;
   const showHeading = settings.show_heading !== false;
+  // Country names instead of codes, and no zone names: those are the owner's
+  // internal, untranslated labels. Absent = codes and zone names.
+  const countryNames = settings.country_names === true;
 
   return (
     <ProductBlockScope reveal>
@@ -59,12 +87,21 @@ export function ProductShippingBlock({ settings, locale, product, builderPreview
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-gray-800">
-                    {row.title}
-                    {rows.length > 1 || row.title !== zone.name ? (
+                    {countryNames && !zone.methods?.length ? t('product.shippingHeading') : row.title}
+                    {!countryNames && (rows.length > 1 || row.title !== zone.name) ? (
                       <span className="text-gray-400 font-normal"> · {zone.name}</span>
                     ) : null}
                   </p>
-                  {row.daysHidden ? (
+                  {countryNames ? (
+                    <>
+                      {!row.daysHidden && (
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {row.pickup ? t('product.pickup') : t('product.estimatedDays', { min: row.daysMin, max: row.daysMax })}
+                        </p>
+                      )}
+                      {zone.countries.length > 0 && <ZoneCountryNames countries={zone.countries} locale={lang} />}
+                    </>
+                  ) : row.daysHidden ? (
                     // The method's name already states a delivery time: no
                     // second figure, only the countries (no leading dot).
                     countries ? (

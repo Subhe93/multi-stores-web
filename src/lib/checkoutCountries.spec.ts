@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  checkoutCountryOptions, checkoutPrefillCountry, normalizeShippableCountries, restrictToShippable,
+  checkoutCountryOptions, checkoutPrefillCountry, isMarketScoped, normalizeShippableCountries, restrictToShippable,
 } from './checkoutCountries';
 
 const legacy = [
@@ -100,6 +100,32 @@ describe('restrictToShippable', () => {
     expect(
       restrictToShippable(legacy, { restricted: true, countries: ['FI'] }, { locale: 'en', marketScoped: true }),
     ).toEqual(legacy);
+  });
+});
+
+describe('isMarketScoped', () => {
+  const open = { key: 'default', is_default: true, countries: [] };
+
+  it('is false without a market and for a default market that covers every country', () => {
+    expect(isMarketScoped(null, [])).toBe(false);
+    expect(isMarketScoped(open, null)).toBe(false);
+    expect(isMarketScoped(open, [open, { key: 'b', countries: [] }])).toBe(false);
+  });
+
+  it('is true as soon as this or another market claims a country', () => {
+    expect(isMarketScoped(se, [se])).toBe(true);
+    expect(isMarketScoped(open, [open, { key: 'no', countries: ['NO'] }])).toBe(true);
+    expect(isMarketScoped({ key: 'b', is_default: false, countries: [] }, [open])).toBe(true);
+  });
+
+  it('offers every shippable country, named in the shopper language (FI is not in the fixed list)', () => {
+    const list = restrictToShippable(
+      checkoutCountryOptions(legacy, open, [open], 'ar'),
+      { restricted: true, countries: ['SE', 'FI'] },
+      { locale: 'ar', marketScoped: isMarketScoped(open, [open]) },
+    );
+    expect(list.map((c) => c.code).sort()).toEqual(['FI', 'SE']);
+    expect(list.find((c) => c.code === 'SE')?.name).toBe('السويد');
   });
 });
 

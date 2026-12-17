@@ -1,0 +1,4914 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > bundles and a promotion 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+          >
+            <div
+              class="space-y-2"
+            >
+              <div
+                class="flex items-start gap-3 rounded-xl border p-3 bg-amber-50 border-amber-200"
+                data-promotion-type="PERCENTAGE"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-percent w-4 h-4 mt-0.5 shrink-0 text-amber-700"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <line
+                    x1="19"
+                    x2="5"
+                    y1="5"
+                    y2="19"
+                  />
+                  <circle
+                    cx="6.5"
+                    cy="6.5"
+                    r="2.5"
+                  />
+                  <circle
+                    cx="17.5"
+                    cy="17.5"
+                    r="2.5"
+                  />
+                </svg>
+                <div
+                  class="min-w-0"
+                >
+                  <p
+                    class="text-sm font-semibold text-amber-700"
+                  >
+                    Kampanj
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+          >
+            <div
+              class="space-y-3"
+            >
+              <div
+                class="space-y-2"
+              >
+                <button
+                  aria-pressed="false"
+                  class="relative flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-start transition border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/30"
+                  type="button"
+                >
+                  <div
+                    class="flex items-center gap-3 min-w-0 flex-1"
+                  >
+                    <span
+                      class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition border-gray-300 bg-white"
+                    />
+                    <div
+                      class="flex items-center gap-1.5 min-w-0"
+                    >
+                      <span
+                        class="truncate text-sm font-medium text-gray-900"
+                      >
+                        Köp 3
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex shrink-0 flex-col items-end"
+                  >
+                    <span
+                      class="text-sm font-semibold tabular-nums text-gray-900"
+                    >
+                      1 347,30 kr
+                    </span>
+                    <span
+                      class="text-xs text-gray-400 line-through tabular-nums"
+                    >
+                      1 497,00 kr
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > customer upload 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          aria-labelledby="focused-details-heading"
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <h2
+            class="text-xl font-semibold leading-tight md:text-2xl"
+            id="focused-details-heading"
+            style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+          >
+            focused.stepDetails
+          </h2>
+          <div>
+            <p
+              class="text-sm font-semibold text-gray-900 mb-3"
+            >
+              product.fileUploads
+              <span
+                class="text-red-500 ms-0.5"
+              >
+                *
+              </span>
+            </p>
+            <div>
+              <div
+                class="rounded-xl border-2 border-dashed px-6 py-6 transition-all border-gray-200 bg-white hover:border-gray-300"
+              >
+                <div
+                  class="flex items-center justify-center gap-4"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="lucide lucide-upload w-6 h-6 text-gray-300 shrink-0"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12 3v12"
+                    />
+                    <path
+                      d="m17 8-5-5-5 5"
+                    />
+                    <path
+                      d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                    />
+                  </svg>
+                  <p
+                    class="text-sm text-gray-500"
+                  >
+                    product.dragDropFiles
+                  </p>
+                  <span
+                    class="text-sm text-gray-300"
+                  >
+                    common.or
+                  </span>
+                  <button
+                    class="min-h-11 px-4 py-2 text-sm font-semibold rounded-lg transition-colors hover:opacity-90"
+                    style="background-color: var(--store-primary, #111827); color: var(--store-primary-contrast, #fff);"
+                    type="button"
+                  >
+                    product.browseFiles
+                  </button>
+                </div>
+              </div>
+              <input
+                accept="image/*"
+                class="hidden"
+                type="file"
+              />
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+            <p
+              class="text-center text-xs"
+              data-quantity-limit=""
+              role="status"
+              style="color: var(--theme-colors-muted, #6b7280);"
+            >
+              product.maxQuantityReached:{"max":1}
+            </p>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > fields, seller phone, specifications and FAQ 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+            <p
+              class="mt-1 hidden flex-wrap items-center gap-x-2 gap-y-1 border-t pt-4 text-sm lg:flex"
+              data-focused-phone=""
+              style="border-color: var(--theme-colors-border, #e5e7eb); color: var(--theme-colors-muted, #6b7280);"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-phone size-4 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+                />
+              </svg>
+              <span>
+                focused.questionsCall
+              </span>
+              <a
+                class="font-semibold underline-offset-4 hover:underline"
+                dir="ltr"
+                href="tel:042106111"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                042-10 61 11
+              </a>
+            </p>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          aria-labelledby="focused-details-heading"
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <h2
+            class="text-xl font-semibold leading-tight md:text-2xl"
+            id="focused-details-heading"
+            style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+          >
+            focused.stepDetails
+          </h2>
+          <div
+            class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2"
+            data-clarity-mask="True"
+          >
+            <div
+              class="min-w-0"
+            >
+              <label
+                class="mb-2 block text-sm font-semibold text-gray-900"
+                for="field-f1"
+              >
+                Förnamn
+                <span
+                  aria-hidden="true"
+                  class="text-red-500 ms-0.5"
+                >
+                  *
+                </span>
+              </label>
+              <input
+                aria-required="true"
+                class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 border-gray-200 focus:ring-gray-900/20 focus:border-gray-400"
+                id="field-f1"
+                type="text"
+                value=""
+              />
+            </div>
+            <div
+              class="min-w-0"
+            >
+              <label
+                class="mb-2 block text-sm font-semibold text-gray-900"
+                for="field-f2"
+              >
+                Efternamn
+                <span
+                  aria-hidden="true"
+                  class="text-red-500 ms-0.5"
+                >
+                  *
+                </span>
+              </label>
+              <input
+                aria-required="true"
+                class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 border-gray-200 focus:ring-gray-900/20 focus:border-gray-400"
+                id="field-f2"
+                type="text"
+                value=""
+              />
+            </div>
+            <div
+              class="min-w-0 md:col-span-2"
+            >
+              <label
+                class="mb-2 block text-sm font-semibold text-gray-900"
+                for="field-f3"
+              >
+                Meddelande
+              </label>
+              <textarea
+                class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 border-gray-200 focus:ring-gray-900/20 focus:border-gray-400 resize-y"
+                id="field-f3"
+                rows="4"
+              />
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+            <p
+              class="text-center text-xs"
+              data-quantity-limit=""
+              role="status"
+              style="color: var(--theme-colors-muted, #6b7280);"
+            >
+              product.maxQuantityReached:{"max":1}
+            </p>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+            <div>
+              <h3
+                class="mb-3 text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.specifications
+              </h3>
+              <div
+                class="overflow-x-auto rounded-xl border"
+                style="border-color: var(--theme-colors-border, #e5e7eb);"
+              >
+                <table
+                  class="w-full border-collapse text-sm"
+                >
+                  <tbody>
+                    <tr
+                      class="border-b last:border-b-0"
+                      style="border-color: var(--theme-colors-border, #e5e7eb);"
+                    >
+                      <th
+                        class="w-2/5 px-4 py-3 text-start font-medium"
+                        scope="row"
+                        style="color: var(--theme-colors-muted, #6b7280);"
+                      >
+                        Längd
+                      </th>
+                      <td
+                        class="px-4 py-3 font-semibold wrap-break-word"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        60 min
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3
+                class="mb-3 text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.faq
+              </h3>
+              <div
+                class="divide-y overflow-hidden rounded-xl border"
+                style="border-color: var(--theme-colors-border, #e5e7eb);"
+              >
+                <details
+                  class="group/faq"
+                  style="border-color: var(--theme-colors-border, #e5e7eb);"
+                >
+                  <summary
+                    class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    Fråga?
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevron-down size-4 shrink-0 transition-transform group-open/faq:rotate-180"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      style="color: var(--theme-colors-muted, #6b7280);"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </summary>
+                  <div
+                    class="prose prose-sm max-w-none px-4 pb-4 pt-1 text-sm"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    <p>
+                      Svar
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > no image, no texts 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          T
+        </h1>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+            <p
+              class="text-center text-xs"
+              data-quantity-limit=""
+              role="status"
+              style="color: var(--theme-colors-muted, #6b7280);"
+            >
+              product.maxQuantityReached:{"max":1}
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > personalization app: fields before the variants 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            Presenter till vem
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Personlig 3D Namnpresent
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Personliga 3D-namnpresenter från  namez
+            <br />
+            Skapa unika och personligt anpassade 3D-modeller för alla tillfällen. Välj dina egna ord, färger och detaljer, och vi förvandlar dem till en minnesvärd present som verkligen sticker ut. Perfekt för födelsedagar, bröllop, eller bara för att visa uppskattning.
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Personlig 3D Namnpresent"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/imports/adb9cbed-38ee-42e6-b256-64e1a01e4f87.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  550,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          aria-labelledby="focused-details-heading"
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <h2
+            class="text-xl font-semibold leading-tight md:text-2xl"
+            id="focused-details-heading"
+            style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+          >
+            focused.stepDetails
+          </h2>
+          <div
+            class="flex flex-col gap-5 scroll-mt-24"
+            data-clarity-mask="True"
+            id="personalize"
+          >
+            <div>
+              <div
+                class="flex items-center justify-between gap-2 mb-1.5"
+              >
+                <div
+                  class="flex items-center gap-1.5 min-w-0"
+                >
+                  <label
+                    for="field-dd4b9a05-9306-4bd8-a4f5-4a056cbe2ce8"
+                    id="field-dd4b9a05-9306-4bd8-a4f5-4a056cbe2ce8-label"
+                  >
+                    <span
+                      class="text-sm font-semibold text-gray-900"
+                    >
+                      Första texten
+                      <span
+                        class="text-red-500 ms-0.5"
+                      >
+                        *
+                      </span>
+                    </span>
+                  </label>
+                  <button
+                    aria-label="helpFor:{"label":"Första texten"}"
+                    class="shrink-0 rounded-full text-gray-400 hover:text-gray-700"
+                    title="help"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-circle-question-mark w-4 h-4"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                      />
+                      <path
+                        d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                      />
+                      <path
+                        d="M12 17h.01"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <span
+                  aria-live="polite"
+                  class="shrink-0 text-xs tabular-nums text-gray-400"
+                >
+                  counter:{"count":0,"max":11}
+                </span>
+              </div>
+              <p
+                class="mb-2 text-xs text-gray-500"
+              >
+                Använd texten med flest bokstäver här
+              </p>
+              <div
+                class="flex items-stretch gap-2"
+              >
+                <input
+                  class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 uppercase placeholder:normal-case border-gray-200 focus:ring-gray-900/20 focus:border-gray-400"
+                  id="field-dd4b9a05-9306-4bd8-a4f5-4a056cbe2ce8"
+                  placeholder="KRISTOFER"
+                  type="text"
+                  value=""
+                />
+              </div>
+            </div>
+            <div>
+              <div
+                class="flex items-center justify-between gap-2 mb-1.5"
+              >
+                <div
+                  class="flex items-center gap-1.5 min-w-0"
+                >
+                  <label
+                    for="field-56e96754-1efb-45d4-a1d2-901867ddb379"
+                    id="field-56e96754-1efb-45d4-a1d2-901867ddb379-label"
+                  >
+                    <span
+                      class="text-sm font-semibold text-gray-900"
+                    >
+                      Andra texten
+                      <span
+                        class="text-red-500 ms-0.5"
+                      >
+                        *
+                      </span>
+                    </span>
+                  </label>
+                  <button
+                    aria-label="helpFor:{"label":"Andra texten"}"
+                    class="shrink-0 rounded-full text-gray-400 hover:text-gray-700"
+                    title="help"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-circle-question-mark w-4 h-4"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                      />
+                      <path
+                        d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                      />
+                      <path
+                        d="M12 17h.01"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <span
+                  aria-live="polite"
+                  class="shrink-0 text-xs tabular-nums text-gray-400"
+                >
+                  counter:{"count":0,"max":11}
+                </span>
+              </div>
+              <p
+                class="mb-2 text-xs text-gray-500"
+              >
+                Använd texten med färre bokstäver här
+              </p>
+              <div
+                class="flex items-stretch gap-2"
+              >
+                <input
+                  class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 uppercase placeholder:normal-case border-gray-200 focus:ring-gray-900/20 focus:border-gray-400"
+                  id="field-56e96754-1efb-45d4-a1d2-901867ddb379"
+                  placeholder="❤❤KARIN❤❤"
+                  type="text"
+                  value=""
+                />
+                <button
+                  aria-label="insertChar:{"char":"❤"}"
+                  class="shrink-0 min-w-11 rounded-xl border border-gray-200 px-3 text-base text-red-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  title="insertChar:{"char":"❤"}"
+                  type="button"
+                >
+                  ❤
+                </button>
+              </div>
+              <p
+                class="mt-1.5 text-xs text-gray-500"
+              >
+                Antalet bokstäver i första och andra text måste matcha, eller lägg till ❤ för att göra lika.
+              </p>
+            </div>
+            <div>
+              <div
+                class="flex items-center justify-between gap-2 mb-1.5"
+              >
+                <div
+                  class="flex items-center gap-1.5 min-w-0"
+                >
+                  <label
+                    for="field-ce55fdfa-a0d7-4312-a66d-760be1e53ebd"
+                    id="field-ce55fdfa-a0d7-4312-a66d-760be1e53ebd-label"
+                  >
+                    <span
+                      class="text-sm font-semibold text-gray-900"
+                    >
+                      Texten på framsidan av modellen
+                    </span>
+                  </label>
+                  <button
+                    aria-label="helpFor:{"label":"Texten på framsidan av modellen"}"
+                    class="shrink-0 rounded-full text-gray-400 hover:text-gray-700"
+                    title="help"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-circle-question-mark w-4 h-4"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                      />
+                      <path
+                        d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                      />
+                      <path
+                        d="M12 17h.01"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <span
+                  aria-live="polite"
+                  class="shrink-0 text-xs tabular-nums text-gray-400"
+                >
+                  counter:{"count":0,"max":25}
+                </span>
+              </div>
+              <div
+                class="flex items-stretch gap-2"
+              >
+                <input
+                  class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2  border-gray-200 focus:ring-gray-900/20 focus:border-gray-400"
+                  id="field-ce55fdfa-a0d7-4312-a66d-760be1e53ebd"
+                  placeholder="För alltid tillsammans"
+                  type="text"
+                  value=""
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex flex-col gap-6"
+            >
+              <div
+                aria-label="Välj storlek"
+                class="outline-none"
+                data-variant-option="Välj storlek"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Välj storlek
+                </p>
+                <div
+                  aria-label="Välj storlek"
+                  class="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                  role="radiogroup"
+                >
+                  <button
+                    aria-checked="false"
+                    class="relative flex min-w-0 items-start justify-between gap-3 rounded-xl border-2 p-3 text-start transition-all border-[color:var(--theme-colors-border,#e5e7eb)] hover:border-gray-400 cursor-pointer"
+                    role="radio"
+                    style="background-color: var(--theme-colors-background, #fff);"
+                    tabindex="0"
+                    type="button"
+                  >
+                    <span
+                      class="flex min-w-0 items-start gap-2.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                        style="border-color: var(--theme-colors-border, #d1d5db);"
+                      />
+                      <span
+                        class="min-w-0"
+                      >
+                        <span
+                          class="block break-words text-sm font-semibold"
+                          style="color: var(--theme-colors-text, #111827);"
+                        >
+                          Liten
+                        </span>
+                        <span
+                          class="block break-words text-xs"
+                          style="color: var(--theme-colors-muted, #6b7280);"
+                        >
+                          (13–16 cm)
+                        </span>
+                        <span
+                          class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-green-600"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-base"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        550,00 kr
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    aria-checked="false"
+                    class="relative flex min-w-0 items-start justify-between gap-3 rounded-xl border-2 p-3 text-start transition-all border-[color:var(--theme-colors-border,#e5e7eb)] hover:border-gray-400 cursor-pointer"
+                    role="radio"
+                    style="background-color: var(--theme-colors-background, #fff);"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      class="absolute -top-2.5 end-3 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-sm"
+                      style="background-color: rgb(245, 108, 255); color: rgb(17, 24, 39);"
+                    >
+                      Mest populär
+                    </span>
+                    <span
+                      class="flex min-w-0 items-start gap-2.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                        style="border-color: var(--theme-colors-border, #d1d5db);"
+                      />
+                      <span
+                        class="min-w-0"
+                      >
+                        <span
+                          class="block break-words text-sm font-semibold"
+                          style="color: var(--theme-colors-text, #111827);"
+                        >
+                          Mellan
+                        </span>
+                        <span
+                          class="block break-words text-xs"
+                          style="color: var(--theme-colors-muted, #6b7280);"
+                        >
+                          (17–21 cm)
+                        </span>
+                        <span
+                          class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-green-600"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-base"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        700,00 kr
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    aria-checked="false"
+                    class="relative flex min-w-0 items-start justify-between gap-3 rounded-xl border-2 p-3 text-start transition-all border-[color:var(--theme-colors-border,#e5e7eb)] hover:border-gray-400 cursor-pointer"
+                    role="radio"
+                    style="background-color: var(--theme-colors-background, #fff);"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      class="absolute -top-2.5 end-3 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-sm"
+                      style="background-color: rgb(251, 222, 49); color: rgb(17, 24, 39);"
+                    >
+                      Störst intryck
+                    </span>
+                    <span
+                      class="flex min-w-0 items-start gap-2.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                        style="border-color: var(--theme-colors-border, #d1d5db);"
+                      />
+                      <span
+                        class="min-w-0"
+                      >
+                        <span
+                          class="block break-words text-sm font-semibold"
+                          style="color: var(--theme-colors-text, #111827);"
+                        >
+                          Stor
+                        </span>
+                        <span
+                          class="block break-words text-xs"
+                          style="color: var(--theme-colors-muted, #6b7280);"
+                        >
+                          (22–30 cm)
+                        </span>
+                        <span
+                          class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-green-600"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-base"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        900,00 kr
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <div
+                aria-label="Färg"
+                class="outline-none"
+                data-variant-option="Färg"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Färg
+                </p>
+                <div
+                  class="flex flex-wrap gap-3"
+                >
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(255, 255, 255); border: 2px solid rgb(229, 231, 235); box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Vit"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Vit
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(0, 0, 0); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Svart"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Svart
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(221, 51, 51); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Röd"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Röd
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(216, 216, 216); border: 2px solid rgb(229, 231, 235); box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Silver"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Silver
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(30, 115, 190); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Blå"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Blå
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(247, 224, 234); border: 2px solid rgb(229, 231, 235); box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Ljusrosa"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Ljusrosa
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(234, 70, 130); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Rosa"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Rosa
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(180, 152, 64); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Guld"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Guld
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(121, 58, 36); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Rost"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Rost
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <p>
+                <strong>
+                  Unik design
+                </strong>
+                 – två namn kombineras på ett kreativt och konstnärligt sätt.
+              </p>
+            </div>
+            <div>
+              <h3
+                class="mb-3 text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.faq
+              </h3>
+              <div
+                class="divide-y overflow-hidden rounded-xl border"
+                style="border-color: var(--theme-colors-border, #e5e7eb);"
+              >
+                <details
+                  class="group/faq"
+                  style="border-color: var(--theme-colors-border, #e5e7eb);"
+                >
+                  <summary
+                    class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    Storlek & passform
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevron-down size-4 shrink-0 transition-transform group-open/faq:rotate-180"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      style="color: var(--theme-colors-muted, #6b7280);"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </summary>
+                  <div
+                    class="prose prose-sm max-w-none px-4 pb-4 pt-1 text-sm"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    <h2>
+                      Storlekar & pris
+                    </h2>
+                    
+
+                    <ul>
+                      
+ 	
+                      <li>
+                        
+
+                        <p>
+                          <strong>
+                            Liten (13–16 cm)
+                          </strong>
+                           – 350 kr – perfekt som liten personlig gåva 🎁
+                        </p>
+                        
+
+                      </li>
+                      
+ 	
+                      <li>
+                        
+
+                        <p>
+                          <strong>
+                            Mellan (17–21 cm)
+                          </strong>
+                           – 550 kr – mest populär, balans mellan pris och storlek ✨
+                        </p>
+                        
+
+                      </li>
+                      
+ 	
+                      <li>
+                        
+
+                        <p>
+                          <strong>
+                            Stor (22–30 cm)
+                          </strong>
+                           – 950 kr – imponerande storlek, perfekt som minnesgåva 🏆
+                        </p>
+                        
+
+                      </li>
+                      
+
+                    </ul>
+                  </div>
+                </details>
+                <details
+                  class="group/faq"
+                  style="border-color: var(--theme-colors-border, #e5e7eb);"
+                >
+                  <summary
+                    class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    Leverans
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevron-down size-4 shrink-0 transition-transform group-open/faq:rotate-180"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      style="color: var(--theme-colors-muted, #6b7280);"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </summary>
+                  <div
+                    class="prose prose-sm max-w-none px-4 pb-4 pt-1 text-sm"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    <h4>
+                      Snabb leverans
+                    </h4>
+                    
+
+                    <div>
+                      Leverans inom 3–5 arbetsdagar i Sverige
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > personalization app: several pieces 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            3D Namnskyltar
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          3D Namnskylt med Stor Bokstav
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            En personlig fristående bokstav med namn – perfekt som present till nyfödda, dop och barnrumsinredning.
+          </p>
+          <p>
+            Tillverkad i Sverige
+          </p>
+          <p>
+            <strong>
+              Material:
+            </strong>
+             
+            <em>
+              PLA
+            </em>
+             – miljövänligt och hållbart val
+          </p>
+          <p>
+            <strong>
+              Längd
+            </strong>
+            : 15–20 cm beroende på antal bokstäver 
+            <strong>
+              Höjd
+            </strong>
+            : 15–20 cm
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="3D Namnskylt med Stor Bokstav"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/products/34c26fb4-9cc9-4481-904c-3917b2ccdfed.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: var(--theme-colors-price, var(--store-primary, #2563eb)); text-shadow: var(--theme-price-shadow, none); background-color: var(--theme-price-bg, transparent); padding: var(--theme-price-pad, 0); border-radius: 0.375rem;"
+                >
+                  299,00 kr
+                </span>
+                <span
+                  class="text-base text-gray-400 line-through font-normal"
+                >
+                  350,00 kr
+                </span>
+                <span
+                  class="text-xs font-bold px-2.5 py-1 rounded-full"
+                  style="background-color: var(--theme-colors-sale, var(--color-red-50, #fef2f2)); color: var(--theme-colors-saleContrast, var(--color-red-600, #e7000b));"
+                >
+                  -15%
+                </span>
+              </div>
+              <p
+                class="text-sm text-green-600 font-medium"
+              >
+                product.savingsAmount:{"amount":"51,00 kr"}
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          aria-labelledby="focused-details-heading"
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <h2
+            class="text-xl font-semibold leading-tight md:text-2xl"
+            id="focused-details-heading"
+            style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+          >
+            focused.stepDetails
+          </h2>
+          <div
+            id="personalize"
+          />
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex flex-col gap-6"
+            >
+              <div
+                aria-label="Välj antal"
+                class="outline-none"
+                data-variant-option="Välj antal"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Välj antal
+                </p>
+                <div
+                  aria-label="Välj antal"
+                  class="flex flex-col gap-4 pt-2"
+                  role="radiogroup"
+                >
+                  <button
+                    aria-checked="false"
+                    class="relative flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 pb-3 text-start transition-all sm:px-4 pt-3 border-transparent hover:border-gray-300 cursor-pointer"
+                    role="radio"
+                    style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 5%, var(--theme-colors-background, #fff));"
+                    tabindex="0"
+                    type="button"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                      style="border-color: var(--theme-colors-border, #d1d5db);"
+                    />
+                    <span
+                      class="min-w-0 flex-1"
+                    >
+                      <span
+                        class="block break-words text-base font-bold"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        1 st
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-lg sm:text-xl"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        299,00 kr
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    aria-checked="false"
+                    class="relative flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 pb-3 text-start transition-all sm:px-4 pt-3 border-transparent hover:border-gray-300 cursor-pointer"
+                    role="radio"
+                    style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 5%, var(--theme-colors-background, #fff));"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                      style="border-color: var(--theme-colors-border, #d1d5db);"
+                    />
+                    <span
+                      class="min-w-0 flex-1"
+                    >
+                      <span
+                        class="block break-words text-base font-bold"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        2 st
+                      </span>
+                      <span
+                        class="mt-1 flex flex-wrap gap-1"
+                      >
+                        <span
+                          class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 8%, var(--theme-colors-background, #fff)); color: var(--theme-colors-text, #111827);"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-lg sm:text-xl"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        499,00 kr
+                      </span>
+                      <span
+                        class="break-words text-xs tabular-nums"
+                        style="color: var(--theme-colors-muted, #6b7280);"
+                      >
+                        each:{"price":"249,50 kr"}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    aria-checked="false"
+                    class="relative flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 pb-3 text-start transition-all sm:px-4 pt-4 border-transparent hover:border-gray-300 cursor-pointer"
+                    role="radio"
+                    style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 5%, var(--theme-colors-background, #fff));"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      class="absolute -top-3 end-4 max-w-[calc(100%-2rem)] truncate rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm sm:text-xs"
+                      style="background-color: rgb(255, 216, 77); color: rgb(17, 24, 39);"
+                    >
+                      Mest Populärt ⭐
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                      style="border-color: var(--theme-colors-border, #d1d5db);"
+                    />
+                    <span
+                      class="min-w-0 flex-1"
+                    >
+                      <span
+                        class="block break-words text-base font-bold"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        3 st
+                      </span>
+                      <span
+                        class="mt-1 flex flex-wrap gap-1"
+                      >
+                        <span
+                          class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 8%, var(--theme-colors-background, #fff)); color: var(--theme-colors-text, #111827);"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-lg sm:text-xl"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        699,00 kr
+                      </span>
+                      <span
+                        class="break-words text-xs tabular-nums"
+                        style="color: var(--theme-colors-muted, #6b7280);"
+                      >
+                        each:{"price":"233,00 kr"}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    aria-checked="false"
+                    class="relative flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 pb-3 text-start transition-all sm:px-4 pt-3 border-transparent hover:border-gray-300 cursor-pointer"
+                    role="radio"
+                    style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 5%, var(--theme-colors-background, #fff));"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                      style="border-color: var(--theme-colors-border, #d1d5db);"
+                    />
+                    <span
+                      class="min-w-0 flex-1"
+                    >
+                      <span
+                        class="block break-words text-base font-bold"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        4 st
+                      </span>
+                      <span
+                        class="mt-1 flex flex-wrap gap-1"
+                      >
+                        <span
+                          class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 8%, var(--theme-colors-background, #fff)); color: var(--theme-colors-text, #111827);"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-lg sm:text-xl"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        899,00 kr
+                      </span>
+                      <span
+                        class="break-words text-xs tabular-nums"
+                        style="color: var(--theme-colors-muted, #6b7280);"
+                      >
+                        each:{"price":"224,75 kr"}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    aria-checked="false"
+                    class="relative flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 pb-3 text-start transition-all sm:px-4 pt-4 border-transparent hover:border-gray-300 cursor-pointer"
+                    role="radio"
+                    style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 5%, var(--theme-colors-background, #fff));"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      class="absolute -top-3 end-4 max-w-[calc(100%-2rem)] truncate rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm sm:text-xs"
+                      style="background-color: var(--theme-colors-text, #111827); color: var(--theme-colors-background, #fff);"
+                    >
+                      Bästa priset 🔥
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                      style="border-color: var(--theme-colors-border, #d1d5db);"
+                    />
+                    <span
+                      class="min-w-0 flex-1"
+                    >
+                      <span
+                        class="block break-words text-base font-bold"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        5 st
+                      </span>
+                      <span
+                        class="mt-1 flex flex-wrap gap-1"
+                      >
+                        <span
+                          class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          style="background-color: color-mix(in srgb, var(--theme-colors-text, #111827) 8%, var(--theme-colors-background, #fff)); color: var(--theme-colors-text, #111827);"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="lucide lucide-truck h-3 w-3"
+                            fill="none"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"
+                            />
+                            <path
+                              d="M15 18H9"
+                            />
+                            <path
+                              d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"
+                            />
+                            <circle
+                              cx="17"
+                              cy="18"
+                              r="2"
+                            />
+                            <circle
+                              cx="7"
+                              cy="18"
+                              r="2"
+                            />
+                          </svg>
+                          freeShipping
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="flex max-w-[45%] shrink-0 flex-col items-end text-end"
+                    >
+                      <span
+                        class="tabular-nums font-bold text-lg sm:text-xl"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        999,00 kr
+                      </span>
+                      <span
+                        class="break-words text-xs tabular-nums"
+                        style="color: var(--theme-colors-muted, #6b7280);"
+                      >
+                        each:{"price":"199,80 kr"}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <div
+                aria-label="Färg"
+                class="outline-none"
+                data-variant-option="Färg"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Färg
+                </p>
+                <div
+                  class="flex flex-wrap gap-3"
+                >
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(255, 255, 255); border: 2px solid rgb(229, 231, 235); box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Vit"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Vit
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(0, 0, 0); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Svart"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Svart
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(221, 51, 51); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Röd"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Röd
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(238, 238, 34); border: 2px solid rgb(229, 231, 235); box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Gul"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Gul
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(216, 216, 216); border: 2px solid rgb(229, 231, 235); box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Silver"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Silver
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(234, 70, 130); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Rosa"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Rosa
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center gap-1.5"
+                  >
+                    <button
+                      class="relative size-11 transition-all duration-200 cursor-pointer hover:scale-110 hover:ring-1 hover:ring-offset-2 hover:ring-gray-300"
+                      style="border-radius: var(--theme-swatch-radius, 9999px); background-color: rgb(37, 150, 190); border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+                      title="Ljusblå"
+                      type="button"
+                    />
+                    <span
+                      class="text-[10px] leading-tight text-center max-w-12 truncate text-gray-400"
+                    >
+                      Ljusblå
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-5 scroll-mt-24"
+            data-clarity-mask="True"
+          >
+            <div>
+              <div
+                class="flex items-center justify-between gap-2 mb-1.5"
+              >
+                <div
+                  class="flex items-center gap-1.5 min-w-0"
+                >
+                  <label
+                    for="field-363e965e-b09c-4cae-9541-fc03e5942698"
+                    id="field-363e965e-b09c-4cae-9541-fc03e5942698-label"
+                  >
+                    <span
+                      class="text-sm font-semibold text-gray-900"
+                    >
+                      Skriv namn här:
+                      <span
+                        class="text-red-500 ms-0.5"
+                      >
+                        *
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+              <div
+                class="flex items-stretch gap-2"
+              >
+                <input
+                  class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2  border-gray-200 focus:ring-gray-900/20 focus:border-gray-400"
+                  id="field-363e965e-b09c-4cae-9541-fc03e5942698"
+                  type="text"
+                  value=""
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <p>
+                <strong>
+                  Ge barnrummet en personlig detalj som verkligen sticker ut 💕
+                </strong>
+              </p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > plain product 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+            <p
+              class="text-center text-xs"
+              data-quantity-limit=""
+              role="status"
+              style="color: var(--theme-colors-muted, #6b7280);"
+            >
+              product.maxQuantityReached:{"max":1}
+            </p>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > required fields missing after a click 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          aria-labelledby="focused-details-heading"
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <h2
+            class="text-xl font-semibold leading-tight md:text-2xl"
+            id="focused-details-heading"
+            style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+          >
+            focused.stepDetails
+          </h2>
+          <div
+            class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2"
+            data-clarity-mask="True"
+          >
+            <div
+              class="min-w-0"
+            >
+              <label
+                class="mb-2 block text-sm font-semibold text-gray-900"
+                for="field-f1"
+              >
+                Förnamn
+                <span
+                  aria-hidden="true"
+                  class="text-red-500 ms-0.5"
+                >
+                  *
+                </span>
+              </label>
+              <input
+                aria-invalid="true"
+                aria-required="true"
+                class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 border-red-300 focus:ring-red-500"
+                id="field-f1"
+                type="text"
+                value=""
+              />
+              <p
+                class="mt-1.5 text-xs text-red-600 font-medium"
+              >
+                errors.CUSTOM_FIELD_REQUIRED:{"label":"Förnamn"}
+              </p>
+            </div>
+            <div
+              class="min-w-0"
+            >
+              <label
+                class="mb-2 block text-sm font-semibold text-gray-900"
+                for="field-f2"
+              >
+                Efternamn
+                <span
+                  aria-hidden="true"
+                  class="text-red-500 ms-0.5"
+                >
+                  *
+                </span>
+              </label>
+              <input
+                aria-invalid="true"
+                aria-required="true"
+                class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 border-red-300 focus:ring-red-500"
+                id="field-f2"
+                type="text"
+                value=""
+              />
+              <p
+                class="mt-1.5 text-xs text-red-600 font-medium"
+              >
+                errors.CUSTOM_FIELD_REQUIRED:{"label":"Efternamn"}
+              </p>
+            </div>
+            <div
+              class="min-w-0 md:col-span-2"
+            >
+              <label
+                class="mb-2 block text-sm font-semibold text-gray-900"
+                for="field-f3"
+              >
+                Meddelande
+              </label>
+              <textarea
+                class="w-full rounded-xl border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 border-gray-200 focus:ring-gray-900/20 focus:border-gray-400 resize-y"
+                id="field-f3"
+                rows="4"
+              />
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+            <p
+              class="text-center text-xs"
+              data-quantity-limit=""
+              role="status"
+              style="color: var(--theme-colors-muted, #6b7280);"
+            >
+              product.maxQuantityReached:{"max":1}
+            </p>
+            <p
+              class="text-center text-sm font-medium text-red-600"
+              role="alert"
+            >
+              errors.CUSTOM_FIELD_REQUIRED:{"label":"Förnamn"}
+            </p>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+            <div>
+              <h3
+                class="mb-3 text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.specifications
+              </h3>
+              <div
+                class="overflow-x-auto rounded-xl border"
+                style="border-color: var(--theme-colors-border, #e5e7eb);"
+              >
+                <table
+                  class="w-full border-collapse text-sm"
+                >
+                  <tbody>
+                    <tr
+                      class="border-b last:border-b-0"
+                      style="border-color: var(--theme-colors-border, #e5e7eb);"
+                    >
+                      <th
+                        class="w-2/5 px-4 py-3 text-start font-medium"
+                        scope="row"
+                        style="color: var(--theme-colors-muted, #6b7280);"
+                      >
+                        Längd
+                      </th>
+                      <td
+                        class="px-4 py-3 font-semibold wrap-break-word"
+                        style="color: var(--theme-colors-text, #111827);"
+                      >
+                        60 min
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3
+                class="mb-3 text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.faq
+              </h3>
+              <div
+                class="divide-y overflow-hidden rounded-xl border"
+                style="border-color: var(--theme-colors-border, #e5e7eb);"
+              >
+                <details
+                  class="group/faq"
+                  style="border-color: var(--theme-colors-border, #e5e7eb);"
+                >
+                  <summary
+                    class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    Fråga?
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevron-down size-4 shrink-0 transition-transform group-open/faq:rotate-180"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      style="color: var(--theme-colors-muted, #6b7280);"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m6 9 6 6 6-6"
+                      />
+                    </svg>
+                  </summary>
+                  <div
+                    class="prose prose-sm max-w-none px-4 pb-4 pt-1 text-sm"
+                    style="color: var(--theme-colors-text, #111827);"
+                  >
+                    <p>
+                      Svar
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > sold out 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 bg-gray-100 text-gray-400 cursor-not-allowed"
+              disabled=""
+              type="button"
+            >
+              product.outOfStock
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > store motion style on 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-cx-section="product"
+    data-cx-tier="fast"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex flex-col gap-6"
+            >
+              <div
+                aria-label="Växellåda"
+                class="outline-none"
+                data-variant-option="Växellåda"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Växellåda
+                </p>
+                <div
+                  class="flex flex-wrap gap-2"
+                >
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    data-cx-hover="press"
+                    data-cx-pd="chip"
+                    type="button"
+                  >
+                    Manuell
+                  </button>
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    data-cx-hover="press"
+                    data-cx-pd="chip"
+                    type="button"
+                  >
+                    Automat
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  data-cx-hover="press"
+                  data-cx-pd="step"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  data-cx-hover="press"
+                  data-cx-pd="step"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-cx-hover="press"
+              data-cx-pd="buy"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > variants, nothing picked 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex flex-col gap-6"
+            >
+              <div
+                aria-label="Växellåda"
+                class="outline-none"
+                data-variant-option="Växellåda"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Växellåda
+                </p>
+                <div
+                  class="flex flex-wrap gap-2"
+                >
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    type="button"
+                  >
+                    Manuell
+                  </button>
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    type="button"
+                  >
+                    Automat
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > variants, one with its own image picked 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Testlektion 60 min"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/automat.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  549,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex flex-col gap-6"
+            >
+              <div
+                aria-label="Växellåda"
+                class="outline-none"
+                data-variant-option="Växellåda"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-gray-900"
+                >
+                  Växellåda
+                  <span
+                    class="font-normal text-gray-400 ms-1"
+                  >
+                    — Automat
+                  </span>
+                </p>
+                <div
+                  class="flex flex-wrap gap-2"
+                >
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    type="button"
+                  >
+                    Manuell
+                  </button>
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-transparent"
+                    style="background-color: var(--store-primary, #2563eb); color: var(--store-primary-contrast, #fff);"
+                    type="button"
+                  >
+                    Automat
+                  </button>
+                </div>
+              </div>
+              <button
+                class="inline-flex items-center gap-1 min-h-11 text-xs font-medium text-gray-400 hover:text-gray-600 transition-colors w-fit"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-x w-3 h-3"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M18 6 6 18"
+                  />
+                  <path
+                    d="m6 6 12 12"
+                  />
+                </svg>
+                clear
+              </button>
+              <span
+                class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full w-fit bg-green-50 text-green-700"
+              >
+                <span
+                  class="w-1.5 h-1.5 rounded-full bg-green-500"
+                />
+                product.inStock (5)
+              </span>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FocusedProductLayout booking look (DOM snapshot) > variants, options missing after a click 1`] = `
+<div>
+  <div
+    class="py-8 md:py-10 lg:py-14"
+    data-focused-product=""
+    style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff); color: var(--theme-colors-text, #111827);"
+  >
+    <div
+      class="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20"
+    >
+      <div
+        class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+        data-focused-intro=""
+      >
+        <span
+          class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+        >
+          <span
+            aria-hidden="true"
+            class="h-px w-7 shrink-0"
+            style="background-color: currentcolor;"
+          />
+          <span
+            class="min-w-0 wrap-break-word"
+          >
+            B-körkort
+          </span>
+        </span>
+        <h1
+          class="text-[2rem] font-semibold leading-[1.1] tracking-tight wrap-break-word md:text-[2.75rem]"
+          style="font-family: var(--theme-font-heading); color: var(--theme-colors-text, #111827);"
+        >
+          Testlektion 60 min
+        </h1>
+        <div
+          class="prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto max-w-2xl text-base md:text-[17px]"
+          style="color: var(--theme-colors-text, #111827);"
+        >
+          <p>
+            Kort text
+          </p>
+        </div>
+      </div>
+      <aside
+        class="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        data-focused-summary=""
+      >
+        <div
+          class="flex overflow-hidden lg:block"
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="relative w-28 shrink-0 sm:w-40 lg:aspect-[16/10] lg:w-full"
+            data-focused-image=""
+          >
+            <img
+              alt="Bil"
+              class="absolute inset-0 size-full object-cover"
+              decoding="async"
+              fetchpriority="high"
+              sizes="(min-width: 1024px) 400px, 160px"
+              src="/uploads/bil.webp"
+            />
+          </div>
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5 lg:gap-3 lg:p-7"
+          >
+            <span
+              class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]"
+              style="color: var(--theme-colors-link, var(--store-primary, #2563eb));"
+            >
+              <span
+                class="min-w-0 wrap-break-word"
+              >
+                common.price
+              </span>
+            </span>
+            <div
+              class="flex flex-col gap-1"
+              style="--store-primary: var(--theme-colors-primary); --store-primary-contrast: var(--theme-colors-primaryContrast, #fff);"
+            >
+              <div
+                class="flex items-center flex-wrap gap-3"
+              >
+                <span
+                  class="text-3xl font-extrabold tracking-tight"
+                  style="color: rgb(17, 24, 39);"
+                >
+                  499,00 kr
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2"
+      >
+        <section
+          class="flex flex-col gap-6 p-5 sm:p-7 lg:p-8"
+          data-focused-form=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex flex-col gap-6"
+            >
+              <div
+                aria-describedby="_id1_-Växellåda"
+                aria-label="Växellåda"
+                class="outline-none"
+                data-variant-missing=""
+                data-variant-option="Växellåda"
+                role="group"
+                tabindex="-1"
+              >
+                <p
+                  class="text-sm font-semibold mb-3 text-red-600"
+                >
+                  Växellåda
+                </p>
+                <p
+                  class="ms-shake text-sm text-red-600 font-medium -mt-2 mb-3"
+                  id="_id1_-Växellåda"
+                >
+                  chooseOptionNamed:{"option":"Växellåda"}
+                </p>
+                <div
+                  class="flex flex-wrap gap-2"
+                >
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    type="button"
+                  >
+                    Manuell
+                  </button>
+                  <button
+                    class="min-w-12 min-h-11 px-4 py-2.5 text-sm rounded-lg border-2 font-medium text-center transition-all duration-200 border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
+                    type="button"
+                  >
+                    Automat
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-3"
+            data-focused-buy=""
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <span
+                class="text-sm font-semibold"
+                style="color: var(--theme-colors-text, #111827);"
+              >
+                product.quantity
+              </span>
+              <div
+                class="inline-flex items-center rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+              >
+                <button
+                  aria-label="decreaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  disabled=""
+                  type="button"
+                >
+                  −
+                </button>
+                <span
+                  class="min-w-10 h-11 flex items-center justify-center text-sm font-bold text-gray-900 select-none border-x border-gray-200"
+                >
+                  1
+                </span>
+                <button
+                  aria-label="increaseQuantity"
+                  class="size-11 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors disabled:text-gray-200 disabled:cursor-not-allowed"
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <button
+              class="min-h-13 w-full flex items-center justify-center gap-2.5 py-3.5 rounded-full font-semibold text-sm transition-all duration-300 hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
+              data-on-primary=""
+              style="background-color: var(--store-primary, #2563eb);"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-cart w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="8"
+                  cy="21"
+                  r="1"
+                />
+                <circle
+                  cx="19"
+                  cy="21"
+                  r="1"
+                />
+                <path
+                  d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                />
+              </svg>
+              common.addToCart
+            </button>
+            <p
+              class="text-center text-sm font-medium text-red-600"
+              data-variant-hint=""
+              role="alert"
+            >
+              product.selectOptions
+            </p>
+          </div>
+        </section>
+        <details
+          class="group"
+          data-focused-more=""
+          style="background-color: var(--theme-colors-surface, #fff); border: 1px solid var(--theme-colors-border, #e5e7eb); border-radius: var(--theme-radius-md, 1rem);"
+        >
+          <summary
+            class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-base font-semibold sm:px-7 [&::-webkit-details-marker]:hidden"
+            style="color: var(--theme-colors-text, #111827);"
+          >
+            focused.moreInformation
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down size-5 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              style="color: var(--theme-colors-muted, #6b7280);"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </summary>
+          <div
+            class="flex flex-col gap-8 border-t px-5 py-6 sm:px-7"
+            style="border-color: var(--theme-colors-border, #e5e7eb);"
+          >
+            <div
+              class="rte prose prose-gray prose-sm max-w-none leading-relaxed wrap-break-word [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_iframe]:max-w-full [&_pre]:overflow-x-auto"
+              style="color: var(--theme-colors-text, #111827);"
+            >
+              <h2>
+                Lång text
+              </h2>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+`;

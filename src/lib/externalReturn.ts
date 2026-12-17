@@ -5,18 +5,27 @@
 // checks them a third time before anything is rendered, so a bad value can
 // never turn the storefront into an open redirect (R-D4):
 //   - https only, default port, no userinfo, a real DNS host name;
-//   - `return_url` may carry `{order_number}` outside the host, nothing else;
+//   - `return_url` may carry `{order_number}` and `{locale}` outside the host,
+//     nothing else;
 //   - the `return_url` host equals the `external_site_url` host or its `www.`
 //     twin (no registrable-domain fallback).
-// Only the order number is ever substituted (R-D3): never PII, ids, tokens.
+// Only the order number and the page locale are ever substituted (R-D3):
+// never PII, ids, tokens.
 
 import type { CheckoutSettings } from './checkoutSettings';
 
 export const ORDER_NUMBER_PLACEHOLDER = '{order_number}';
+/** Replaced with the locale of the page the buyer returns from. */
+export const LOCALE_PLACEHOLDER = '{locale}';
 const MAX_EXTERNAL_URL_LENGTH = 500;
-// Stand-in for the placeholder while the URL is parsed (braces would be
+// Stand-ins for the placeholders while the URL is parsed (braces would be
 // percent-encoded by the WHATWG parser).
-const PLACEHOLDER_SENTINEL = 'zzorderxnumberzz';
+const PLACEHOLDER_SENTINELS: readonly (readonly [string, string])[] = [
+  [ORDER_NUMBER_PLACEHOLDER, 'zzorderxnumberzz'],
+  [LOCALE_PLACEHOLDER, 'zzreturnxlocalezz'],
+];
+/** The only shape inserted for `{locale}`: `ar`, `pt-BR`. */
+const RETURN_LOCALE_RE = /^[a-z]{2}(?:-[A-Za-z]{2})?$/;
 const PLACEHOLDER_RE = /\{[^{}]*\}/g;
 const HOST_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
@@ -25,6 +34,14 @@ const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 export const AUTO_RETURN_SECONDS = 8;
 
 export type ReturnMode = 'button' | 'auto';
+
+function toSentinels(value: string): string {
+  return PLACEHOLDER_SENTINELS.reduce((url, [token, sentinel]) => url.split(token).join(sentinel), value);
+}
+
+function fromSentinels(value: string): string {
+  return PLACEHOLDER_SENTINELS.reduce((url, [token, sentinel]) => url.split(sentinel).join(token), value);
+}
 
 function isDnsHostName(hostname: string): boolean {
   if (!hostname || hostname.length > 253) return false;
@@ -37,8 +54,8 @@ function isDnsHostName(hostname: string): boolean {
 
 /**
  * Validates and normalizes an external URL; null when it breaks a rule.
- * With `allowPlaceholder` `{order_number}` may appear in the path, query or
- * fragment (and is kept as is in the result).
+ * With `allowPlaceholder` `{order_number}` and `{locale}` may appear in the
+ * path, query or fragment (and are kept as is in the result).
  */
 export function parseExternalUrl(raw: unknown, allowPlaceholder = false): string | null {
   if (typeof raw !== 'string') return null;
@@ -46,13 +63,14 @@ export function parseExternalUrl(raw: unknown, allowPlaceholder = false): string
   if (!value || value.length > MAX_EXTERNAL_URL_LENGTH) return null;
   if (/[\s\u0000-\u001f\u007f\\]/.test(value)) return null;
   if (!/^https:\/\//i.test(value)) return null;
-  if (value.toLowerCase().includes(PLACEHOLDER_SENTINEL)) return null;
+  const lower = value.toLowerCase();
+  if (PLACEHOLDER_SENTINELS.some(([, sentinel]) => lower.includes(sentinel))) return null;
   const authority = value.slice('https://'.length).split(/[/?#]/, 1)[0]!;
   if (/[{}@]/.test(authority)) return null;
   for (const token of value.match(PLACEHOLDER_RE) ?? []) {
-    if (!allowPlaceholder || token !== ORDER_NUMBER_PLACEHOLDER) return null;
+    if (!allowPlaceholder || !PLACEHOLDER_SENTINELS.some(([known]) => known === token)) return null;
   }
-  const swapped = value.split(ORDER_NUMBER_PLACEHOLDER).join(PLACEHOLDER_SENTINEL);
+  const swapped = toSentinels(value);
   if (/[{}]/.test(swapped)) return null;
   let url: URL;
   try {
@@ -62,12 +80,12 @@ export function parseExternalUrl(raw: unknown, allowPlaceholder = false): string
   }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   if (!isDnsHostName(url.hostname)) return null;
-  return url.href.split(PLACEHOLDER_SENTINEL).join(ORDER_NUMBER_PLACEHOLDER);
+  return fromSentinels(url.href);
 }
 
 function hostOf(url: string): string | null {
   try {
-    return new URL(url.split(ORDER_NUMBER_PLACEHOLDER).join(PLACEHOLDER_SENTINEL)).hostname;
+    return new URL(toSentinels(url)).hostname;
   } catch {
     return null;
   }
@@ -109,26 +127,31 @@ export function externalSiteHost(settings: ExternalSettings | null | undefined):
 
 /**
  * Where "back to site" goes after payment: `return_url` with the order number
- * substituted (URL-encoded), else the site URL. Null without a valid external
- * site, or when the result fails the host check. A template that needs the
- * order number falls back to the site URL when the number is not known.
+ * (URL-encoded) and the page locale substituted, else the site URL. Null
+ * without a valid external site. A template that needs a value falls back to
+ * the site URL when the order number is not known, when the locale is missing
+ * or malformed, or when the result fails the host check.
  */
 export function buildExternalReturnUrl(
   settings: ExternalSettings | null | undefined,
   orderNumber: string | null | undefined,
+  locale?: string | null,
 ): string | null {
   const site = externalSiteUrl(settings);
   if (!site) return null;
   const template = parseExternalUrl(settings?.return_url, true);
   if (!template || !isExternalHostAllowed(template, site)) return site;
   const number = typeof orderNumber === 'string' ? orderNumber.trim() : '';
-  if (template.includes(ORDER_NUMBER_PLACEHOLDER)) {
-    if (!number) return site;
-    const built = template.split(ORDER_NUMBER_PLACEHOLDER).join(encodeURIComponent(number));
-    const checked = parseExternalUrl(built);
-    return checked && isExternalHostAllowed(checked, site) ? checked : site;
-  }
-  return template;
+  const needsNumber = template.includes(ORDER_NUMBER_PLACEHOLDER);
+  const needsLocale = template.includes(LOCALE_PLACEHOLDER);
+  if (!needsNumber && !needsLocale) return template;
+  if (needsNumber && !number) return site;
+  if (needsLocale && !(typeof locale === 'string' && RETURN_LOCALE_RE.test(locale))) return site;
+  const built = template
+    .split(ORDER_NUMBER_PLACEHOLDER).join(encodeURIComponent(number))
+    .split(LOCALE_PLACEHOLDER).join(locale ?? '');
+  const checked = parseExternalUrl(built);
+  return checked && isExternalHostAllowed(checked, site) ? checked : site;
 }
 
 /**

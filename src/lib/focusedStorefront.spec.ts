@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CHECKOUT_SETTINGS, normalizeCheckoutSettings } from './checkoutSettings';
 import {
+  focusedGoodsLook,
   afterAddDestination,
   focusedProductSections,
   focusedSitemapData,
@@ -330,5 +331,24 @@ describe('focusedStep', () => {
   it('has no step without a path', () => {
     expect(focusedStep(null)).toBeNull();
     expect(focusedStep(undefined)).toBeNull();
+  });
+});
+
+describe('focusedGoodsLook', () => {
+  const site = { external_site_url: 'https://site.example/', external_focus: true };
+
+  it('needs the exact value and a focused storefront', () => {
+    expect(focusedGoodsLook(normalizeCheckoutSettings({ ...site, focus_product_layout: 'goods' }))).toBe(true);
+    expect(focusedGoodsLook(normalizeCheckoutSettings(site))).toBe(false);
+    expect(focusedGoodsLook(normalizeCheckoutSettings({ ...site, focus_product_layout: 'booking' }))).toBe(false);
+    expect(focusedGoodsLook(normalizeCheckoutSettings({ external_site_url: site.external_site_url, focus_product_layout: 'goods' }))).toBe(false);
+    expect(focusedGoodsLook(null)).toBe(false);
+    expect(focusedGoodsLook(undefined)).toBe(false);
+  });
+
+  it('is off on the host of the external site itself, like the mode', () => {
+    const settings = normalizeCheckoutSettings({ ...site, focus_product_layout: 'goods' });
+    expect(focusedGoodsLook(settings, 'site.example')).toBe(false);
+    expect(focusedGoodsLook(settings, 'shop.example')).toBe(true);
   });
 });

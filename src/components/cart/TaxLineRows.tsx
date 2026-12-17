@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatPrice } from '@/lib/format';
-import { lowerFirstLabel, taxLineLabel, type TaxLine } from '@/lib/tax';
+import { formatTaxRate, localizedTaxLabel, lowerFirstLabel, taxLineLabel, type TaxLine } from '@/lib/tax';
 
 /**
  * Row label of a tax line: the API's "Moms 25 %" form, or — for the 0 % row
@@ -12,13 +12,17 @@ import { lowerFirstLabel, taxLineLabel, type TaxLine } from '@/lib/tax';
  */
 export function useTaxLineLabel(): (line: TaxLine) => string {
   const t = useTranslations('b2b');
+  const locale = useLocale();
   return useCallback(
     (line: TaxLine) => {
       if (line.exempt_reason === 'REVERSE_CHARGE') return t('reverseChargeRow');
       if (line.exempt_reason === 'CUSTOMER_EXEMPT') return t('customerExemptRow');
+      const label = localizedTaxLabel(line.label, locale);
+      // Isolated rate: the percent sign stays on the right of the number.
+      if (label !== line.label) return `${label} \u2066${formatTaxRate(line.rate_bp)}\u2069`;
       return taxLineLabel(line);
     },
-    [t],
+    [t, locale],
   );
 }
 

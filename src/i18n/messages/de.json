@@ -621,7 +621,12 @@
     "addressLine2Placeholder": "Wohnung, Etage usw. (optional)",
     "kustomCurrencyNotEnabled": "Die Zahlung mit Klarna ist in dieser Währung derzeit nicht verfügbar. Sie können stattdessen per Karte bezahlen.",
     "kustomCurrencyNotEnabledNoCard": "Die Zahlung mit Klarna ist in dieser Währung derzeit nicht verfügbar. Bitte wählen Sie eine andere Zahlungsart oder kontaktieren Sie den Shop.",
-    "payByCardInstead": "Mit Karte bezahlen"
+    "payByCardInstead": "Mit Karte bezahlen",
+    "legalLine": "Mit Ihrer Bestellung akzeptieren Sie die {terms} und die {returns}. Lesen Sie unsere {privacy}.",
+    "legalTerms": "Verkaufsbedingungen",
+    "legalReturns": "Rückgaberichtlinie",
+    "legalPrivacy": "Datenschutzerklärung",
+    "personalisedNotice": "Personalisierte Produkte werden auf Bestellung gefertigt. In der Rückgaberichtlinie steht, was zurückgegeben werden kann."
   },
   "auth": {
     "passwordPlaceholder": "Passwort eingeben",
@@ -1314,7 +1319,9 @@
     "moreInformation": "Weitere Informationen",
     "information": "Informationen",
     "contact": "Kontakt",
-    "questionsCall": "Fragen? Rufen Sie uns an:"
+    "questionsCall": "Fragen? Rufen Sie uns an:",
+    "stepProduct": "Ihre Karte",
+    "personalise": "Personalisieren Sie Ihre Karte"
   },
   "footer": {
     "companyDetailsTitle": "Firmenangaben",

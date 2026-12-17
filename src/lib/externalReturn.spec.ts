@@ -184,3 +184,66 @@ describe('return_label', () => {
     expect(resolveReturnLabel(null, 'sv')).toBeNull();
   });
 });
+
+describe('{locale} in return_url', () => {
+  const both = 'https://primatrafikskola.se/order/thank-you?order={order_number}&lang={locale}';
+
+  it('is allowed in path, query and fragment, next to {order_number}', () => {
+    for (const url of ['https://example.se/{locale}/tack', 'https://example.se/tack?lang={locale}', 'https://example.se/tack#{locale}', both]) {
+      expect(parseExternalUrl(url, true)).toBe(url);
+      expect(parseExternalUrl(url)).toBeNull();
+    }
+  });
+
+  it.each([
+    'https://{locale}.example.se/',
+    'https://example.{locale}/',
+    'https://{locale}@example.se/',
+    'https://example.se/tack?x={Locale}',
+    'https://example.se/tack?x={locale}&y={lang}',
+    'https://example.se/tack?x={{locale}}',
+    'https://example.se/tack?x={locale',
+    'https://example.se/zzreturnxlocalezz',
+  ])('refuses %s', (url) => {
+    expect(parseExternalUrl(url, true)).toBeNull();
+  });
+
+  it('is replaced with the page locale, together with the order number', () => {
+    const s = site({ return_url: both });
+    expect(buildExternalReturnUrl(s, 'ORD-1', 'ar')).toBe('https://primatrafikskola.se/order/thank-you?order=ORD-1&lang=ar');
+    expect(buildExternalReturnUrl(s, 'ORD-1', 'pt-BR')).toBe('https://primatrafikskola.se/order/thank-you?order=ORD-1&lang=pt-BR');
+    const path = site({ return_url: 'https://www.primatrafikskola.se/{locale}/tack' });
+    expect(buildExternalReturnUrl(path, null, 'ar')).toBe('https://www.primatrafikskola.se/ar/tack');
+    // An order number is never read as a placeholder.
+    expect(buildExternalReturnUrl(s, '{locale}', 'ar')).toBe('https://primatrafikskola.se/order/thank-you?order=%7Blocale%7D&lang=ar');
+  });
+
+  it.each([undefined, null, '', 'a', 'AR', 'arabic', 'ar_SE', '../x', 'ar/..', 'ar&x=1', ' ar', 'ar\n', 'ar-'])(
+    'falls back to the site URL for the locale %j',
+    (locale) => {
+      expect(buildExternalReturnUrl(site({ return_url: both }), 'ORD-1', locale)).toBe(SITE);
+    },
+  );
+
+  it('falls back to the site URL without the order number it also needs', () => {
+    expect(buildExternalReturnUrl(site({ return_url: both }), null, 'ar')).toBe(SITE);
+  });
+
+  it('still refuses a look-alike host', () => {
+    for (const host of ['primatrafikskola.se.evil.se', 'evil.se', 'primatrafikskola-se.evil.se']) {
+      const url = `https://${host}/?lang={locale}`;
+      expect(site({ return_url: url }).return_url).toBeNull();
+      expect(
+        buildExternalReturnUrl({ external_site_url: SITE, return_url: url, return_mode: 'button', back_label: null }, 'ORD-1', 'ar'),
+      ).toBe(SITE);
+    }
+  });
+
+  it('a return_url without {locale} gives the same string with any locale', () => {
+    for (const url of ['https://primatrafikskola.se/tack', 'https://primatrafikskola.se/tack?order={order_number}#n={order_number}']) {
+      const s = site({ return_url: url });
+      const before = url.split('{order_number}').join('ORD-1');
+      for (const locale of [undefined, 'sv', 'ar', 'not a locale']) expect(buildExternalReturnUrl(s, 'ORD-1', locale)).toBe(before);
+    }
+  });
+});

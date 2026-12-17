@@ -621,7 +621,12 @@
     "addressLine2Placeholder": "الشقة، الطابق، إلخ (اختياري)",
     "kustomCurrencyNotEnabled": "الدفع عبر Klarna غير متاح بهذه العملة حالياً. يمكنك الدفع بالبطاقة بدلاً من ذلك.",
     "kustomCurrencyNotEnabledNoCard": "الدفع عبر Klarna غير متاح بهذه العملة حالياً. يرجى اختيار طريقة دفع أخرى أو التواصل مع المتجر.",
-    "payByCardInstead": "الدفع بالبطاقة"
+    "payByCardInstead": "الدفع بالبطاقة",
+    "legalLine": "بإتمام الطلب فإنك توافق على {terms} و{returns}. اطّلع على {privacy}.",
+    "legalTerms": "شروط البيع",
+    "legalReturns": "سياسة الإرجاع",
+    "legalPrivacy": "سياسة الخصوصية",
+    "personalisedNotice": "المنتجات المخصّصة تُصنع حسب الطلب. توضّح سياسة الإرجاع ما يمكن إرجاعه."
   },
   "auth": {
     "passwordPlaceholder": "أدخل كلمة المرور",
@@ -1314,7 +1319,9 @@
     "moreInformation": "معلومات إضافية",
     "information": "معلومات",
     "contact": "اتصل بنا",
-    "questionsCall": "لديك سؤال؟ اتصل بنا:"
+    "questionsCall": "لديك سؤال؟ اتصل بنا:",
+    "stepProduct": "بطاقتك",
+    "personalise": "خصّص بطاقتك"
   },
   "footer": {
     "companyDetailsTitle": "بيانات الشركة",

@@ -14,12 +14,13 @@ import { storedImageAlt } from '@/lib/imageAlt';
 import { metaDescriptionFallback } from '@/lib/pageExcerpt';
 import type { MarketRoute } from '@/lib/market';
 import { getRequestMarket, getRequestNoindex, getRequestPathPrefix } from '@/lib/market.server';
-import { focusedProductLayoutSupports, focusedProductSections } from '@/lib/focusedStorefront';
+import { focusedGoodsLook, focusedProductLayoutSupports, focusedProductSections } from '@/lib/focusedStorefront';
 import { requestFocusedStorefront } from '@/lib/focusedStorefront.server';
 import { MarketPathsRegistrar } from '@/hooks/useMarket';
 import { ProductDetailClient, type ProductData } from '@/components/product/ProductDetailClient';
 import { ProductPreviewBanner } from '@/components/layout/ProductPreview';
 import { FocusedBackCapture } from '@/components/layout/FocusedBackCapture';
+import { FocusedGoodsLayout } from '@/components/product/focused/FocusedGoodsLayout';
 import { FocusedProductLayout } from '@/components/product/focused/FocusedProductLayout';
 import { sellerDetailsOf, type TraderDetails } from '@/lib/traderDetails';
 import { DesignerSessionProvider } from '@/components/designer/DesignerSession';
@@ -448,6 +449,8 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
     // crumbs lead to pages that redirect to the external site).
     const focusedProductLd = productJsonLd(tr);
     const focusedFaqLd = buildFaqPageFromProduct(product, locale, primaryLocale);
+    // `focus` is already judged for the request host. Absent setting = booking look.
+    const FocusedLayout = focusedGoodsLook(normalizeCheckoutSettings(storeData?.checkout)) ? FocusedGoodsLayout : FocusedProductLayout;
     return (
       <div dir={locale === 'ar' ? 'rtl' : 'ltr'}>
         {draftPreview && <ProductPreviewBanner storeSlug={storeSlug} />}
@@ -468,7 +471,7 @@ export default async function StoreProductDetailPage({ params, searchParams }: P
             syncVariantUrl
             {...variantProps}
           >
-            <FocusedProductLayout
+            <FocusedLayout
               storeSlug={storeSlug}
               sellerPhone={sellerDetailsOf(storeData)?.phone ?? null}
               {...(storeMotionOf(storeData) ? { motion: 'scroll' as const } : null)}

@@ -475,6 +475,51 @@ describe('product-shipping', () => {
     ]);
   });
 
+  describe('country_names', () => {
+    const named = live({ settings: { country_names: true } });
+
+    it('absent or not literally true: codes and zone names as before', () => {
+      const today = withState(product, <ProductShippingBlock {...live()} />).container.innerHTML;
+      for (const value of [undefined, false, 'true']) {
+        cleanup();
+        expect(withState(product, <ProductShippingBlock {...live({ settings: { country_names: value } })} />).container.innerHTML).toBe(today);
+      }
+    });
+
+    it('names instead of codes, no internal zone name; a long list opens on request', () => {
+      const rows = withState(product, <ProductShippingBlock {...named} />).container.querySelectorAll('[data-shipping-row]');
+      expect(rows[0].textContent).toContain('PostNord home');
+      // One "Sweden": the country, not the zone of the same name.
+      expect(rows[0].textContent!.match(/Sweden/g)).toHaveLength(1);
+      expect(rows[0].querySelector('details')).toBeNull();
+      // Legacy zone without methods: a neutral label, not the zone name.
+      expect(rows[2].textContent).toContain('product.shippingHeading');
+      expect(rows[2].textContent).not.toContain('EU');
+      const more = rows[2].querySelector('details')!;
+      expect(more.open).toBe(false);
+      expect(more.querySelector('summary')!.textContent).toBe('Germany, France, Netherlands+1');
+      expect(more.textContent).toContain('Belgium');
+    });
+
+    it('names follow the page language', () => {
+      const { container } = withState(product, <ProductShippingBlock {...named} />, 'ar');
+      expect(container.textContent).toContain('السويد');
+      expect(container.textContent).toContain('ألمانيا، فرنسا، هولندا');
+    });
+
+    it('handling days: a method name with its own delivery time still shows the countries', () => {
+      const p = makeProduct({
+        shipping_profile: {
+          name: 'D',
+          zones: [{ ...product.shipping_profile!.zones[0]!, methods: [{ id: 'm3', name: 'Standard (2–4 days)', type: 'DELIVERY', base_cost: 59, estimated_days_min: 2, estimated_days_max: 4 }] }],
+        },
+      });
+      const { container } = withState(p, <HandlingDaysProvider value={{ min: 1, max: 3 }}><ProductShippingBlock {...named} /></HandlingDaysProvider>);
+      expect(container.textContent).not.toContain('product.estimatedDays');
+      expect(container.textContent).toContain('Sweden');
+    });
+  });
+
   describe('M178: handling days', () => {
     const [z1, z2] = product.shipping_profile!.zones;
     // The rows as they were before M178, plus the new flag.

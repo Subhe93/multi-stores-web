@@ -31,7 +31,7 @@ export function ExternalReturnPanel({ orderNumber, orderId }: ExternalReturnPane
   const t = useTranslations();
   const locale = useLocale();
   const settings = useCheckoutSettings();
-  const href = buildExternalReturnUrl(settings, orderNumber);
+  const href = buildExternalReturnUrl(settings, orderNumber, locale);
   const site = externalSiteHost(settings);
   const auto = resolveReturnMode(settings) === 'auto';
   const [secondsLeft, setSecondsLeft] = useState(AUTO_RETURN_SECONDS);

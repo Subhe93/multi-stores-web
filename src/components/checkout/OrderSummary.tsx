@@ -246,7 +246,7 @@ export function OrderSummary({
                     </div>
                   )}
                 </div>
-                <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-gray-600 text-white text-[10px] font-bold flex items-center justify-center z-10">
+                <span className="absolute -top-2 -inset-e-2 w-5 h-5 rounded-full bg-gray-600 text-white text-[10px] font-bold flex items-center justify-center z-10">
                   {item.quantity}
                 </span>
               </div>
@@ -308,7 +308,7 @@ export function OrderSummary({
               </div>
               {/* No valid price for a line unavailable in this market. */}
               {!unavailable && (
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 text-end">
                 <p className="text-sm font-semibold text-gray-900">
                   {fmt(lineTotal)}
                 </p>
@@ -344,14 +344,14 @@ export function OrderSummary({
         ) : (
           <div className="flex gap-2 mb-3">
             <div className="relative flex-1">
-              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+              <Tag className="absolute inset-s-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
               <input
                 type="text"
                 value={couponCode}
                 onChange={(e) => { setCouponCode(e.target.value); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onApplyCoupon(); } }}
                 placeholder={t('cart.couponPlaceholder')}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                className="w-full ps-9 pe-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
               />
             </div>
             <button
@@ -391,10 +391,10 @@ export function OrderSummary({
           </span>
         </div>
         {shippingNote && (
-          <p className="text-xs text-gray-500 text-right -mt-1">{shippingNote}</p>
+          <p className="text-xs text-gray-500 text-end -mt-1">{shippingNote}</p>
         )}
         {shippingEstimate && !coupon?.freeShipping && shippingCost !== null && shippingCost > 0 && (
-          <p className="text-xs text-gray-500 text-right -mt-1">{shippingEstimate.min}–{shippingEstimate.max} {t('checkout.businessDays')}</p>
+          <p className="text-xs text-gray-500 text-end -mt-1">{shippingEstimate.min}–{shippingEstimate.max} {t('checkout.businessDays')}</p>
         )}
         {shippingError && (
           <p className="text-xs text-red-500 mt-1">{shippingError}</p>

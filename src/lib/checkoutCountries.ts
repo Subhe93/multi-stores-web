@@ -62,6 +62,21 @@ export function checkoutCountryOptions(
     .sort((a, b) => a.name.localeCompare(b.name, locale));
 }
 
+/**
+ * True when the market narrows the countries on offer. A default market
+ * without countries of its own, in a store where no other market claims any,
+ * serves every country: the shippable list then applies as without the app
+ * (filtering the fixed list by it would drop DK, FI, NO, ...).
+ */
+export function isMarketScoped(
+  market: CheckoutMarket | null | undefined,
+  markets: readonly Pick<CheckoutMarket, 'key' | 'countries'>[] | null | undefined,
+): boolean {
+  if (!market) return false;
+  if (!market.is_default || normalize(market.countries).length > 0) return true;
+  return (markets ?? []).some((m) => m.key !== market.key && normalize(m.countries).length > 0);
+}
+
 /** Answer of POST /shipping/countries for the cart's products. */
 export interface ShippableCountries {
   /** False when no product has a shipping profile (ships anywhere). */

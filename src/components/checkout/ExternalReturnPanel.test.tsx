@@ -56,6 +56,18 @@ describe('ExternalReturnPanel', () => {
     expect(screen.queryByText('checkout.stayOnPage')).toBeNull();
   });
 
+  it('substitutes the page locale into {locale}', () => {
+    const settings = normalizeCheckoutSettings({
+      external_site_url: SITE,
+      return_url: 'https://primatrafikskola.se/tack?order={order_number}&lang={locale}',
+    });
+    render(withSettings(settings, <ExternalReturnPanel orderNumber="ORD-1" orderId="o1" />));
+    expect(screen.getByRole('link', { name: /checkout.returnToSite/ })).toHaveAttribute(
+      'href',
+      'https://primatrafikskola.se/tack?order=ORD-1&lang=sv',
+    );
+  });
+
   it('uses the merchant label for the locale', () => {
     const settings = normalizeCheckoutSettings({ external_site_url: SITE, back_label: { sv: 'Tillbaka till skolan' } });
     render(withSettings(settings, <ExternalReturnPanel orderNumber="ORD-1" orderId="o1" />));

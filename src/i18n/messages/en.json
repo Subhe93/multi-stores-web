@@ -621,7 +621,12 @@
     "addressLine2Placeholder": "Apartment, suite, etc. (optional)",
     "kustomCurrencyNotEnabled": "Paying with Klarna isn't available in this currency right now. You can pay by card instead.",
     "kustomCurrencyNotEnabledNoCard": "Paying with Klarna isn't available in this currency right now. Please choose another way to pay or contact the store.",
-    "payByCardInstead": "Pay by card"
+    "payByCardInstead": "Pay by card",
+    "legalLine": "By ordering you accept the {terms} and the {returns}. Read our {privacy}.",
+    "legalTerms": "terms of sale",
+    "legalReturns": "returns policy",
+    "legalPrivacy": "privacy policy",
+    "personalisedNotice": "Personalised products are made to order. The returns policy explains what can be returned."
   },
   "auth": {
     "passwordPlaceholder": "Enter your password",
@@ -1314,7 +1319,9 @@
     "moreInformation": "More information",
     "information": "Information",
     "contact": "Contact",
-    "questionsCall": "Questions? Call us:"
+    "questionsCall": "Questions? Call us:",
+    "stepProduct": "Your card",
+    "personalise": "Personalise your card"
   },
   "footer": {
     "companyDetailsTitle": "Company details",

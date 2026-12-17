@@ -621,7 +621,12 @@
     "addressLine2Placeholder": "Apartman, qat û hwd. (ne mecbûrî)",
     "kustomCurrencyNotEnabled": "Dayîna bi Klarna niha bi vê diravê ne berdest e. Hûn dikarin li şûna vê bi kartê pere bidin.",
     "kustomCurrencyNotEnabledNoCard": "Dayîna bi Klarna niha bi vê diravê ne berdest e. Ji kerema xwe rêbazeke din a dayînê hilbijêrin an bi firoşgehê re têkilî daynin.",
-    "payByCardInstead": "Bi kartê pere bide"
+    "payByCardInstead": "Bi kartê pere bide",
+    "legalLine": "Bi dayîna siparîşê hûn {terms} û {returns} qebûl dikin. Ji kerema xwe {privacy} jî bixwînin.",
+    "legalTerms": "mercên firotanê",
+    "legalReturns": "siyaseta vegerandinê",
+    "legalPrivacy": "siyaseta nepeniyê",
+    "personalisedNotice": "Berhemên kesanekirî li gorî siparîşê tên çêkirin. Siyaseta vegerandinê diyar dike ka çi dikare were vegerandin."
   },
   "auth": {
     "passwordPlaceholder": "Şîfreya xwe binivîsin",
@@ -1314,7 +1319,9 @@
     "moreInformation": "Agahiyên zêdetir",
     "information": "Agahî",
     "contact": "Têkilî",
-    "questionsCall": "Pirsên we hene? Telefonî me bikin:"
+    "questionsCall": "Pirsên we hene? Telefonî me bikin:",
+    "stepProduct": "Karta we",
+    "personalise": "Karta xwe kesane bikin"
   },
   "footer": {
     "companyDetailsTitle": "Hûrguliyên şirketê",

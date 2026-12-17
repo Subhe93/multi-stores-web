@@ -315,7 +315,7 @@ export function OrderReceipt({ order, orderId, showOrderLink = true, externalRet
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
         >
           {t('checkout.backToShopping')}
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </Link>
         )}
       </div>

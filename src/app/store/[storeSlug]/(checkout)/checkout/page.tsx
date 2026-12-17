@@ -67,6 +67,7 @@ import {
   validateOrgNumber,
   validateVatNumber,
 } from '@/lib/b2bValidators';
+import { CheckoutLegalLine } from '@/components/checkout/CheckoutLegalLine';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { KustomCheckout } from '@/components/checkout/KustomCheckout';
 import { useFlowMotion } from '@/components/cart/FlowMotion';
@@ -80,7 +81,7 @@ import { availableLines } from '@/lib/cartAvailability';
 import { trackInitiateCheckout, trackingBody } from '@/lib/trackEvents';
 import { abCheckoutBody, abTrackCheckoutStarted } from '@/lib/abTesting/exposure';
 import {
-  checkoutCountryOptions, checkoutPrefillCountry, normalizeShippableCountries, restrictToShippable,
+  checkoutCountryOptions, checkoutPrefillCountry, isMarketScoped, normalizeShippableCountries, restrictToShippable,
   type ShippableCountries,
 } from '@/lib/checkoutCountries';
 import { useDefaultQuoteCountry } from '@/hooks/useCartQuote';
@@ -286,7 +287,7 @@ const inputCls = (err?: boolean) =>
 function Label({ htmlFor, children, required }: { htmlFor: string; children: React.ReactNode; required?: boolean }) {
   return (
     <label htmlFor={htmlFor} className="block text-xs font-medium text-gray-700 mb-1">
-      {children}{required && <span className="text-red-500 ml-0.5">*</span>}
+      {children}{required && <span className="text-red-500 ms-0.5">*</span>}
     </label>
   );
 }
@@ -450,7 +451,7 @@ function CheckoutForm({
     () => restrictToShippable(
       checkoutCountryOptions(COUNTRIES, market, markets, locale, form.country_code),
       shippableNow,
-      { current: form.country_code, locale, marketScoped: Boolean(market) },
+      { current: form.country_code, locale, marketScoped: isMarketScoped(market, markets) },
     ),
     [market, markets, locale, form.country_code, shippableNow],
   );
@@ -1882,7 +1883,7 @@ function CheckoutForm({
                           key={addr.id}
                           type="button"
                           onClick={() => { setSelectedAddressId(addr.id); setShowNewAddressForm(false); }}
-                          className={`w-full text-left rounded-lg border-2 p-3 transition ${
+                          className={`w-full text-start rounded-lg border-2 p-3 transition ${
                             isActive
                               ? 'border-blue-500 bg-blue-50/40'
                               : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -2126,8 +2127,8 @@ function CheckoutForm({
         </div>
 
         {/* ── RIGHT PANEL — gray, order summary + payment (desktop) ── */}
-        <div className="hidden lg:block lg:w-[460px] lg:shrink-0 store-surface border-l store-bd">
-          <div className="pl-10 pr-12 py-8">
+        <div className="hidden lg:block lg:w-[460px] lg:shrink-0 store-surface border-s store-bd">
+          <div className="ps-10 pe-12 py-8">
             <h2 className="text-sm font-semibold text-gray-900 mb-5 uppercase tracking-wide">
               {t('checkout.orderSummary')}
             </h2>
@@ -2222,6 +2223,7 @@ function CheckoutForm({
             {previewMode && <MarketPreviewCheckoutNotice className="mt-2" />}
             {hasUnavailableItems && <RemoveUnavailableHint className="mt-2" />}
             {personalizationBlocked && <InvalidPersonalizationHint items={items} className="mt-2" />}
+            <CheckoutLegalLine items={items} className="mt-3" />
 
             <p className="mt-3 text-xs text-gray-400 text-center flex items-center justify-center gap-1">
               <Lock className="w-3 h-3" />
@@ -2296,6 +2298,7 @@ function CheckoutForm({
             {previewMode && <MarketPreviewCheckoutNotice className="mt-2" />}
             {hasUnavailableItems && <RemoveUnavailableHint className="mt-2" />}
             {personalizationBlocked && <InvalidPersonalizationHint items={items} className="mt-2" />}
+            <CheckoutLegalLine items={items} className="mt-3" />
             <p className="mt-3 text-xs text-gray-400 text-center flex items-center justify-center gap-1">
               <Lock className="w-3 h-3" />
               {t('checkout.allTransactionsSecure')}

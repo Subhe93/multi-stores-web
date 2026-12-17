@@ -621,7 +621,12 @@
     "addressLine2Placeholder": "Lägenhet, c/o, etc. (valfritt)",
     "kustomCurrencyNotEnabled": "Betalning med Klarna är inte tillgänglig i den här valutan just nu. Du kan betala med kort istället.",
     "kustomCurrencyNotEnabledNoCard": "Betalning med Klarna är inte tillgänglig i den här valutan just nu. Välj ett annat betalsätt eller kontakta butiken.",
-    "payByCardInstead": "Betala med kort"
+    "payByCardInstead": "Betala med kort",
+    "legalLine": "Genom att beställa godkänner du {terms} och {returns}. Läs vår {privacy}.",
+    "legalTerms": "köpvillkoren",
+    "legalReturns": "returpolicyn",
+    "legalPrivacy": "integritetspolicy",
+    "personalisedNotice": "Personligt anpassade produkter tillverkas på beställning. I returpolicyn står vad som kan returneras."
   },
   "auth": {
     "passwordPlaceholder": "Ange ditt lösenord",
@@ -1314,7 +1319,9 @@
     "moreInformation": "Mer information",
     "information": "Information",
     "contact": "Kontakt",
-    "questionsCall": "Frågor? Ring oss:"
+    "questionsCall": "Frågor? Ring oss:",
+    "stepProduct": "Ditt kort",
+    "personalise": "Anpassa ditt kort"
   },
   "footer": {
     "companyDetailsTitle": "Företagsuppgifter",

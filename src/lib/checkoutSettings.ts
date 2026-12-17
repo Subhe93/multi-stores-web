@@ -48,6 +48,12 @@ export interface CheckoutSettings {
   /** Shipping cost shown early on the product page (M177 step 2): present
    *  only as true; absent = off, and the storefront renders as before. */
   show_shipping_early?: boolean;
+  /** Look of the focused product page: present only as `goods`, next to a
+   *  valid external site; absent = the booking look. */
+  focus_product_layout?: 'goods';
+  /** Terms / returns / privacy line at the checkout pay button: present only
+   *  as true; absent = no line. Independent of the external site. */
+  checkout_legal_links?: true;
 }
 
 export const DEFAULT_CHECKOUT_SETTINGS: Readonly<CheckoutSettings> = Object.freeze({
@@ -95,6 +101,8 @@ export function normalizeCheckoutSettings(raw: unknown): CheckoutSettings {
   if (raw.no_customer_accounts === true) out.no_customer_accounts = true;
   // Early shipping line (M177): only when literally true, same reason.
   if (raw.show_shipping_early === true) out.show_shipping_early = true;
+  // Legal links line at the pay button: only when literally true, same reason.
+  if (raw.checkout_legal_links === true) out.checkout_legal_links = true;
   // Checkout heading logo and note: only when set, so every other store
   // keeps the exact previous shape (and today's Klarna heading).
   if (raw.checkout_badge === 'swish' || raw.checkout_badge === 'none') out.checkout_badge = raw.checkout_badge;
@@ -112,6 +120,8 @@ export function normalizeCheckoutSettings(raw: unknown): CheckoutSettings {
     // Focused storefront: only next to a valid site, and only when true, so
     // every other store keeps the exact previous shape.
     if (raw.external_focus === true) out.external_focus = true;
+    // Goods look of the focused product page; anything else = booking look.
+    if (raw.focus_product_layout === 'goods') out.focus_product_layout = 'goods';
   }
   return out;
 }

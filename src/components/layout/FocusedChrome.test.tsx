@@ -154,6 +154,16 @@ describe('FocusedHeader: proportions, steps and the remembered back page', () =>
     expect(img.getAttribute('style')).toBeNull();
   });
 
+  it.each(['/products/kort', '/cart', '/checkout'])('goods look: step 1 reads "Your card" on %s, the other steps are unchanged', (path) => {
+    pathname = path;
+    render(withSettings(focused({ focus_product_layout: 'goods' }), <FocusedHeader storeName="QA" />));
+    const items = within(screen.getByRole('list', { name: 'focused.stepsLabel' })).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('focused.stepProduct');
+    expect(items[0]).not.toHaveTextContent('focused.stepDetails');
+    expect(items[1]).toHaveTextContent('focused.stepCart');
+    expect(items[2]).toHaveTextContent('focused.stepPayment');
+  });
+
   it.each([
     ['/products/sommarkurs', 'details'],
     ['/sv/products/sommarkurs', 'details'],

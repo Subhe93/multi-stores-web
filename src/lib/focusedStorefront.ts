@@ -251,6 +251,18 @@ export function focusedStep(pathname: string | null | undefined): FocusedStep | 
 // ── Product page layout ──────────────────────────────────────────────────────
 
 /**
+ * Whether the focused product page uses the goods look
+ * (`FocusedGoodsLayout`) instead of the booking look: only with
+ * `focus_product_layout: 'goods'` while the focused storefront is in force.
+ */
+export function focusedGoodsLook(
+  settings: (FocusSettings & Pick<CheckoutSettings, 'focus_product_layout'>) | null | undefined,
+  requestHost?: string | null,
+): boolean {
+  return settings?.focus_product_layout === 'goods' && focusedStorefront(settings, requestHost) !== null;
+}
+
+/**
  * Whether the focused product layout (the "booking step" page,
  * `FocusedProductLayout`) can present a product. Products it does not cover
  * keep the regular product rendering, still inside the focused chrome:

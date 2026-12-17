@@ -188,7 +188,7 @@ export function FocusedFooter({
 
           {/* Links */}
           {hasLinks && (
-            <nav aria-label={fromMenu ? t('focused.information') : t('footer.legalLinks')} className="min-w-0" data-focused-footer-links={fromMenu ? 'menu' : 'legal'}>
+            <nav aria-label={t('focused.information')} className="min-w-0" data-focused-footer-links={fromMenu ? 'menu' : 'legal'}>
               <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: ICON }}>
                 <span className="h-px w-6" style={{ backgroundColor: 'currentColor' }} aria-hidden="true" />
                 {t('focused.information')}

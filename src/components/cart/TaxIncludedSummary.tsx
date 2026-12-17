@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
-import { lowerFirstLabel, type TaxLine } from '@/lib/tax';
+import { localizedTaxLabel, lowerFirstLabel, type TaxLine } from '@/lib/tax';
 import { TaxLineRows } from './TaxLineRows';
 
 // ── "Incl. VAT" statement with the amount behind a toggle (M160) ─────────────
@@ -24,6 +24,7 @@ interface TaxIncludedSummaryProps {
 
 export function TaxIncludedSummary({ lines, currency, locale, className }: TaxIncludedSummaryProps) {
   const t = useTranslations('cart');
+  const uiLocale = useLocale();
   const [open, setOpen] = useState(false);
   const regionId = useId();
   const statementId = useId();
@@ -42,7 +43,7 @@ export function TaxIncludedSummary({ lines, currency, locale, className }: TaxIn
   const first = lines[0]?.label?.trim() ?? '';
   const sameLabel = first !== '' && lines.every((line) => (line.label ?? '').trim() === first);
   const statement = sameLabel
-    ? t('taxIncludedStatement', { label: first, labelLower: lowerFirstLabel(first) })
+    ? t('taxIncludedStatement', { label: localizedTaxLabel(first, uiLocale), labelLower: lowerFirstLabel(localizedTaxLabel(first, uiLocale)) })
     : t('taxIncludedGeneric');
 
   return (

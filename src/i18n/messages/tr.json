@@ -621,7 +621,12 @@
     "addressLine2Placeholder": "Daire, kat vb. (isteğe bağlı)",
     "kustomCurrencyNotEnabled": "Klarna ile ödeme şu anda bu para biriminde kullanılamıyor. Bunun yerine kartla ödeyebilirsiniz.",
     "kustomCurrencyNotEnabledNoCard": "Klarna ile ödeme şu anda bu para biriminde kullanılamıyor. Lütfen başka bir ödeme yöntemi seçin veya mağazayla iletişime geçin.",
-    "payByCardInstead": "Kartla öde"
+    "payByCardInstead": "Kartla öde",
+    "legalLine": "Sipariş vererek {terms}nı ve {returns}nı kabul etmiş olursunuz. Ayrıca {privacy}nı okuyun.",
+    "legalTerms": "satış koşulları",
+    "legalReturns": "iade politikası",
+    "legalPrivacy": "gizlilik politikası",
+    "personalisedNotice": "Kişiselleştirilmiş ürünler sipariş üzerine üretilir. İade politikası nelerin iade edilebileceğini açıklar."
   },
   "auth": {
     "passwordPlaceholder": "Şifrenizi girin",
@@ -1314,7 +1319,9 @@
     "moreInformation": "Daha fazla bilgi",
     "information": "Bilgi",
     "contact": "İletişim",
-    "questionsCall": "Sorunuz mu var? Bizi arayın:"
+    "questionsCall": "Sorunuz mu var? Bizi arayın:",
+    "stepProduct": "Kartınız",
+    "personalise": "Kartınızı kişiselleştirin"
   },
   "footer": {
     "companyDetailsTitle": "Şirket bilgileri",

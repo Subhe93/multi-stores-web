@@ -42,6 +42,18 @@ export function formatTaxRate(rateBp: number | null | undefined): string {
   return `${text} %`;
 }
 
+const VAT_LABELS = new Set(['vat', 'moms', 'mwst.', 'mwst', 'tva', 'kdv']);
+
+/**
+ * The API stores the VAT label in the store's tax language. In Arabic a Latin
+ * "VAT" inside the sentence is both untranslated and reordered by the bidi
+ * algorithm, so a plain VAT label gets its Arabic name. Other labels, and all
+ * other languages, are returned unchanged.
+ */
+export function localizedTaxLabel(label: string, locale: string): string {
+  return locale === 'ar' && VAT_LABELS.has(label.trim().toLowerCase()) ? 'ضريبة القيمة المضافة' : label;
+}
+
 /** "Moms" + 2500 → "Moms 25 %" — the row label for an itemized tax line. */
 export function taxLineLabel(line: Pick<TaxLine, 'label' | 'rate_bp'>): string {
   return `${line.label} ${formatTaxRate(line.rate_bp)}`;

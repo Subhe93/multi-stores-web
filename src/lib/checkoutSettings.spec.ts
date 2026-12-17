@@ -150,3 +150,38 @@ describe('show_shipping_early (M177)', () => {
     });
   });
 });
+
+describe('focus_product_layout', () => {
+  const site = { external_site_url: 'https://example.se/', external_focus: true };
+
+  it('is present only as goods; booking, null and garbage keep the previous shape', () => {
+    expect(normalizeCheckoutSettings({ ...site, focus_product_layout: 'goods' })).toStrictEqual({
+      ...normalizeCheckoutSettings(site),
+      focus_product_layout: 'goods',
+    });
+    for (const value of ['booking', 'GOODS', '', null, undefined, true, 1, {}, ['goods']]) {
+      expect(normalizeCheckoutSettings({ ...site, focus_product_layout: value })).toStrictEqual(normalizeCheckoutSettings(site));
+    }
+  });
+
+  it('is dropped without a valid external site', () => {
+    for (const raw of [{}, { external_site_url: 'http://example.se/' }, { external_site_url: 'nope', external_focus: true }]) {
+      expect(normalizeCheckoutSettings({ ...raw, focus_product_layout: 'goods' })).toStrictEqual(normalizeCheckoutSettings({}));
+    }
+  });
+});
+
+describe('checkout_legal_links', () => {
+  it('is present only when literally true', () => {
+    for (const value of [false, null, undefined, 'true', 1, {}]) {
+      expect(normalizeCheckoutSettings({ checkout_legal_links: value })).toStrictEqual(normalizeCheckoutSettings({}));
+    }
+  });
+
+  it('works without an external site and adds one key', () => {
+    expect(normalizeCheckoutSettings({ checkout_legal_links: true })).toStrictEqual({
+      ...normalizeCheckoutSettings({}),
+      checkout_legal_links: true,
+    });
+  });
+});

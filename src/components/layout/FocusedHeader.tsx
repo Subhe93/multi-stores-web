@@ -6,10 +6,11 @@ import { usePathname } from 'next/navigation';
 import { ArrowLeft, Check, ShoppingCart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCart } from '@/hooks/useCart';
+import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
 import { useBackToSite } from '@/hooks/useFocusedStorefront';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { resolveMediaUrl } from '@/lib/api';
-import { FOCUSED_STEPS, focusedStep, type FocusedStep } from '@/lib/focusedStorefront';
+import { FOCUSED_STEPS, focusedGoodsLook, focusedStep, type FocusedStep } from '@/lib/focusedStorefront';
 import { responsiveImgProps } from '@/lib/storeMedia';
 
 interface FocusedHeaderProps {
@@ -33,10 +34,12 @@ const STEP_LABEL_KEYS: Record<FocusedStep, 'stepDetails' | 'stepCart' | 'stepPay
 /**
  * Slim step indicator of a focused storefront: "1 Your details · 2 Cart ·
  * 3 Payment" with the current step highlighted. Renders nothing on a page
- * that is not a step (legal pages, order confirmation, 404).
+ * that is not a step (legal pages, order confirmation, 404). With the goods
+ * look of the product page, step 1 reads "Your card".
  */
 export function FocusedSteps() {
   const t = useTranslations('focused');
+  const goods = focusedGoodsLook(useCheckoutSettings());
   const current = focusedStep(usePathname());
   if (!current) return null;
   const currentIndex = FOCUSED_STEPS.indexOf(current);
@@ -90,7 +93,7 @@ export function FocusedSteps() {
                     label visible (the others stay readable to screen readers),
                     so no label is ever cut mid-word. */}
                 <span className={isCurrent ? 'whitespace-nowrap' : 'sr-only whitespace-nowrap min-[380px]:not-sr-only'}>
-                  {t(STEP_LABEL_KEYS[step])}
+                  {t(goods && step === 'details' ? 'stepProduct' : STEP_LABEL_KEYS[step])}
                 </span>
               </span>
             </li>

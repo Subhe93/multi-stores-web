@@ -244,7 +244,7 @@ function CartItemRow({ item, onUpdateQuantity, onRemove, onClearBundle, maxQuant
           )}
         </div>
         {/* Quantity badge */}
-        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-gray-600 text-white text-[10px] font-semibold flex items-center justify-center z-10">
+        <span className="absolute -top-2 -inset-e-2 w-5 h-5 rounded-full bg-gray-600 text-white text-[10px] font-semibold flex items-center justify-center z-10">
           {item.quantity}
         </span>
       </div>
@@ -349,7 +349,7 @@ function CartItemRow({ item, onUpdateQuantity, onRemove, onClearBundle, maxQuant
 
       {/* Line price (hidden for a line unavailable in this market) */}
       {!unavailable && (
-      <div className="shrink-0 text-right">
+      <div className="shrink-0 text-end">
         <p className="text-sm font-semibold text-gray-900">{formatPrice(lineTotal, currency, locale)}</p>
         {originalLineTotal !== null && originalLineTotal > lineTotal && (
           <p className="text-xs text-gray-400 line-through tabular-nums">
@@ -523,7 +523,7 @@ export default function StoreCartPage() {
 
               <h2 className="text-base font-semibold text-gray-900 mb-4">
                 {t('checkout.orderSummary')}
-                <span className="ml-2 font-normal text-gray-500 text-sm">
+                <span className="ms-2 font-normal text-gray-500 text-sm">
                   ({t('cart.itemCount', { count: itemCount })})
                 </span>
               </h2>
@@ -543,7 +543,7 @@ export default function StoreCartPage() {
                             <div className="w-full h-full bg-gray-100" />
                           )}
                         </div>
-                        <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gray-600 text-white text-[9px] font-bold flex items-center justify-center z-10">
+                        <span className="absolute -top-1.5 -inset-e-1.5 w-4 h-4 rounded-full bg-gray-600 text-white text-[9px] font-bold flex items-center justify-center z-10">
                           {item.quantity}
                         </span>
                       </div>
@@ -593,14 +593,14 @@ export default function StoreCartPage() {
                 ) : (
                   <div className="flex gap-2 mb-3">
                     <div className="relative flex-1">
-                      <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                      <Tag className="absolute inset-s-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                       <input
                         type="text"
                         value={couponCode}
                         onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleApplyCoupon(); } }}
                         placeholder={t('cart.couponPlaceholder')}
-                        className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                        className="w-full ps-9 pe-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
                       />
                     </div>
                     <button

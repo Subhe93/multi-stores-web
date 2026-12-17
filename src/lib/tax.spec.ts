@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveNetTotals, lowerFirstLabel, normalizeB2bNetTotals } from './tax';
+import { localizedTaxLabel, deriveNetTotals, lowerFirstLabel, normalizeB2bNetTotals } from './tax';
 
 describe('deriveNetTotals', () => {
   it('INCLUSIVE: net total = total − tax, shipping net of its own tax', () => {
@@ -48,5 +48,15 @@ describe('lowerFirstLabel', () => {
     expect(lowerFirstLabel('MwSt. 19 %')).toBe('MwSt. 19 %');
     expect(lowerFirstLabel('moms 25 %')).toBe('moms 25 %');
     expect(lowerFirstLabel('')).toBe('');
+  });
+});
+
+describe('localizedTaxLabel', () => {
+  it('names a plain VAT label in Arabic and leaves everything else unchanged', () => {
+    expect(localizedTaxLabel('VAT', 'ar')).toBe('ضريبة القيمة المضافة');
+    expect(localizedTaxLabel('Moms', 'ar')).toBe('ضريبة القيمة المضافة');
+    expect(localizedTaxLabel('City tax', 'ar')).toBe('City tax');
+    expect(localizedTaxLabel('VAT', 'en')).toBe('VAT');
+    expect(localizedTaxLabel('Moms', 'sv')).toBe('Moms');
   });
 });
