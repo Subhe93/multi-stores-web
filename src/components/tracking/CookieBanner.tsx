@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useLocalePath } from '@/hooks/useLocalePath';
@@ -105,10 +105,6 @@ export function CookieBanner({
   const rootRef = useRef<HTMLDivElement>(null);
   // One decision per banner: a double tap while hashing must not save twice.
   const busy = useRef(false);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  // Scroll chaining is cut only while the text really scrolls: on a text that
-  // fits, `contain` would swallow a swipe that should scroll the page.
-  const [textScrolls, setTextScrolls] = useState(false);
   const hiddenRef = useRef(hidden);
   useEffect(() => {
     hiddenRef.current = hidden;
@@ -128,13 +124,10 @@ export function CookieBanner({
     const html = document.documentElement;
     const update = () => {
       html.style.setProperty(CONSENT_INSET_VAR, `${Math.ceil(el.getBoundingClientRect().height)}px`);
-      const scroller = scrollerRef.current;
-      if (scroller) setTextScrolls(scroller.scrollHeight > scroller.clientHeight + 1);
     };
     update();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     observer?.observe(el);
-    if (scrollerRef.current) observer?.observe(scrollerRef.current);
     window.addEventListener('resize', update);
     return () => {
       observer?.disconnect();
@@ -180,12 +173,10 @@ export function CookieBanner({
     >
       {/* Page content (incl. the checkout pay button) can scroll clear of the banner. */}
       <style>{`body{padding-bottom:var(${CONSENT_INSET_VAR},0px)}${HOLD_CSS}`}</style>
-      {/* Only the text scrolls; the three choices below always stay visible. */}
-      <div
-        ref={scrollerRef}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-4 pb-3 text-start"
-        style={{ overscrollBehavior: textScrolls ? 'contain' : undefined }}
-      >
+      {/* Only the text scrolls; the three choices below always stay visible.
+          No overscroll containment: the banner is not modal, so a swipe that
+          reaches the end of the text goes on to scroll the page. */}
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-4 pb-3 text-start">
         <h2 id={titleId} data-consent-text="" className="text-sm font-semibold">
           {t('title')}
         </h2>

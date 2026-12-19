@@ -115,7 +115,8 @@ describe('CookieSettingsDialog', () => {
   it('keeps the focus trap after a backdrop click moved focus to <body>', () => {
     render(wrap(<CookieSettingsDialog {...baseProps()} />));
     const close = screen.getByRole('button', { name: 'Close' });
-    const reject = screen.getByRole('button', { name: 'Reject all' });
+    // Last control in DOM order.
+    const reject = screen.getByRole('button', { name: 'Save choices' });
     fireEvent.mouseDown(screen.getByTestId('consent-dialog-backdrop'));
     (document.activeElement as HTMLElement | null)?.blur();
     expect(document.activeElement).toBe(document.body);
@@ -177,12 +178,17 @@ describe('CookieSettingsDialog', () => {
     expect(screen.queryByTestId('consent-ungated')).toBeNull();
   });
 
-  it('buttons: Save, Accept all, Reject all in DOM order with one identical style', () => {
+  it('buttons: Accept all, Reject all, Save in DOM order; Accept and Reject share one identical style', () => {
     render(wrap(<CookieSettingsDialog {...baseProps()} />, sv, 'sv'));
     const actions = Array.from(document.querySelectorAll('[data-consent-action]'));
-    expect(actions.map((b) => b.textContent)).toEqual(['Spara val', 'Acceptera alla', 'Avböj alla']);
-    expect(new Set(actions.map((b) => b.className)).size).toBe(1);
-    expect(new Set(actions.map((b) => b.getAttribute('style'))).size).toBe(1);
+    expect(actions.map((b) => b.textContent)).toEqual(['Acceptera alla', 'Avböj alla', 'Spara val']);
+    const [accept, reject, save] = actions;
+    // Refusing is exactly as prominent as accepting.
+    expect(reject.className).toBe(accept.className);
+    expect(reject.getAttribute('style')).toBe(accept.getAttribute('style'));
+    // Save is a plain text link, never more prominent than the two decisions.
+    expect(save.className).toContain('underline');
+    expect(save.getAttribute('style')).toBeNull();
   });
 
   it('Save sends the toggled choice; Accept all grants offered + external; Reject all denies all', async () => {
@@ -238,7 +244,7 @@ describe('CookieSettingsDialog', () => {
     render(wrap(<CookieSettingsDialog {...baseProps()} />));
     const dialog = screen.getByRole('dialog');
     const close = screen.getByRole('button', { name: 'Close' });
-    const reject = screen.getByRole('button', { name: 'Reject all' });
+    const reject = screen.getByRole('button', { name: 'Save choices' });
     reject.focus();
     fireEvent.keyDown(reject, { key: 'Tab' });
     expect(document.activeElement).toBe(close);
