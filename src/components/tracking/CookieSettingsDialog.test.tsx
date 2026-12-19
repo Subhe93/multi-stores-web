@@ -115,7 +115,6 @@ describe('CookieSettingsDialog', () => {
   it('keeps the focus trap after a backdrop click moved focus to <body>', () => {
     render(wrap(<CookieSettingsDialog {...baseProps()} />));
     const close = screen.getByRole('button', { name: 'Close' });
-    // Last control in DOM order.
     const reject = screen.getByRole('button', { name: 'Save choices' });
     fireEvent.mouseDown(screen.getByTestId('consent-dialog-backdrop'));
     (document.activeElement as HTMLElement | null)?.blur();
@@ -178,17 +177,14 @@ describe('CookieSettingsDialog', () => {
     expect(screen.queryByTestId('consent-ungated')).toBeNull();
   });
 
-  it('buttons: Accept all, Reject all, Save in DOM order; Accept and Reject share one identical style', () => {
+  it('buttons: Accept all, Reject all, Save in DOM order; Accept and Reject share one class', () => {
     render(wrap(<CookieSettingsDialog {...baseProps()} />, sv, 'sv'));
     const actions = Array.from(document.querySelectorAll('[data-consent-action]'));
     expect(actions.map((b) => b.textContent)).toEqual(['Acceptera alla', 'Avböj alla', 'Spara val']);
     const [accept, reject, save] = actions;
-    // Refusing is exactly as prominent as accepting.
+    // Same size and weight; only the fill differs (filled / outlined).
     expect(reject.className).toBe(accept.className);
-    expect(reject.getAttribute('style')).toBe(accept.getAttribute('style'));
-    // Save is a plain text link, never more prominent than the two decisions.
     expect(save.className).toContain('underline');
-    expect(save.getAttribute('style')).toBeNull();
   });
 
   it('Save sends the toggled choice; Accept all grants offered + external; Reject all denies all', async () => {

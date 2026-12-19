@@ -55,15 +55,16 @@ describe('CookieBanner', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('renders three buttons in DOM order Accept all, Reject all, Settings with one identical class and style', () => {
+  it('renders three buttons in DOM order Accept all, Reject all, Settings; Accept and Reject share one class', () => {
     renderBanner();
     const [accept, reject, settings] = buttons();
     expect(buttons()).toHaveLength(3);
     expect([accept, reject, settings].map((b) => b.textContent)).toEqual(['Accept all', 'Reject all', 'Settings']);
+    // Accept (filled) and Reject (outlined) share size and weight; Settings is a text link.
     expect(reject.className).toBe(accept.className);
-    expect(settings.className).toBe(accept.className);
-    expect(reject.getAttribute('style')).toBe(accept.getAttribute('style'));
-    expect(settings.getAttribute('style')).toBe(accept.getAttribute('style'));
+    expect(reject.getAttribute('style')).not.toBe(accept.getAttribute('style'));
+    expect(settings.className).toContain('underline');
+    expect(settings.getAttribute('style')).toBeNull();
   });
 
   it('uses the Swedish copy', () => {

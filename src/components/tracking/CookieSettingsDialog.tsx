@@ -7,7 +7,7 @@ import { X } from 'lucide-react';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { MEDIA_VENDORS, VENDOR_LABELS, marketingVendorKeys, type TrackerVendor, type VendorKey } from '@/lib/consent';
 import { consentTextHash } from '@/lib/consentLog';
-import { CONSENT_BUTTON_CLASS, CONSENT_BUTTON_STYLE } from './CookieBanner';
+import { CONSENT_ACCEPT_STYLE, CONSENT_BUTTON_CLASS, CONSENT_LINK_CLASS, CONSENT_REJECT_STYLE } from './CookieBanner';
 import { formatLocale } from '@/lib/storeLocales';
 
 // Second layer of the cookie consent (plans/consent-v2/CONTRACT.md §4.3):
@@ -18,8 +18,8 @@ import { formatLocale } from '@/lib/storeLocales';
 // prior decision `initial` is all false; re-opened, they show the current
 // choices. Purely presentational: the manager saves through `onSave`.
 
-// Accept all / Reject all: the shared decision style, a little larger here.
-const DECISION_CLASS = `${CONSENT_BUTTON_CLASS} rounded-lg md:min-w-40 md:px-6`;
+// Accept all / Reject all: equal width on desktop.
+const DECISION_CLASS = `${CONSENT_BUTTON_CLASS} md:min-w-36`;
 
 export type ConsentDialogChoice = { analytics: boolean; marketing: boolean; external_media: boolean };
 export type ConsentDialogAction = 'save' | 'accept_all' | 'reject_all';
@@ -174,7 +174,7 @@ function DialogBody({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-3 md:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 md:items-center md:p-4"
       data-testid="consent-dialog-backdrop"
     >
       <div
@@ -184,24 +184,24 @@ function DialogBody({
         aria-labelledby={titleId}
         aria-describedby={introId}
         data-testid="consent-dialog"
-        className="store-surface store-bd flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border text-start shadow-2xl md:max-h-[85vh] md:max-w-xl"
+        className="store-surface store-bd flex w-full flex-col overflow-hidden border text-start shadow-2xl max-md:h-[100dvh] max-md:border-0 md:max-h-[85vh] md:max-w-lg md:rounded-xl"
       >
-        <div className="store-bd flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4 md:px-7 md:py-5">
-          <h2 id={titleId} ref={titleRef} tabIndex={-1} data-consent-text="" className="text-lg font-semibold outline-none">
+        <div className="store-bd flex shrink-0 items-start justify-between gap-3 border-b px-5 py-4">
+          <h2 id={titleId} ref={titleRef} tabIndex={-1} data-consent-text="" className="text-base font-semibold outline-none">
             {t('dialogTitle')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="store-muted -m-2 rounded-full p-2 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-colors-primary)]"
+            className="store-muted -m-1 rounded-md p-1 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-colors-primary)]"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 md:px-7" style={{ overscrollBehavior: 'contain' }}>
-          <p id={introId} data-consent-text="" className="text-sm leading-relaxed md:text-[15px]">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4" style={{ overscrollBehavior: 'contain' }}>
+          <p id={introId} data-consent-text="" className="store-muted text-sm leading-relaxed">
             {t('dialogIntro')}
           </p>
 
@@ -281,12 +281,10 @@ function DialogBody({
           </div>
         </div>
 
-        {/* Sticky button row; DOM order: Accept all, Reject all, Save.
-            Accept and Reject share one identical style and size, side by
-            side, so refusing is exactly as prominent as accepting (EDPB /
-            IMY). Save is a text link: it only stores the switches above. */}
+        {/* Sticky button row; DOM order: Accept all, Reject all, Save (the
+            same looks as the banner: filled, outlined, text link). */}
         <div
-          className="store-bd grid shrink-0 grid-cols-2 items-stretch gap-x-2 gap-y-1 border-t px-5 pt-4 md:flex md:items-center md:justify-center md:gap-4 md:px-7 md:pb-1"
+          className="store-bd grid shrink-0 grid-cols-2 items-stretch gap-x-2 gap-y-1 border-t px-5 py-3 md:flex md:items-center md:justify-end md:gap-2"
           style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
         >
           <button
@@ -297,7 +295,7 @@ function DialogBody({
               void submit({ analytics: offered.analytics, marketing: offered.marketing, external_media: true }, 'accept_all')
             }
             className={DECISION_CLASS}
-            style={CONSENT_BUTTON_STYLE}
+            style={CONSENT_ACCEPT_STYLE}
           >
             {t('acceptAll')}
           </button>
@@ -307,7 +305,7 @@ function DialogBody({
             data-consent-text=""
             onClick={() => void submit({ analytics: false, marketing: false, external_media: false }, 'reject_all')}
             className={DECISION_CLASS}
-            style={CONSENT_BUTTON_STYLE}
+            style={CONSENT_REJECT_STYLE}
           >
             {t('rejectAll')}
           </button>
@@ -316,7 +314,7 @@ function DialogBody({
             data-consent-action="save"
             data-consent-text=""
             onClick={() => void submit({ analytics, marketing, external_media: external }, 'save')}
-            className="col-span-2 inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold underline underline-offset-4 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-colors-primary)] disabled:cursor-wait"
+            className={`${CONSENT_LINK_CLASS} max-md:col-span-2`}
           >
             {t('save')}
           </button>
@@ -344,9 +342,9 @@ function CategoryRow({ name, description, extra, servicesLabel, vendors, alwaysO
   const nameId = useId();
   const descId = useId();
   return (
-    <li className="store-bd rounded-xl border p-4">
+    <li className="store-bd rounded-lg border p-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 id={nameId} data-consent-text="" className="text-[15px] font-semibold">
+        <h3 id={nameId} data-consent-text="" className="text-sm font-semibold">
           {name}
           {/* The locked state belongs to the category name for screen readers
               (the visible badge below is decorative for them). */}
@@ -356,7 +354,7 @@ function CategoryRow({ name, description, extra, servicesLabel, vendors, alwaysO
           <span
             aria-hidden="true"
             data-testid="consent-always-on"
-            className="store-muted shrink-0 rounded-full border px-3 py-1 text-xs font-medium"
+            className="store-muted shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium"
             style={{ borderColor: 'var(--theme-colors-border)' }}
           >
             {alwaysOnLabel}
@@ -370,7 +368,7 @@ function CategoryRow({ name, description, extra, servicesLabel, vendors, alwaysO
             aria-describedby={descId}
             data-testid={testId}
             onClick={onToggle}
-            className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-colors-primary)]"
+            className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-colors-primary)]"
             style={{
               backgroundColor: checked ? 'var(--theme-colors-primary)' : 'var(--theme-colors-border, #d1d5db)',
               borderColor: checked ? 'var(--theme-colors-primary)' : 'var(--theme-colors-border, #d1d5db)',
@@ -379,12 +377,12 @@ function CategoryRow({ name, description, extra, servicesLabel, vendors, alwaysO
             {/* Knob: logical margin so it slides the right way in RTL. */}
             <span
               aria-hidden="true"
-              className={`block size-6 rounded-full bg-white shadow transition-[margin] ${checked ? 'ms-5' : 'ms-0.5'}`}
+              className={`block size-5 rounded-full bg-white shadow transition-[margin] ${checked ? 'ms-[1.3rem]' : 'ms-0.5'}`}
             />
           </button>
         )}
       </div>
-      <div id={descId} className="store-muted mt-2 space-y-1.5 text-[13px] leading-relaxed">
+      <div id={descId} className="store-muted mt-1.5 space-y-1 text-xs leading-relaxed">
         <p data-consent-text="">{description}</p>
         {extra && <p data-consent-text="">{extra}</p>}
         {servicesLabel && vendors && vendors.length > 0 && (

@@ -49,15 +49,25 @@ export interface CookieBannerProps {
 /** CSS variable carrying the banner height while it is visible. */
 export const CONSENT_INSET_VAR = '--ms-consent-inset';
 
-// Every decision button on both layers shares ONE style: same size, colour
-// and weight, so rejecting is exactly as prominent as accepting (EDPB / IMY).
+// Button looks shared by both layers (Alaa's design, 2026-12-19):
+// - Accept all: filled with the store's primary colour;
+// - Reject all: same size, weight and place in the row, outlined;
+// - the third action (Settings / Save) is a text link.
+// Accept and Reject keep ONE class, so size and weight can never drift apart.
 export const CONSENT_BUTTON_CLASS =
-  'inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 text-sm font-semibold transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-colors-primary)] disabled:cursor-wait';
-export const CONSENT_BUTTON_STYLE: CSSProperties = {
+  'inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-colors-primary)] disabled:cursor-wait';
+export const CONSENT_ACCEPT_STYLE: CSSProperties = {
   backgroundColor: 'var(--theme-colors-primary)',
   borderColor: 'var(--theme-colors-primary)',
   color: 'var(--theme-colors-primaryContrast, #fff)',
 };
+export const CONSENT_REJECT_STYLE: CSSProperties = {
+  backgroundColor: 'var(--theme-colors-surface, #fff)',
+  borderColor: 'var(--theme-colors-text, #111)',
+  color: 'var(--theme-colors-text, #111)',
+};
+export const CONSENT_LINK_CLASS =
+  'inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold underline underline-offset-4 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-colors-primary)] disabled:cursor-wait';
 
 const LINK_CLASS = 'underline underline-offset-2 hover:opacity-80';
 
@@ -208,16 +218,15 @@ export function CookieBanner({
       </div>
       <div className="shrink-0 px-4 pb-4">
         {/* DOM order: Accept all, Reject all, Settings (contract §4.2). */}
-        {/* Mobile: [Accept all][Reject all] then Settings full width; the span
-            lives on the container so the three buttons keep one identical class. */}
-        <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap max-md:[&>*:last-child]:col-span-2">
+        {/* Mobile: [Accept all][Reject all] then the Settings link full width. */}
+        <div className="grid grid-cols-2 items-stretch gap-x-2 gap-y-1 md:flex md:flex-wrap md:items-center md:gap-2 max-md:[&>*:last-child]:col-span-2">
           <button
             type="button"
             data-consent-action="accept_all"
             data-consent-text=""
             onClick={() => void decide(onAcceptAll)}
             className={`${CONSENT_BUTTON_CLASS} md:flex-1`}
-            style={CONSENT_BUTTON_STYLE}
+            style={CONSENT_ACCEPT_STYLE}
           >
             {t('acceptAll')}
           </button>
@@ -227,7 +236,7 @@ export function CookieBanner({
             data-consent-text=""
             onClick={() => void decide(onRejectAll)}
             className={`${CONSENT_BUTTON_CLASS} md:flex-1`}
-            style={CONSENT_BUTTON_STYLE}
+            style={CONSENT_REJECT_STYLE}
           >
             {t('rejectAll')}
           </button>
@@ -236,8 +245,7 @@ export function CookieBanner({
             data-consent-action="settings"
             data-consent-text=""
             onClick={onOpenSettings}
-            className={`${CONSENT_BUTTON_CLASS} md:flex-1`}
-            style={CONSENT_BUTTON_STYLE}
+            className={CONSENT_LINK_CLASS}
           >
             {t('settings')}
           </button>
