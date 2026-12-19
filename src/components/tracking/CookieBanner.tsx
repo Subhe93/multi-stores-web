@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { consentTextHash } from '@/lib/consentLog';
+import { HOLD_CSS, startBannerShield } from './bannerShield';
 
 // First layer of the cookie consent (plans/consent-v2/CONTRACT.md §4.2).
 // Purely presentational: the manager (<StoreTracking>) owns the choice and
 // the storage writes. Non-modal region: no focus trap, no backdrop, never
 // steals focus, ESC does nothing (closing or ignoring it is not consent).
 //
-// Mobile: full-width bottom sheet (at most half the small viewport; only the
+// Mobile: full-width bottom sheet (under half the small viewport; only the
 // text scrolls, the three buttons always stay visible). Desktop (md+):
 // compact card at the bottom start corner. While visible it publishes its
 // height as `--ms-consent-inset` on <html> and pads <body> by it, so fixed
@@ -22,6 +23,9 @@ import { consentTextHash } from '@/lib/consentLog';
 // BELOW full-height overlays (cart drawer z-50, mobile menu and its z-40
 // backdrop, dialogs), so an overlay the visitor opens before deciding is
 // never covered by the banner.
+//
+// Third-party widgets (chat bubbles) use the highest z-index there is and
+// would cover the buttons: bannerShield.ts hides them while the banner shows.
 
 export interface CookieBannerProps {
   offered: { analytics: boolean; marketing: boolean };
@@ -101,6 +105,21 @@ export function CookieBanner({
   const rootRef = useRef<HTMLDivElement>(null);
   // One decision per banner: a double tap while hashing must not save twice.
   const busy = useRef(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  // Scroll chaining is cut only while the text really scrolls: on a text that
+  // fits, `contain` would swallow a swipe that should scroll the page.
+  const [textScrolls, setTextScrolls] = useState(false);
+  const hiddenRef = useRef(hidden);
+  useEffect(() => {
+    hiddenRef.current = hidden;
+  }, [hidden]);
+
+  // Nothing foreign may sit on the buttons (bannerShield.ts).
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    return startBannerShield(el, () => !hiddenRef.current);
+  }, []);
 
   // Publish the banner height so fixed bottom bars sit above it.
   useEffect(() => {
@@ -109,10 +128,13 @@ export function CookieBanner({
     const html = document.documentElement;
     const update = () => {
       html.style.setProperty(CONSENT_INSET_VAR, `${Math.ceil(el.getBoundingClientRect().height)}px`);
+      const scroller = scrollerRef.current;
+      if (scroller) setTextScrolls(scroller.scrollHeight > scroller.clientHeight + 1);
     };
     update();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     observer?.observe(el);
+    if (scrollerRef.current) observer?.observe(scrollerRef.current);
     window.addEventListener('resize', update);
     return () => {
       observer?.disconnect();
@@ -153,13 +175,17 @@ export function CookieBanner({
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
       data-testid="consent-banner"
-      className="store-surface store-bd fixed z-[35] flex flex-col border shadow-[0_-4px_24px_rgba(0,0,0,0.12)] max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[50svh] max-md:rounded-t-xl max-md:border-x-0 max-md:border-b-0 md:bottom-4 md:inset-s-4 md:max-h-[calc(100svh-2rem)] md:w-[calc(100%-2rem)] md:max-w-[34rem] md:rounded-xl"
+      className="store-surface store-bd fixed z-[35] flex flex-col border shadow-[0_-4px_24px_rgba(0,0,0,0.12)] max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[45svh] max-md:rounded-t-xl max-md:border-x-0 max-md:border-b-0 md:bottom-4 md:inset-s-4 md:max-h-[calc(100svh-2rem)] md:w-[calc(100%-2rem)] md:max-w-[34rem] md:rounded-xl"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)', visibility: hidden ? 'hidden' : undefined }}
     >
       {/* Page content (incl. the checkout pay button) can scroll clear of the banner. */}
-      <style>{`body{padding-bottom:var(${CONSENT_INSET_VAR},0px)}`}</style>
+      <style>{`body{padding-bottom:var(${CONSENT_INSET_VAR},0px)}${HOLD_CSS}`}</style>
       {/* Only the text scrolls; the three choices below always stay visible. */}
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-4 pb-3 text-start" style={{ overscrollBehavior: 'contain' }}>
+      <div
+        ref={scrollerRef}
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-4 pb-3 text-start"
+        style={{ overscrollBehavior: textScrolls ? 'contain' : undefined }}
+      >
         <h2 id={titleId} data-consent-text="" className="text-sm font-semibold">
           {t('title')}
         </h2>

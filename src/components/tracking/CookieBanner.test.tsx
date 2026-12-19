@@ -154,7 +154,7 @@ describe('CookieBanner', () => {
     const { unmount, container } = renderBanner();
     const html = document.documentElement;
     expect(html.style.getPropertyValue(CONSENT_INSET_VAR)).toBe('120px');
-    expect(container.querySelector('style')?.textContent).toBe('body{padding-bottom:var(--ms-consent-inset,0px)}');
+    expect(container.querySelector('style')?.textContent).toContain('body{padding-bottom:var(--ms-consent-inset,0px)}');
     height = 180.4;
     act(() => observers.forEach((cb) => cb()));
     expect(html.style.getPropertyValue(CONSENT_INSET_VAR)).toBe('181px');
@@ -183,7 +183,7 @@ describe('CookieBanner', () => {
     const cls = screen.getByTestId('consent-banner').className;
     expect(cls).toContain('max-md:inset-x-0');
     // Small-viewport unit: the sheet never grows under Safari's toolbar.
-    expect(cls).toContain('max-md:max-h-[50svh]');
+    expect(cls).toContain('max-md:max-h-[45svh]');
     expect(cls).toContain('md:inset-s-4');
     expect(cls).toContain('md:max-w-[34rem]');
     expect(cls).not.toMatch(/\b(left|right)-/);

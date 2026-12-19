@@ -17,6 +17,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useOwnerCodeAllowed } from '@/lib/ownerCodeGate';
+import { EMBED_ROOT_ATTR } from '@/components/tracking/bannerShield';
 import { Code2 } from 'lucide-react';
 import type { SectionRenderProps } from '../../types';
 import { numberOr } from '../../elementStyles';
@@ -156,7 +157,8 @@ function InlineEmbed({ html, css, js, minHeight, bare }: EmbedProps) {
   return (
     <section className={bare ? undefined : 'py-6'} style={{ minHeight: minHeight || undefined }}>
       {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
-      <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />
+      {/* Marked as owner code so the consent banner can tell it from the storefront. */}
+      <div ref={ref} {...{ [EMBED_ROOT_ATTR]: '' }} dangerouslySetInnerHTML={{ __html: html }} />
     </section>
   );
 }
