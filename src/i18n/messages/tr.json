@@ -450,6 +450,7 @@
     "taxIncludedGeneric": "KDV dahil",
     "taxDetails": "Ayrıntılar",
     "pricesUpdatedForMarket": "Sepetiniz diğer mağazadan aktarıldı. Fiyatlar artık {currency} olarak gösteriliyor.",
+    "addedFromExternal": "Seçiminiz sepete eklendi.",
     "linesDroppedForMarket": "{count, plural, one {# ürün bu pazara aktarılamadı.} other {# ürün bu pazara aktarılamadı.}}",
     "linesNotMoved": "{count, plural, one {# ürün, kişiselleştirmesi artık geçerli olmadığı için hesabınıza aktarılamadı.} other {# ürün, kişiselleştirmeleri artık geçerli olmadığı için hesabınıza aktarılamadı.}}",
     "linesNotMovedStock": "{count, plural, one {# ürün, stok yetersiz olduğu için hesabınıza aktarılamadı.} other {# ürün, stok yetersiz olduğu için hesabınıza aktarılamadı.}}",

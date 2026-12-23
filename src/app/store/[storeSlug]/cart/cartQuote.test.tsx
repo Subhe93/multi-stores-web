@@ -87,6 +87,34 @@ function setCart(over: Record<string, unknown> = {}) {
   };
 }
 
+describe('cart page hand-off notice', () => {
+  beforeEach(() => {
+    api.mockReset();
+    api.mockResolvedValue(quote());
+    localStorage.clear();
+    h.token = null;
+    h.isCompany = false;
+    h.tax = null;
+    h.primaryLocale = undefined;
+    h.market = { key: 'se', countries: ['SE'], currency: 'SEK' };
+    resetSavedCountryCache();
+  });
+
+  it('external hand-off shows the neutral notice, not the market-switch one', () => {
+    setCart({ pricesUpdated: true, handoffExternal: true });
+    render(<StoreCartPage />);
+    expect(screen.getByText('cart.addedFromExternal')).toBeInTheDocument();
+    expect(screen.queryByText(/cart\.pricesUpdatedForMarket/)).toBeNull();
+  });
+
+  it('without the external marker the market-switch notice is unchanged', () => {
+    setCart({ pricesUpdated: true, handoffExternal: false });
+    render(<StoreCartPage />);
+    expect(screen.getByText(/cart\.pricesUpdatedForMarket/)).toBeInTheDocument();
+    expect(screen.queryByText('cart.addedFromExternal')).toBeNull();
+  });
+});
+
 describe('cart page real shipping', () => {
   beforeEach(() => {
     api.mockReset();

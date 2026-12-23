@@ -3,6 +3,8 @@ import {
   CART_HANDOFF_MAX_BYTES,
   appendHandoffParam,
   decodeGuestCart,
+  isExternalHandoffSource,
+  CART_HANDOFF_SOURCE_PARAM,
   encodeGuestCart,
   sanitizeHandoffLine,
 } from './cartHandoff';
@@ -89,5 +91,15 @@ describe('appendHandoffParam', () => {
     expect(appendHandoffParam('https://x.test/p?sort=1', 'abc', 2)).toBe('https://x.test/p?sort=1&c=abc&cd=2');
     expect(appendHandoffParam('https://x.test/p', null, 3)).toBe('https://x.test/p?cd=3');
     expect(appendHandoffParam('https://x.test/p', null)).toBe('https://x.test/p');
+  });
+});
+
+describe('isExternalHandoffSource', () => {
+  it('recognises only the exact value ext', () => {
+    expect(CART_HANDOFF_SOURCE_PARAM).toBe('cs');
+    expect(isExternalHandoffSource('ext')).toBe(true);
+    for (const v of ['EXT', ' ext', 'ext ', 'external', '', 'true', null, undefined]) {
+      expect(isExternalHandoffSource(v)).toBe(false);
+    }
   });
 });

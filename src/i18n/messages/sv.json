@@ -450,6 +450,7 @@
     "taxIncludedGeneric": "Inkl. moms",
     "taxDetails": "Detaljer",
     "pricesUpdatedForMarket": "Din varukorg har flyttats från den andra butiken. Priserna visas nu i {currency}.",
+    "addedFromExternal": "Ditt val har lagts i varukorgen.",
     "linesDroppedForMarket": "{count, plural, one {# vara kunde inte flyttas till den här marknaden.} other {# varor kunde inte flyttas till den här marknaden.}}",
     "linesNotMoved": "{count, plural, one {# vara kunde inte flyttas till ditt konto eftersom dess personalisering inte längre är giltig.} other {# varor kunde inte flyttas till ditt konto eftersom deras personalisering inte längre är giltig.}}",
     "linesNotMovedStock": "{count, plural, one {# vara kunde inte flyttas till ditt konto eftersom lagret inte räcker.} other {# varor kunde inte flyttas till ditt konto eftersom lagret inte räcker.}}",

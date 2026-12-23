@@ -12,7 +12,14 @@ import {
   createElement,
 } from 'react';
 import { api } from '@/lib/api';
-import { CART_HANDOFF_DROPPED_PARAM, CART_HANDOFF_PARAM, decodeGuestCart, type HandoffLine } from '@/lib/cartHandoff';
+import {
+  CART_HANDOFF_DROPPED_PARAM,
+  CART_HANDOFF_PARAM,
+  CART_HANDOFF_SOURCE_PARAM,
+  decodeGuestCart,
+  isExternalHandoffSource,
+  type HandoffLine,
+} from '@/lib/cartHandoff';
 import {
   normalizeB2bNetTotals,
   normalizeTaxLines,
@@ -333,6 +340,9 @@ interface CartContextValue extends CartState {
   netItems: number | null;
   /** True after a cross-market hand-off re-priced the lines (markets app). */
   pricesUpdated: boolean;
+  /** True when the landed lines came from an external site (`cs=ext`): the
+   *  UI shows a neutral notice instead of the market-switch one. */
+  handoffExternal: boolean;
   /** Lines a cross-market hand-off had to drop (not purchasable here). */
   handoffDropped: number;
   /** Guest lines that could not be moved to the account cart on login
@@ -765,6 +775,8 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
   // Set after a cross-market hand-off (`?c=`, M1-DESIGN D10) re-priced the
   // lines, so the cart UI can show "prices updated for this market".
   const [pricesUpdated, setPricesUpdated] = useState(false);
+  // The hand-off came from an external site (`cs=ext`), not a market switch.
+  const [handoffExternal, setHandoffExternal] = useState(false);
   // Lines the hand-off could not carry over (rejected by the quote).
   const [handoffDropped, setHandoffDropped] = useState(0);
   // Guest lines rejected when moved to the server cart on login.
@@ -772,6 +784,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
   const [migrationDropError, setMigrationDropError] = useState<unknown>(null);
   const dismissPricesNotice = useCallback(() => {
     setPricesUpdated(false);
+    setHandoffExternal(false);
     setHandoffDropped(0);
     setMigrationDropped(0);
     setMigrationDropError(null);
@@ -941,10 +954,12 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     if (!marketKey || !authReady || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     const param = url.searchParams.get(CART_HANDOFF_PARAM);
+    const external = isExternalHandoffSource(url.searchParams.get(CART_HANDOFF_SOURCE_PARAM));
     const senderDropped = Math.max(0, Number.parseInt(url.searchParams.get(CART_HANDOFF_DROPPED_PARAM) || '0', 10) || 0);
     if (!param && senderDropped === 0) return;
     url.searchParams.delete(CART_HANDOFF_PARAM);
     url.searchParams.delete(CART_HANDOFF_DROPPED_PARAM);
+    url.searchParams.delete(CART_HANDOFF_SOURCE_PARAM);
     window.history.replaceState(window.history.state, '', url.toString());
 
     // Lines the sender could not fit into the 4 KB cap (L9).
@@ -952,6 +967,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     const lines = decodeGuestCart(param);
     if (lines.length === 0) return;
     if (isAuthenticated) {
+      setHandoffExternal(external);
       setPricesUpdated(true);
       return;
     }
@@ -1056,6 +1072,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
           // Same line = same product, variant, bundle and personalization.
           return mergeHandoffLines(prev, incoming);
         });
+        setHandoffExternal(external);
         setPricesUpdated(true);
       }
       if (dropped > 0) setHandoffDropped((n) => n + dropped);
@@ -1388,6 +1405,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     commitCoupon(null);
     setServerTax(null);
     setPricesUpdated(false);
+    setHandoffExternal(false);
     setHandoffDropped(0);
     setMigrationDropped(0);
     setMigrationDropError(null);
@@ -1957,6 +1975,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     b2bNet,
     netItems,
     pricesUpdated,
+    handoffExternal,
     handoffDropped,
     migrationDropped,
     migrationDropError,

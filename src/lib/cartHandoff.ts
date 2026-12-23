@@ -12,6 +12,14 @@ import type { CartItem } from '@/hooks/useCart';
 export const CART_HANDOFF_PARAM = 'c';
 /** Query parameter carrying how many lines the sender had to drop (L9). */
 export const CART_HANDOFF_DROPPED_PARAM = 'cd';
+/**
+ * Optional source marker. Only the exact value `ext` (an external site such as
+ * qshot.com linking to the cart) is recognised; anything else is ignored and
+ * the lines are treated as a market-switch hand-off.
+ */
+export const CART_HANDOFF_SOURCE_PARAM = 'cs';
+/** The only recognised value of `cs`. */
+export const CART_HANDOFF_SOURCE_EXTERNAL = 'ext';
 /** Upper bound of the encoded payload (L9). */
 export const CART_HANDOFF_MAX_BYTES = 4096;
 
@@ -160,6 +168,11 @@ export function sanitizeHandoffLine(raw: unknown): HandoffLine | null {
   const f = sanitizeCustomFields(r.f);
   if (f) line.f = f;
   return line;
+}
+
+/** True only for the exact `cs=ext` marker. */
+export function isExternalHandoffSource(value: string | null | undefined): boolean {
+  return value === CART_HANDOFF_SOURCE_EXTERNAL;
 }
 
 /** Decode a `?c=` value; malformed input yields `[]`, malformed lines are dropped. */

@@ -450,6 +450,7 @@
     "taxIncludedGeneric": "Bi bacê ve",
     "taxDetails": "Hûrgulî",
     "pricesUpdatedForMarket": "Selika te ji firoşgeha din hat veguhestin. Biha niha bi {currency} têne nîşandan.",
+    "addedFromExternal": "Hilbijartina te li selikê hat zêdekirin.",
     "linesDroppedForMarket": "{count, plural, one {# berhem nehat veguhastin bo vê bazarê.} other {# berhem nehatin veguhastin bo vê bazarê.}}",
     "linesNotMoved": "{count, plural, one {# berhem nehat veguhastin bo hesabê we, ji ber ku kesanekirina wê êdî ne derbasdar e.} other {# berhem nehatin veguhastin bo hesabê we, ji ber ku kesanekirina wan êdî ne derbasdar e.}}",
     "linesNotMovedStock": "{count, plural, one {# berhem nehat veguhastin bo hesabê we, ji ber ku stok têr nake.} other {# berhem nehatin veguhastin bo hesabê we, ji ber ku stok têr nake.}}",

@@ -42,7 +42,7 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
   const {
     items, itemCount, subtotal, total, coupon, discount, currency,
     taxLines, taxPricingMode, taxEstimated, totalWithTax, b2bNet, netItems,
-    updateQuantity, removeItem, pricesUpdated, handoffDropped, migrationDropped, migrationDropError, dismissPricesNotice,
+    updateQuantity, removeItem, pricesUpdated, handoffExternal, handoffDropped, migrationDropped, migrationDropError, dismissPricesNotice,
     hasUnavailableItems, hasIncompleteItems,
   } = useCart();
   // Reason of the first line that could not be moved (coded API error).
@@ -156,7 +156,7 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
               {(pricesUpdated || handoffDropped > 0 || migrationDropped > 0) && (
                 <div role="status" className="mx-6 mb-2 px-3 py-2 rounded-md bg-amber-50 text-amber-800 text-xs flex items-start gap-2">
                   <span className="flex-1">
-                    {pricesUpdated && <span className="block">{t('cart.pricesUpdatedForMarket', { currency: currency || '' })}</span>}
+                    {pricesUpdated && <span className="block">{handoffExternal ? t('cart.addedFromExternal') : t('cart.pricesUpdatedForMarket', { currency: currency || '' })}</span>}
                     {handoffDropped > 0 && <span className="block">{t('cart.linesDroppedForMarket', { count: handoffDropped })}</span>}
                     {migrationDropped > 0 && <span className="block">{[t(migrationDropMessageKey(migrationDropError), { count: migrationDropped }), codedError(migrationDropError)].filter(Boolean).join(' ')}</span>}
                   </span>

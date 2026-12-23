@@ -27,9 +27,9 @@ function Probe() {
 const F_LOGO = 'f-logo';
 const F_NAME = 'f-name';
 
-function land(lines: CartItem[]) {
+function land(lines: CartItem[], extra = '') {
   const { param } = encodeGuestCart(lines);
-  window.history.replaceState(null, '', `/cart?c=${param}`);
+  window.history.replaceState(null, '', `/cart?c=${param}${extra}`);
   render(
     <CheckoutSettingsProvider value={null}>
       <CartProvider token={null} storeId="s1" marketKey="se" locale="en">
@@ -190,5 +190,32 @@ describe('useCart hand-off with incomplete personalization', () => {
       customFieldDisplay: [{ id: F_NAME, label: 'Name', value: 'ACME' }],
     });
     expect(probe.cart!.hasIncompleteItems).toBe(false);
+  });
+
+  it('cs=ext marks the landing as external and is stripped from the URL', async () => {
+    api.mockResolvedValue({ currency: 'SEK', items: [{ unit_price: 249 }] });
+    land([line()], '&cs=ext');
+    await waitFor(() => expect(probe.cart?.items).toHaveLength(1));
+    expect(probe.cart!.pricesUpdated).toBe(true);
+    expect(probe.cart!.handoffExternal).toBe(true);
+    expect(window.location.search).toBe('');
+  });
+
+  it.each(['', '&cs=other', '&cs=EXT', '&cs='])('without an exact cs=ext (%s) the market-switch notice stays', async (extra) => {
+    api.mockResolvedValue({ currency: 'EUR', items: [{ unit_price: 20 }] });
+    land([line()], extra);
+    await waitFor(() => expect(probe.cart?.items).toHaveLength(1));
+    expect(probe.cart!.pricesUpdated).toBe(true);
+    expect(probe.cart!.handoffExternal).toBe(false);
+    expect(window.location.search).toBe('');
+  });
+
+  it('dismissing the notice clears the external flag', async () => {
+    api.mockResolvedValue({ currency: 'SEK', items: [{ unit_price: 249 }] });
+    land([line()], '&cs=ext');
+    await waitFor(() => expect(probe.cart?.handoffExternal).toBe(true));
+    act(() => probe.cart!.dismissPricesNotice());
+    await waitFor(() => expect(probe.cart?.handoffExternal).toBe(false));
+    expect(probe.cart!.pricesUpdated).toBe(false);
   });
 });
