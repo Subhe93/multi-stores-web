@@ -54,6 +54,17 @@ export interface CheckoutSettings {
   /** Terms / returns / privacy line at the checkout pay button: present only
    *  as true; absent = no line. Independent of the external site. */
   checkout_legal_links?: true;
+  /** Mandatory terms-acceptance checkbox at the pay button (M190): present
+   *  only as true, and only next to valid links and a version. Absent = off. */
+  terms_checkbox?: true;
+  /** Purchase terms: an absolute https URL or a store-relative path. */
+  terms_url?: string;
+  /** Privacy policy: same rule. */
+  privacy_url?: string;
+  /** Returns policy (optional): same rule. */
+  refund_url?: string;
+  /** Version label of the terms, bumped by the store owner. */
+  terms_version?: string;
 }
 
 export const DEFAULT_CHECKOUT_SETTINGS: Readonly<CheckoutSettings> = Object.freeze({
@@ -67,6 +78,44 @@ export const DEFAULT_CHECKOUT_SETTINGS: Readonly<CheckoutSettings> = Object.free
 const COUPON_PARAM_RE = /^[A-Za-z0-9_-]+$/;
 // Coupon codes are short identifiers; anything longer is noise from the URL.
 const MAX_COUPON_CODE_LENGTH = 64;
+
+const TERMS_RELATIVE_RE = /^\/(?!\/)[A-Za-z0-9/_.~-]{1,199}$/;
+const TERMS_LINK_MAX = 500;
+const TERMS_VERSION_MAX = 40;
+
+/**
+ * A terms / privacy / returns link as the API stores it: an absolute
+ * `https://` URL without credentials, or a store-relative path. Anything
+ * else is null (mirror of the API's `parseTermsLink`).
+ */
+export function parseTermsLink(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const link = value.trim();
+  if (!link || link.length > TERMS_LINK_MAX || /\s/.test(link)) return null;
+  if (link.startsWith('/')) return TERMS_RELATIVE_RE.test(link) ? link : null;
+  if (!/^https:\/\//i.test(link)) return null;
+  try {
+    const url = new URL(link);
+    return url.protocol === 'https:' && !url.username && !url.password && url.hostname ? link : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseTermsVersion(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const version = value.trim();
+  if (!version || version.length > TERMS_VERSION_MAX || /[\u0000-\u001f\u007f]/.test(version)) return null;
+  return version;
+}
+
+/**
+ * The href of a terms link: an absolute URL as it is, a store-relative path
+ * through the storefront's locale / market path builder.
+ */
+export function resolveTermsLink(url: string, lp: (path: string) => string): string {
+  return url.startsWith('/') ? lp(url) : url;
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -103,6 +152,22 @@ export function normalizeCheckoutSettings(raw: unknown): CheckoutSettings {
   if (raw.show_shipping_early === true) out.show_shipping_early = true;
   // Legal links line at the pay button: only when literally true, same reason.
   if (raw.checkout_legal_links === true) out.checkout_legal_links = true;
+  // Terms-acceptance checkbox (M190): on only when literally true AND both
+  // links and the version are valid, the same rule as the API's read, so the
+  // two sides always agree on whether an order needs the acceptance.
+  if (raw.terms_checkbox === true) {
+    const termsUrl = parseTermsLink(raw.terms_url);
+    const privacyUrl = parseTermsLink(raw.privacy_url);
+    const version = parseTermsVersion(raw.terms_version);
+    if (termsUrl && privacyUrl && version) {
+      out.terms_checkbox = true;
+      out.terms_url = termsUrl;
+      out.privacy_url = privacyUrl;
+      out.terms_version = version;
+      const refundUrl = parseTermsLink(raw.refund_url);
+      if (refundUrl) out.refund_url = refundUrl;
+    }
+  }
   // Checkout heading logo and note: only when set, so every other store
   // keeps the exact previous shape (and today's Klarna heading).
   if (raw.checkout_badge === 'swish' || raw.checkout_badge === 'none') out.checkout_badge = raw.checkout_badge;

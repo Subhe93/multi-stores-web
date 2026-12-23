@@ -118,6 +118,9 @@ export interface CartQuoteRequest {
   couponCode: string | null;
   locale: string;
   isCompany: boolean;
+  /** QShot hand-off: a guest line still lacks required personalization;
+   *  the quote prices it instead of failing. Absent / false = not sent. */
+  allowIncompletePersonalization?: boolean;
 }
 
 /** Body of POST /orders/quote, built exactly like the checkout summary's quote. */
@@ -131,6 +134,8 @@ export function buildCartQuoteBody(req: CartQuoteRequest): Record<string, unknow
     locale: req.locale,
     // b2b app: the company quote carries the `b2b` net block (same money).
     ...(req.isCompany ? { buyer_type: 'COMPANY' } : {}),
+    // Only for a cart that holds such a line (other carts: same body as before).
+    ...(req.allowIncompletePersonalization ? { allow_incomplete_personalization: true } : {}),
   };
 }
 

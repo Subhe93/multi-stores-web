@@ -38,6 +38,8 @@ export interface CartItemData {
   unavailableInMarket?: boolean;
   /** Personalization app: the server could not validate the line any more. */
   personalizationInvalid?: boolean;
+  /** QShot hand-off: required values are missing (completed on the cart page). */
+  personalizationIncomplete?: boolean;
   /** Designer app (M4.2): the line's design (passed by the drawer from the cart line). */
   design?: CartLineDesign;
 }
@@ -247,6 +249,9 @@ export function CartItem({ item, onUpdateQuantity, onRemove, locale = 'en', maxQ
 
         {item.personalizationInvalid && !designInvalid && (
           <p className="text-xs text-red-600">{t('personalization.invalidLine')}</p>
+        )}
+        {item.personalizationIncomplete && (
+          <p className="text-xs font-medium text-amber-700" data-testid="cart-line-incomplete">{t('cart.completeLine.missing')}</p>
         )}
 
 

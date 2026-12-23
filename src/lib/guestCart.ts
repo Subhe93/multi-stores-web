@@ -11,7 +11,13 @@
 import { lineKey, normalizeFieldValues } from '@multi-stores/core/personalization/rules';
 import { isKnownRate } from '@/lib/b2bPrice';
 import { lineRequiresShipping } from '@/lib/requiresShipping';
-import type { CartItem, CartItemMetadata, DesignLinePatch, DesignLineReplacement } from '@/hooks/useCart';
+import type {
+  CartCustomFieldDisplay,
+  CartItem,
+  CartItemMetadata,
+  DesignLinePatch,
+  DesignLineReplacement,
+} from '@/hooks/useCart';
 
 // ── Guest cart storage (localStorage) ────────────────────────────────────
 
@@ -249,10 +255,73 @@ export function mergeHandoffLines(prev: CartItem[], incoming: CartItem[]): CartI
     // The incoming cart is the one the buyer was just using on the other
     // market; an older line of this host is replaced, not added to (adding
     // doubled the quantity when the same item sat in both carts).
-    if (idx >= 0) next[idx] = { ...next[idx]!, quantity: item.quantity, price: item.price };
+    if (idx >= 0) {
+      next[idx] = {
+        ...next[idx]!,
+        quantity: item.quantity,
+        price: item.price,
+        // QShot hand-off: the incoming line's missing-values flag wins.
+        ...(item.personalizationIncomplete
+          ? { personalizationIncomplete: true as const, missingFieldIds: item.missingFieldIds ?? [] }
+          : {}),
+      };
+    }
     else next.push(item);
   }
   return next;
+}
+
+/** What completing a hand-off line's personalization in the cart sets. */
+export interface LineFieldsPatch {
+  /** The line's full values after completion (normalized when stored). */
+  customFields: Record<string, unknown>;
+  display?: CartCustomFieldDisplay[];
+  /** Server unit price of the completed line (quote); kept when absent. */
+  price?: number;
+  currency?: string;
+  taxRateBp?: number;
+  /** Required fields still missing (normally none: the cart saves complete lines). */
+  missingFieldIds?: string[];
+}
+
+/**
+ * A guest line after the buyer completed its personalization in the cart
+ * (QShot hand-off): new values, display and price; the incomplete flag is
+ * kept only while required fields are still missing. When the completed
+ * line now equals another line (same product, variant, bundle and values),
+ * the two merge into one (quantities add up). Returns `prev` itself when no
+ * line has `lineId`.
+ */
+export function patchGuestLineFields(prev: CartItem[], lineId: string, patch: LineFieldsPatch): CartItem[] {
+  const idx = prev.findIndex((i) => i.id === lineId);
+  if (idx < 0) return prev;
+  const old = prev[idx]!;
+  const rest: CartItem = { ...old };
+  delete rest.personalizationIncomplete;
+  delete rest.missingFieldIds;
+  const missing = patch.missingFieldIds ?? [];
+  const next: CartItem = {
+    ...rest,
+    customFields: storedGuestFields(patch.customFields),
+    ...(patch.display !== undefined ? { customFieldDisplay: patch.display } : {}),
+    ...(typeof patch.price === 'number' ? { price: patch.price } : {}),
+    ...(patch.currency ? { currency: patch.currency } : {}),
+    ...(isKnownRate(patch.taxRateBp) ? { taxRateBp: patch.taxRateBp } : {}),
+    ...(missing.length > 0 ? { personalizationIncomplete: true as const, missingFieldIds: missing } : {}),
+  };
+  const twin = next.personalizationIncomplete
+    ? -1
+    : prev.findIndex((i, j) => j !== idx && !i.personalizationIncomplete && isSameGuestLine(i, next));
+  if (twin < 0) return prev.map((item, j) => (j === idx ? next : item));
+  // Merge into the identical line (it keeps its id and place).
+  return prev
+    .map((item, j) => (j === twin ? { ...item, quantity: item.quantity + next.quantity } : item))
+    .filter((_, j) => j !== idx);
+}
+
+/** True when the cart holds a line that still lacks required personalization (QShot hand-off). */
+export function hasIncompleteLines(items: readonly Pick<CartItem, 'personalizationIncomplete'>[]): boolean {
+  return items.some((i) => i.personalizationIncomplete === true);
 }
 
 /** Body of `POST /cart/items` for a guest line moved to the server cart on login. */

@@ -465,7 +465,22 @@
     "productFallback": "Ürün",
     "bundleFallback": "Paket",
     "onlyLeft": "{count, plural, =0 {Stokta yok} other {Yalnızca # adet kaldı}}",
-    "maxPerOrder": "Sipariş başına en fazla {max}"
+    "maxPerOrder": "Sipariş başına en fazla {max}",
+    "completeLine": {
+      "title": "Ürününüzü tamamlayın",
+      "intro": "Bu ürün için ödeme öncesinde birkaç bilgi daha gerekiyor.",
+      "optional": "isteğe bağlı",
+      "save": "Bilgileri kaydet",
+      "saving": "Kaydediliyor…",
+      "saveFailed": "Bilgileriniz kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadFailed": "Bu ürünün alanları yüklenemedi.",
+      "retry": "Tekrar dene",
+      "onProductPage": "Bu ürünü ürün sayfasında tamamlayın",
+      "missing": "Eksik bilgi – sepette tamamlayın",
+      "checkoutBlocked": "Ödemeye geçmek için {products} bilgilerini tamamlayın.",
+      "checkoutBlockedGeneric": "Ödemeye geçmek için ürünlerinizin eksik bilgilerini tamamlayın.",
+      "openCart": "Sepete git"
+    }
   },
   "checkout": {
     "returnToStore": "Mağazaya dön",
@@ -593,7 +608,8 @@
       "unavailable": "Sepetinizdeki bir veya daha fazla ürün artık mevcut değil. Lütfen sepetinizi güncelleyip tekrar deneyin.",
       "maxPerOrder": "Sepetinizde bir üründen bir siparişin izin verdiğinden fazla var. Lütfen sepetinizdeki miktarı azaltıp tekrar deneyin.",
       "invalidParticipant": "Bir katılımcının kişisel kimlik numarası geçerli değil. Lütfen sepetinizdeki katılımcı bilgilerini kontrol edip tekrar deneyin.",
-      "paymentMethodUnavailable": "Bu ödeme yöntemi artık burada kullanılamıyor. Lütfen başka bir yöntem seçin."
+      "paymentMethodUnavailable": "Bu ödeme yöntemi artık burada kullanılamıyor. Lütfen başka bir yöntem seçin.",
+      "termsNotAccepted": "Satın alma koşulları kabul edilmedi. Lütfen ödeme penceresindeki kutuyu işaretleyip tekrar deneyin."
     },
     "personalizationInvalid": "Ödemeye geçmeden önce {products} için kişiselleştirmenin güncellenmesi gerekiyor.",
     "personalizationInvalidGeneric": "Ödemeye geçmeden önce sepetinizdeki bir ürünün kişiselleştirmesinin güncellenmesi gerekiyor.",
@@ -626,7 +642,15 @@
     "legalTerms": "satış koşulları",
     "legalReturns": "iade politikası",
     "legalPrivacy": "gizlilik politikası",
-    "personalisedNotice": "Kişiselleştirilmiş ürünler sipariş üzerine üretilir. İade politikası nelerin iade edilebileceğini açıklar."
+    "personalisedNotice": "Kişiselleştirilmiş ürünler sipariş üzerine üretilir. İade politikası nelerin iade edilebileceğini açıklar.",
+    "termsCheckboxRequired": "Devam etmek için lütfen satın alma koşullarını kabul edin.",
+    "termsReturnsLink": "İade politikası",
+    "termsAcceptedLine": "{date} tarihinde satın alma koşullarını (sürüm {version}) kabul ettiniz.",
+    "termsLinkTerms": "Satın alma koşulları",
+    "termsLinkPrivacy": "Gizlilik politikası",
+    "termsOrderNotAccepted": "Bu sipariş satın alma koşulları kabul edilmeden oluşturuldu. Lütfen sepetinize dönüp yeniden sipariş verin.",
+    "personalizationIncomplete": "Ödemeye geçmeden önce {products} kişiselleştirmesini sepette tamamlayın.",
+    "personalizationIncompleteGeneric": "Ödemeye geçmeden önce ürünlerinizin kişiselleştirmesini sepette tamamlayın."
   },
   "auth": {
     "passwordPlaceholder": "Şifrenizi girin",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "Siparişiniz bu kupon için minimum tutara ulaşmıyor",
     "PROMOTION_COUPON_MIN_QUANTITY": "Siparişinizde bu kupon için yeterli ürün yok",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "Bu ödeme yöntemi ülkeniz için kullanılamıyor. Lütfen başka bir yöntem seçin.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "Bu siparişi vermek için satın alma koşullarını kabul etmelisiniz.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "Klarna bu para biriminde henüz ödeme alamıyor. Lütfen başka bir ödeme yöntemi seçin.",
     "REVIEW_NOT_PURCHASED": "Yalnızca bu ürünü satın alan müşteriler yorum yazabilir.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Bu sipariş için yorum yazılamaz (ödenmemiş, iptal edilmiş veya iade edilmiş).",

@@ -99,3 +99,34 @@ describe('CheckoutLegalLine', () => {
     expect(renderLine({ items }).textContent!.includes(en.checkout.personalisedNotice)).toBe(shown);
   });
 });
+
+// Terms-acceptance checkbox (M190): the checkbox replaces the plain line.
+describe('CheckoutLegalLine with the terms checkbox', () => {
+  const TERMS = {
+    terms_checkbox: true,
+    terms_url: 'https://mollstrands.se/kopvillkor',
+    privacy_url: '/legal/privacy',
+    terms_version: '1',
+  };
+
+  it('is hidden when the checkbox is on (no duplicate of the terms)', () => {
+    const root = renderLine({ raw: { checkout_legal_links: true, ...TERMS } });
+    expect(root).toBeEmptyDOMElement();
+  });
+
+  it('keeps only the made-to-order sentence for a personalised line', () => {
+    const root = renderLine({ raw: { checkout_legal_links: true, ...TERMS }, items: [{ customFields: { name: 'Sara' } }] });
+    expect(screen.queryByTestId('checkout-legal')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(root.textContent).toBe(en.checkout.personalisedNotice);
+  });
+
+  it('nothing at all without the legal-links setting', () => {
+    expect(renderLine({ raw: TERMS, items: [{ customFields: { name: 'Sara' } }] })).toBeEmptyDOMElement();
+  });
+
+  it('an incomplete checkbox setting is off: the plain line stays', () => {
+    renderLine({ raw: { checkout_legal_links: true, ...TERMS, terms_version: '' } });
+    expect(screen.getByTestId('checkout-legal')).toBeInTheDocument();
+  });
+});

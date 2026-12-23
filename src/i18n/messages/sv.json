@@ -465,7 +465,22 @@
     "productFallback": "Produkt",
     "bundleFallback": "Paket",
     "onlyLeft": "{count, plural, =0 {Slut i lager} other {Endast # kvar}}",
-    "maxPerOrder": "Max {max} per beställning"
+    "maxPerOrder": "Max {max} per beställning",
+    "completeLine": {
+      "title": "Komplettera din artikel",
+      "intro": "Den här artikeln behöver några uppgifter till innan du kan gå till kassan.",
+      "optional": "valfritt",
+      "save": "Spara uppgifter",
+      "saving": "Sparar…",
+      "saveFailed": "Dina uppgifter kunde inte sparas. Försök igen.",
+      "loadFailed": "Fälten för den här artikeln kunde inte laddas.",
+      "retry": "Försök igen",
+      "onProductPage": "Komplettera artikeln på produktsidan",
+      "missing": "Uppgifter saknas – komplettera i varukorgen",
+      "checkoutBlocked": "Komplettera uppgifterna för {products} för att gå till kassan.",
+      "checkoutBlockedGeneric": "Komplettera de uppgifter som saknas för dina artiklar för att gå till kassan.",
+      "openCart": "Till varukorgen"
+    }
   },
   "checkout": {
     "returnToStore": "Tillbaka till butiken",
@@ -593,7 +608,8 @@
       "unavailable": "En eller flera varor i din varukorg är inte längre tillgängliga. Uppdatera din varukorg och försök igen.",
       "maxPerOrder": "Din varukorg innehåller fler av en produkt än en beställning tillåter. Minska antalet i varukorgen och försök igen.",
       "invalidParticipant": "Ett personnummer för en deltagare är inte giltigt. Kontrollera deltagaruppgifterna i varukorgen och försök igen.",
-      "paymentMethodUnavailable": "Det här betalsättet är inte längre tillgängligt här. Välj ett annat."
+      "paymentMethodUnavailable": "Det här betalsättet är inte längre tillgängligt här. Välj ett annat.",
+      "termsNotAccepted": "Köpvillkoren godkändes inte. Kryssa i rutan i betalfönstret och försök igen."
     },
     "personalizationInvalid": "Personaliseringen av {products} måste uppdateras innan du kan gå till kassan.",
     "personalizationInvalidGeneric": "Personaliseringen av en artikel i din varukorg måste uppdateras innan du kan gå till kassan.",
@@ -626,7 +642,15 @@
     "legalTerms": "köpvillkoren",
     "legalReturns": "returpolicyn",
     "legalPrivacy": "integritetspolicy",
-    "personalisedNotice": "Personligt anpassade produkter tillverkas på beställning. I returpolicyn står vad som kan returneras."
+    "personalisedNotice": "Personligt anpassade produkter tillverkas på beställning. I returpolicyn står vad som kan returneras.",
+    "termsCheckboxRequired": "Godkänn köpvillkoren för att fortsätta.",
+    "termsReturnsLink": "Returpolicy",
+    "termsAcceptedLine": "Du godkände köpvillkoren (version {version}) den {date}.",
+    "termsLinkTerms": "Köpvillkor",
+    "termsLinkPrivacy": "Integritetspolicy",
+    "termsOrderNotAccepted": "Den här beställningen lades utan att köpvillkoren godkändes. Gå tillbaka till varukorgen och beställ igen.",
+    "personalizationIncomplete": "Komplettera personaliseringen av {products} i varukorgen innan du går till kassan.",
+    "personalizationIncompleteGeneric": "Komplettera personaliseringen av dina artiklar i varukorgen innan du går till kassan."
   },
   "auth": {
     "passwordPlaceholder": "Ange ditt lösenord",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "Din beställning når inte minimibeloppet för den här rabattkoden",
     "PROMOTION_COUPON_MIN_QUANTITY": "Din beställning har för få artiklar för den här rabattkoden",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "Det här betalsättet är inte tillgängligt för ditt land. Välj ett annat.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "Du måste godkänna köpvillkoren för att lägga den här beställningen.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "Klarna kan inte ta emot betalningar i den här valutan ännu. Välj ett annat betalsätt.",
     "REVIEW_NOT_PURCHASED": "Bara kunder som har köpt produkten kan recensera den.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Den här ordern kan inte recenseras (den är obetald, avbruten eller återbetald).",

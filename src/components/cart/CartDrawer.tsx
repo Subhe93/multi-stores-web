@@ -16,6 +16,7 @@ import { CartCouponLine, CartSummary } from './CartSummary';
 import { availableLines } from '@/lib/cartAvailability';
 import { cartRequiresShipping } from '@/lib/requiresShipping';
 import { RemoveUnavailableHint } from './UnavailableInMarket';
+import { IncompleteLinesHint } from './IncompleteLinesHint';
 import { useCodedApiError } from '@/lib/useApiError';
 
 const subscribeNoop = () => () => {};
@@ -42,7 +43,7 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
     items, itemCount, subtotal, total, coupon, discount, currency,
     taxLines, taxPricingMode, taxEstimated, totalWithTax, b2bNet, netItems,
     updateQuantity, removeItem, pricesUpdated, handoffDropped, migrationDropped, migrationDropError, dismissPricesNotice,
-    hasUnavailableItems,
+    hasUnavailableItems, hasIncompleteItems,
   } = useCart();
   // Reason of the first line that could not be moved (coded API error).
   const codedError = useCodedApiError();
@@ -186,6 +187,7 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
                       taxRateBp: item.taxRateBp,
                       unavailableInMarket: item.unavailableInMarket,
                       personalizationInvalid: item.personalizationInvalid,
+                      ...(item.personalizationIncomplete ? { personalizationIncomplete: true } : {}),
                       design: item.design,
                     }}
                     onUpdateQuantity={(id, qty) => updateQuantity(id, qty)}
@@ -224,8 +226,9 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
                   // row is where the shopper sees what the code gives.
                   freeShipping={coupon?.freeShipping === true}
                 />
-                {hasUnavailableItems ? (
-                  // Lines hidden in this market block checkout until removed.
+                {hasUnavailableItems || hasIncompleteItems ? (
+                  // Lines hidden in this market block checkout until removed;
+                  // hand-off lines without required values until completed.
                   <div className="space-y-1.5">
                     <button
                       type="button"
@@ -235,7 +238,8 @@ export function CartDrawer({ isOpen, onClose, motion }: CartDrawerProps) {
                     >
                       {t('cart.checkout')}
                     </button>
-                    <RemoveUnavailableHint />
+                    {hasUnavailableItems && <RemoveUnavailableHint />}
+                    {hasIncompleteItems && <IncompleteLinesHint items={items} cartLink onNavigate={onClose} />}
                   </div>
                 ) : (
                 <Link

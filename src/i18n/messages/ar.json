@@ -465,7 +465,22 @@
     "productFallback": "منتج",
     "bundleFallback": "باقة",
     "onlyLeft": "{count, plural, =0 {غير متوفر في المخزون} other {بقي # فقط}}",
-    "maxPerOrder": "{max} كحد أقصى لكل طلب"
+    "maxPerOrder": "{max} كحد أقصى لكل طلب",
+    "completeLine": {
+      "title": "أكمل بيانات المنتج",
+      "intro": "يحتاج هذا المنتج إلى بعض التفاصيل قبل إتمام الطلب.",
+      "optional": "اختياري",
+      "save": "حفظ التفاصيل",
+      "saving": "جارٍ الحفظ…",
+      "saveFailed": "تعذّر حفظ التفاصيل. يرجى المحاولة مرة أخرى.",
+      "loadFailed": "تعذّر تحميل حقول هذا المنتج.",
+      "retry": "حاول مرة أخرى",
+      "onProductPage": "أكمل هذا المنتج في صفحة المنتج",
+      "missing": "تفاصيل ناقصة – أكملها في السلة",
+      "checkoutBlocked": "أكمل تفاصيل {products} لإتمام الطلب.",
+      "checkoutBlockedGeneric": "أكمل التفاصيل الناقصة لمنتجاتك لإتمام الطلب.",
+      "openCart": "الذهاب إلى السلة"
+    }
   },
   "checkout": {
     "returnToStore": "العودة إلى المتجر",
@@ -593,7 +608,8 @@
       "unavailable": "منتج واحد أو أكثر في سلتك لم يعد متاحاً. يرجى تحديث سلتك والمحاولة مرة أخرى.",
       "maxPerOrder": "تحتوي سلتك على كمية من منتج أكبر مما يسمح به الطلب الواحد. يرجى تقليل الكمية في سلتك والمحاولة مرة أخرى.",
       "invalidParticipant": "الرقم الشخصي لأحد المشاركين غير صالح. يرجى التحقق من بيانات المشاركين في سلتك والمحاولة مرة أخرى.",
-      "paymentMethodUnavailable": "طريقة الدفع هذه لم تعد متاحة هنا. يرجى اختيار طريقة أخرى."
+      "paymentMethodUnavailable": "طريقة الدفع هذه لم تعد متاحة هنا. يرجى اختيار طريقة أخرى.",
+      "termsNotAccepted": "لم تتم الموافقة على شروط الشراء. يرجى تحديد المربع في نافذة الدفع ثم المحاولة مرة أخرى."
     },
     "personalizationInvalid": "يجب تحديث تخصيص {products} قبل إتمام الطلب.",
     "personalizationInvalidGeneric": "يجب تحديث تخصيص أحد المنتجات في سلتك قبل إتمام الطلب.",
@@ -626,7 +642,15 @@
     "legalTerms": "شروط البيع",
     "legalReturns": "سياسة الإرجاع",
     "legalPrivacy": "سياسة الخصوصية",
-    "personalisedNotice": "المنتجات المخصّصة تُصنع حسب الطلب. توضّح سياسة الإرجاع ما يمكن إرجاعه."
+    "personalisedNotice": "المنتجات المخصّصة تُصنع حسب الطلب. توضّح سياسة الإرجاع ما يمكن إرجاعه.",
+    "termsCheckboxRequired": "يرجى الموافقة على شروط الشراء للمتابعة.",
+    "termsReturnsLink": "سياسة الإرجاع",
+    "termsAcceptedLine": "وافقتَ على شروط الشراء (الإصدار {version}) بتاريخ {date}.",
+    "termsLinkTerms": "شروط الشراء",
+    "termsLinkPrivacy": "سياسة الخصوصية",
+    "termsOrderNotAccepted": "أُنشئ هذا الطلب دون الموافقة على شروط الشراء. يرجى العودة إلى السلة وإعادة الطلب.",
+    "personalizationIncomplete": "أكمل تخصيص {products} في السلة قبل إتمام الطلب.",
+    "personalizationIncompleteGeneric": "أكمل تخصيص منتجاتك في السلة قبل إتمام الطلب."
   },
   "auth": {
     "passwordPlaceholder": "أدخل كلمة المرور",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "طلبك لم يصل إلى الحد الأدنى للمبلغ لهذا الكوبون",
     "PROMOTION_COUPON_MIN_QUANTITY": "عدد القطع في طلبك أقل من المطلوب لهذا الكوبون",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "طريقة الدفع هذه غير متاحة لبلدك. يرجى اختيار طريقة أخرى.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "يجب الموافقة على شروط الشراء لإتمام هذا الطلب.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "لا يمكن الدفع عبر Klarna بهذه العملة حالياً. يرجى اختيار طريقة دفع أخرى.",
     "REVIEW_NOT_PURCHASED": "يمكن فقط للعملاء الذين اشتروا هذا المنتج مراجعته.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "لا يمكن مراجعة هذا الطلب (غير مدفوع أو ملغى أو مسترد).",

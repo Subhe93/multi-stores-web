@@ -465,7 +465,22 @@
     "productFallback": "Berhem",
     "bundleFallback": "Pakêt",
     "onlyLeft": "{count, plural, =0 {Nemaye} other {Tenê # maye}}",
-    "maxPerOrder": "Herî zêde {max} di siparîşekê de"
+    "maxPerOrder": "Herî zêde {max} di siparîşekê de",
+    "completeLine": {
+      "title": "Berhema xwe temam bike",
+      "intro": "Ji bo vê berhemê berî dayînê hin agahî hêj hewce ne.",
+      "optional": "vebijarkî",
+      "save": "Agahiyan tomar bike",
+      "saving": "Tê tomarkirin…",
+      "saveFailed": "Agahiyên te nehatin tomarkirin. Ji kerema xwe dîsa biceribîne.",
+      "loadFailed": "Qadên vê berhemê nehatin barkirin.",
+      "retry": "Dîsa biceribîne",
+      "onProductPage": "Vê berhemê li rûpela berhemê temam bike",
+      "missing": "Agahî kêm in – di selikê de temam bike",
+      "checkoutBlocked": "Ji bo dayînê agahiyên {products} temam bike.",
+      "checkoutBlockedGeneric": "Ji bo dayînê agahiyên kêm ên berhemên xwe temam bike.",
+      "openCart": "Here selikê"
+    }
   },
   "checkout": {
     "returnToStore": "Vegere firoşgehê",
@@ -593,7 +608,8 @@
       "unavailable": "Yek an çend berhemên di selika we de êdî peyda nabin. Ji kerema xwe selika xwe nû bikin û dîsa biceribînin.",
       "maxPerOrder": "Di selika we de ji berhemekê zêdetir heye ji ya ku siparîşek destûr dide. Ji kerema xwe hejmarê di selika xwe de kêm bikin û dîsa biceribînin.",
       "invalidParticipant": "Hejmara nasnameya kesane ya beşdarekî ne derbasdar e. Ji kerema xwe hûrguliyên beşdaran di selika xwe de kontrol bikin û dîsa biceribînin.",
-      "paymentMethodUnavailable": "Ev rêbaza dayînê êdî li vir ne berdest e. Ji kerema xwe yeke din hilbijêrin."
+      "paymentMethodUnavailable": "Ev rêbaza dayînê êdî li vir ne berdest e. Ji kerema xwe yeke din hilbijêrin.",
+      "termsNotAccepted": "Mercên kirînê nehatin qebûlkirin. Ji kerema xwe qutiya di pencereya dayînê de nîşan bikin û dîsa biceribînin."
     },
     "personalizationInvalid": "Divê kesanekirina {products} were nûkirin berî ku hûn kirînê temam bikin.",
     "personalizationInvalidGeneric": "Divê kesanekirina berhemekê di selika we de were nûkirin berî ku hûn kirînê temam bikin.",
@@ -626,7 +642,15 @@
     "legalTerms": "mercên firotanê",
     "legalReturns": "siyaseta vegerandinê",
     "legalPrivacy": "siyaseta nepeniyê",
-    "personalisedNotice": "Berhemên kesanekirî li gorî siparîşê tên çêkirin. Siyaseta vegerandinê diyar dike ka çi dikare were vegerandin."
+    "personalisedNotice": "Berhemên kesanekirî li gorî siparîşê tên çêkirin. Siyaseta vegerandinê diyar dike ka çi dikare were vegerandin.",
+    "termsCheckboxRequired": "Ji bo berdewamkirinê ji kerema xwe mercên kirînê qebûl bikin.",
+    "termsReturnsLink": "Siyaseta vegerandinê",
+    "termsAcceptedLine": "We mercên kirînê (guhertoya {version}) di {date} de qebûl kirin.",
+    "termsLinkTerms": "Mercên kirînê",
+    "termsLinkPrivacy": "Siyaseta nepenîtiyê",
+    "termsOrderNotAccepted": "Ev siparîş bêyî qebûlkirina mercên kirînê hat çêkirin. Ji kerema xwe vegerin selikê û ji nû ve siparîş bikin.",
+    "personalizationIncomplete": "Berî dayînê kesanekirina {products} di selikê de temam bike.",
+    "personalizationIncompleteGeneric": "Berî dayînê kesanekirina berhemên xwe di selikê de temam bike."
   },
   "auth": {
     "passwordPlaceholder": "Şîfreya xwe binivîsin",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "Siparîşa we nagihîje mîqdara herî kêm a vê koda daxistinê",
     "PROMOTION_COUPON_MIN_QUANTITY": "Di siparîşa we de ji bo vê koda daxistinê têra xwe berhem tune ne",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "Ev rêbaza dayînê ji bo welatê we ne berdest e. Ji kerema xwe yeke din hilbijêrin.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "Ji bo dayîna vê siparîşê divê hûn mercên kirînê qebûl bikin.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "Bi Klarna hîn nikare bi vê diravê pere were dayîn. Ji kerema xwe rêbazeke din a dayînê hilbijêrin.",
     "REVIEW_NOT_PURCHASED": "Tenê kirîarên ku ev berhem kirîne dikarin wê binirxînin.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Ev siparîş nayê nirxandin (pereyê wê nehatiye dayîn, hatiye betalkirin an pereyê wê hatiye vegerandin).",

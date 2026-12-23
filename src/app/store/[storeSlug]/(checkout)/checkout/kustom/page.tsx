@@ -26,6 +26,8 @@ interface SessionError {
   message: string;
   /** Translation key that replaces the message (M157 coded refusals). */
   messageKey?: string;
+  /** The way out is the cart, not the checkout (M190). */
+  cartLink?: boolean;
 }
 
 function LoadingState({ label }: { label: string }) {
@@ -128,7 +130,15 @@ function KustomCheckoutContent() {
         // M157: Kustom is not offered for this order here (market setting,
         // or Kustom off): back to the checkout. A currency Kustom cannot
         // take gets a friendly message instead of the raw one.
-        const action = kustomOrderFirstAction(apiErrorCode(err));
+        const code = apiErrorCode(err);
+        // M190: the store requires the terms acceptance and this order has
+        // none (placed before the checkbox was turned on): it cannot be
+        // paid, the shopper orders again from the cart.
+        if (code === 'CHECKOUT_TERMS_NOT_ACCEPTED') {
+          setSessionError({ message: '', messageKey: 'checkout.termsOrderNotAccepted', cartLink: true });
+          return;
+        }
+        const action = kustomOrderFirstAction(code);
         if (action === 'checkout') {
           router.replace(lp('/checkout'));
           return;
@@ -183,10 +193,10 @@ function KustomCheckoutContent() {
         <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-4 text-sm text-red-700">
           <p>{sessionError?.messageKey ? t(sessionError.messageKey) : sessionError?.message || t('checkout.kustomSessionFailed')}</p>
           <Link
-            href={lp('/checkout')}
+            href={lp(sessionError?.cartLink ? '/cart' : '/checkout')}
             className="inline-flex items-center gap-1.5 mt-3 font-medium text-red-700 underline underline-offset-2 hover:text-red-800"
           >
-            {t('checkout.backToCheckout')}
+            {t(sessionError?.cartLink ? 'checkout.returnToCart' : 'checkout.backToCheckout')}
           </Link>
         </div>
       )}

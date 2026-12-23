@@ -4,8 +4,10 @@ import {
   captureCouponFromSearch,
   guestEmailExistsNeedsPasswordSetup,
   normalizeCheckoutSettings,
+  parseTermsLink,
   resolveCheckoutNote,
   resolvePayButtonLabel,
+  resolveTermsLink,
 } from './checkoutSettings';
 
 // M5 W2-A: the storefront mirror of the store checkout settings.
@@ -183,5 +185,72 @@ describe('checkout_legal_links', () => {
       ...normalizeCheckoutSettings({}),
       checkout_legal_links: true,
     });
+  });
+});
+
+// Terms-acceptance checkbox (M190).
+describe('terms_checkbox', () => {
+  const on = {
+    terms_checkbox: true,
+    terms_url: 'https://mollstrands.se/kopvillkor',
+    privacy_url: '/legal/privacy',
+    terms_version: '2026-12',
+  };
+
+  it('adds the four keys when on and complete (five with a returns link)', () => {
+    expect(normalizeCheckoutSettings(on)).toStrictEqual({ ...normalizeCheckoutSettings({}), ...on });
+    expect(normalizeCheckoutSettings({ ...on, refund_url: 'https://mollstrands.se/retur' })).toStrictEqual({
+      ...normalizeCheckoutSettings({}),
+      ...on,
+      refund_url: 'https://mollstrands.se/retur',
+    });
+  });
+
+  it('is present only when literally true', () => {
+    for (const value of [false, null, undefined, 'true', 1, {}]) {
+      expect(normalizeCheckoutSettings({ ...on, terms_checkbox: value })).toStrictEqual(normalizeCheckoutSettings({}));
+    }
+  });
+
+  it('is off, with no key at all, when a link or the version is missing or invalid', () => {
+    const broken = [
+      { terms_url: undefined }, { terms_url: '' }, { terms_url: 'http://mollstrands.se/k' },
+      { terms_url: '//evil.example/k' }, { terms_url: 'javascript:alert(1)' },
+      { terms_url: 'https://user:pass@mollstrands.se/k' }, { terms_url: 'https://mollstrands.se/a b' },
+      { terms_url: `/${'a'.repeat(200)}` }, { terms_url: `https://mollstrands.se/${'a'.repeat(500)}` },
+      { privacy_url: null }, { privacy_url: 'legal/privacy' }, { privacy_url: 42 },
+      { terms_version: undefined }, { terms_version: '   ' }, { terms_version: 'x'.repeat(41) }, { terms_version: 'a\nb' },
+    ];
+    for (const patch of broken) {
+      expect(normalizeCheckoutSettings({ ...on, ...patch })).toStrictEqual(normalizeCheckoutSettings({}));
+    }
+  });
+
+  it('drops only an invalid returns link', () => {
+    expect(normalizeCheckoutSettings({ ...on, refund_url: 'http://x.se/r' })).toStrictEqual({ ...normalizeCheckoutSettings({}), ...on });
+  });
+
+  it('trims the values', () => {
+    const out = normalizeCheckoutSettings({ ...on, terms_url: ' https://mollstrands.se/kopvillkor ', terms_version: ' 2026-12 ' });
+    expect(out.terms_url).toBe('https://mollstrands.se/kopvillkor');
+    expect(out.terms_version).toBe('2026-12');
+  });
+
+  it('is independent of the legal-links line and the external site', () => {
+    expect(normalizeCheckoutSettings({ ...on, checkout_legal_links: true })).toStrictEqual({
+      ...normalizeCheckoutSettings({ checkout_legal_links: true }),
+      ...on,
+    });
+  });
+
+  it('parseTermsLink / resolveTermsLink', () => {
+    expect(parseTermsLink('/legal/terms')).toBe('/legal/terms');
+    expect(parseTermsLink('/kopvillkor')).toBe('/kopvillkor');
+    expect(parseTermsLink('/')).toBeNull();
+    expect(parseTermsLink('/a?b=1')).toBeNull();
+    expect(parseTermsLink('HTTPS://Mollstrands.se/k')).toBe('HTTPS://Mollstrands.se/k');
+    const lp = (path: string) => `/sv${path}`;
+    expect(resolveTermsLink('/legal/terms', lp)).toBe('/sv/legal/terms');
+    expect(resolveTermsLink('https://mollstrands.se/kopvillkor', lp)).toBe('https://mollstrands.se/kopvillkor');
   });
 });

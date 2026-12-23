@@ -31,6 +31,8 @@ interface KustomConfirmationResponse {
   /** Session flow only: a customer account was created from the Kustom email. */
   account_created?: boolean;
   customer_email?: string | null;
+  /** M190: public projection of the order's terms acceptance, when it has one. */
+  terms_acceptance?: unknown;
 }
 
 // How many extra confirmation attempts to make while the order is still being
@@ -276,6 +278,7 @@ function KustomConfirmationContent() {
           orderId={orderId}
           motion={motion}
           showOrderLink={Boolean(authToken)}
+          termsAcceptance={confirmation?.terms_acceptance}
           externalReturn={paid ? { orderNumber, orderId } : null}
         />
       </div>

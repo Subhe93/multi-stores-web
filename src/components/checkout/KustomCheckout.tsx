@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -16,7 +16,7 @@ import { UnavailableRemovedNotice, useCartAvailabilityCheck } from '@/components
 import { InvalidPersonalizationHint, hasInvalidPersonalization } from '@/components/cart/InvalidPersonalizationHint';
 import { useMarket } from '@/hooks/useMarket';
 import { useBuyerType } from '@/hooks/useBuyerType';
-import { useKustomCheckout, type KustomCompanyPrefill } from '@/hooks/useKustomCheckout';
+import { clearKustomCheckoutSession, useKustomCheckout, type KustomCompanyPrefill } from '@/hooks/useKustomCheckout';
 import { KustomSnippet } from '@/components/checkout/KustomSnippet';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { VatNumberField } from '@/components/checkout/VatNumberField';
@@ -43,6 +43,9 @@ interface KustomCheckoutProps {
   cardAvailable?: boolean;
 }
 
+// M190: validation refused the purchase because the terms were not accepted.
+const KUSTOM_REASON_TERMS_NOT_ACCEPTED = 'terms_not_accepted';
+
 // `reason` codes the API puts on `?error=kustom_validation` redirects
 // (API-CONTRACT-B, "Order creation inside /validation").
 const VALIDATION_REASON_KEYS: Record<string, string> = {
@@ -55,7 +58,10 @@ const VALIDATION_REASON_KEYS: Record<string, string> = {
   invalid_participant: 'checkout.kustomValidationReasons.invalidParticipant',
   // M157: the market stopped offering Kustom.
   [KUSTOM_REASON_PAYMENT_METHOD_UNAVAILABLE]: 'checkout.kustomValidationReasons.paymentMethodUnavailable',
+  // M190: the terms checkbox inside the payment frame was not ticked.
+  [KUSTOM_REASON_TERMS_NOT_ACCEPTED]: 'checkout.kustomValidationReasons.termsNotAccepted',
 };
+
 
 // Reasons the shopper fixes in the cart: their message links back to it.
 const CART_FIXABLE_REASONS = new Set(['max_per_order', 'invalid_participant']);
@@ -147,6 +153,18 @@ export function KustomCheckout({ storeSlug, classicAvailable, cardAvailable = fa
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState('');
 
+  // M190: the terms were not accepted at validation. A session opened
+  // before the store turned the checkbox on has no checkbox in its frame, so
+  // the remembered session is dropped once and the hook below opens a new
+  // one. Declared before the hook: this effect runs before the hook's own.
+  const termsRefused =
+    searchParams.get('error') === 'kustom_validation' && searchParams.get('reason') === KUSTOM_REASON_TERMS_NOT_ACCEPTED;
+  const termsResetRef = useRef(false);
+  useEffect(() => {
+    if (!termsRefused || termsResetRef.current) return;
+    termsResetRef.current = true;
+    clearKustomCheckoutSession(storeSlug);
+  }, [termsRefused, storeSlug]);
 
   const { html, loading, updating, failed, unavailableBlocked, syncFailed, refusal, failedCode, totals, totalsBuyer, session, retry } = useKustomCheckout({
     storeSlug,

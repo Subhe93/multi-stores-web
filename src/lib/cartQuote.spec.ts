@@ -89,6 +89,11 @@ describe('buildCartQuoteBody', () => {
       store_id: 's1', market_key: 'se', preview: true, country_code: 'SE', coupon_code: 'X', locale: 'sv', buyer_type: 'COMPANY',
     });
   });
+  it('QShot hand-off: the leniency flag only when asked for (absent otherwise)', () => {
+    expect(buildCartQuoteBody({ ...base, allowIncompletePersonalization: true })).toMatchObject({ allow_incomplete_personalization: true });
+    expect(buildCartQuoteBody({ ...base, allowIncompletePersonalization: false })).not.toHaveProperty('allow_incomplete_personalization');
+    expect(buildCartQuoteBody(base)).not.toHaveProperty('allow_incomplete_personalization');
+  });
 });
 
 describe('normalizeCartQuote', () => {

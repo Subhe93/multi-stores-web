@@ -465,7 +465,22 @@
     "productFallback": "Produkt",
     "bundleFallback": "Paket",
     "onlyLeft": "{count, plural, =0 {Nicht mehr auf Lager} other {Nur noch # verfügbar}}",
-    "maxPerOrder": "Max. {max} pro Bestellung"
+    "maxPerOrder": "Max. {max} pro Bestellung",
+    "completeLine": {
+      "title": "Artikel vervollständigen",
+      "intro": "Für diesen Artikel fehlen noch einige Angaben, bevor du zur Kasse gehen kannst.",
+      "optional": "optional",
+      "save": "Angaben speichern",
+      "saving": "Wird gespeichert…",
+      "saveFailed": "Deine Angaben konnten nicht gespeichert werden. Bitte versuche es erneut.",
+      "loadFailed": "Die Felder für diesen Artikel konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "onProductPage": "Diesen Artikel auf der Produktseite vervollständigen",
+      "missing": "Angaben fehlen – im Warenkorb ergänzen",
+      "checkoutBlocked": "Vervollständige die Angaben für {products}, um zur Kasse zu gehen.",
+      "checkoutBlockedGeneric": "Vervollständige die fehlenden Angaben deiner Artikel, um zur Kasse zu gehen.",
+      "openCart": "Zum Warenkorb"
+    }
   },
   "checkout": {
     "returnToStore": "Zurück zum Shop",
@@ -593,7 +608,8 @@
       "unavailable": "Ein oder mehrere Artikel in Ihrem Warenkorb sind nicht mehr verfügbar. Bitte aktualisieren Sie Ihren Warenkorb und versuchen Sie es erneut.",
       "maxPerOrder": "Ihr Warenkorb enthält mehr von einem Produkt, als eine Bestellung erlaubt. Bitte verringern Sie die Menge in Ihrem Warenkorb und versuchen Sie es erneut.",
       "invalidParticipant": "Die Personennummer eines Teilnehmers ist ungültig. Bitte prüfen Sie die Teilnehmerangaben in Ihrem Warenkorb und versuchen Sie es erneut.",
-      "paymentMethodUnavailable": "Diese Zahlungsart ist hier nicht mehr verfügbar. Bitte wählen Sie eine andere."
+      "paymentMethodUnavailable": "Diese Zahlungsart ist hier nicht mehr verfügbar. Bitte wählen Sie eine andere.",
+      "termsNotAccepted": "Die Kaufbedingungen wurden nicht akzeptiert. Bitte setzen Sie das Häkchen im Zahlungsfenster und versuchen Sie es erneut."
     },
     "personalizationInvalid": "Die Personalisierung von {products} muss aktualisiert werden, bevor Sie zur Kasse gehen können.",
     "personalizationInvalidGeneric": "Die Personalisierung eines Artikels in Ihrem Warenkorb muss aktualisiert werden, bevor Sie zur Kasse gehen können.",
@@ -626,7 +642,15 @@
     "legalTerms": "Verkaufsbedingungen",
     "legalReturns": "Rückgaberichtlinie",
     "legalPrivacy": "Datenschutzerklärung",
-    "personalisedNotice": "Personalisierte Produkte werden auf Bestellung gefertigt. In der Rückgaberichtlinie steht, was zurückgegeben werden kann."
+    "personalisedNotice": "Personalisierte Produkte werden auf Bestellung gefertigt. In der Rückgaberichtlinie steht, was zurückgegeben werden kann.",
+    "termsCheckboxRequired": "Bitte akzeptieren Sie die Kaufbedingungen, um fortzufahren.",
+    "termsReturnsLink": "Rückgabebedingungen",
+    "termsAcceptedLine": "Sie haben die Kaufbedingungen (Version {version}) am {date} akzeptiert.",
+    "termsLinkTerms": "Kaufbedingungen",
+    "termsLinkPrivacy": "Datenschutzerklärung",
+    "termsOrderNotAccepted": "Diese Bestellung wurde ohne Zustimmung zu den Kaufbedingungen angelegt. Bitte kehren Sie zum Warenkorb zurück und bestellen Sie erneut.",
+    "personalizationIncomplete": "Vervollständige die Personalisierung von {products} im Warenkorb, bevor du zur Kasse gehst.",
+    "personalizationIncompleteGeneric": "Vervollständige die Personalisierung deiner Artikel im Warenkorb, bevor du zur Kasse gehst."
   },
   "auth": {
     "passwordPlaceholder": "Passwort eingeben",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "Ihre Bestellung erreicht den Mindestbetrag für diesen Gutschein nicht",
     "PROMOTION_COUPON_MIN_QUANTITY": "Ihre Bestellung enthält zu wenige Artikel für diesen Gutschein",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "Diese Zahlungsart ist für Ihr Land nicht verfügbar. Bitte wählen Sie eine andere.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "Sie müssen die Kaufbedingungen akzeptieren, um diese Bestellung aufzugeben.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "Mit Klarna kann in dieser Währung noch nicht bezahlt werden. Bitte wählen Sie eine andere Zahlungsart.",
     "REVIEW_NOT_PURCHASED": "Nur Kunden, die dieses Produkt gekauft haben, können es bewerten.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Diese Bestellung kann nicht bewertet werden (sie ist unbezahlt, storniert oder erstattet).",

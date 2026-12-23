@@ -68,6 +68,7 @@ import {
   validateVatNumber,
 } from '@/lib/b2bValidators';
 import { CheckoutLegalLine } from '@/components/checkout/CheckoutLegalLine';
+import { TermsCheckbox } from '@/components/checkout/TermsCheckbox';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { KustomCheckout } from '@/components/checkout/KustomCheckout';
 import { useFlowMotion } from '@/components/cart/FlowMotion';
@@ -902,6 +903,25 @@ function CheckoutForm({
   // A shown payment error is focused so screen readers and keyboard users
   // land on it (only the visible layout's box is focusable on screen).
   const [errorFocusTick, setErrorFocusTick] = useState(0);
+  // Terms-acceptance checkbox (M190): one state for the two layouts' boxes.
+  // Never pre-ticked. Off for every store without the setting, where nothing
+  // below renders and no order body changes.
+  const termsOn = checkoutSettings.terms_checkbox === true;
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
+  const [termsFocusTick, setTermsFocusTick] = useState(0);
+  useEffect(() => {
+    if (!termsFocusTick) return;
+    const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-terms-checkbox]'));
+    const box = boxes.find((el) => el.offsetParent !== null) ?? boxes[0];
+    if (!box) return;
+    box.scrollIntoView?.({ block: 'center' });
+    box.focus({ preventScroll: true });
+  }, [termsFocusTick]);
+  const onTermsChange = (checked: boolean) => {
+    setTermsAccepted(checked);
+    if (checked) setTermsError(false);
+  };
   useEffect(() => {
     if (!errorFocusTick) return;
     const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-checkout-error]'));
@@ -1088,7 +1108,16 @@ function CheckoutForm({
     // the quote (the total shown on the button) is being refreshed, and
     // never for an order with nothing to pay.
     if (paymentMethod === 'stripe' && (quoteLoading || nothingToPay)) return;
-    if (!validate()) return;
+    // No payment without the terms (the API refuses the order as well). The
+    // button stays enabled so the reason is shown next to the box; the form
+    // errors are reported in the same pass.
+    const termsMissing = termsOn && !termsAccepted;
+    const formValid = validate();
+    if (termsMissing) {
+      setTermsError(true);
+      if (formValid) setTermsFocusTick((n) => n + 1);
+    }
+    if (!formValid || termsMissing) return;
     setError('');
     setErrorCartLink(false);
     setErrorPasswordLink(false);
@@ -1266,6 +1295,11 @@ function CheckoutForm({
         ...shippingMethodBody,
         ...(coupon?.code ? { coupon_code: coupon.code } : {}),
         ...(orderNotes ? { notes: orderNotes } : {}),
+        // Terms acceptance (M190): only the fact; the server takes the links
+        // and the version from the store settings. Absent for other stores.
+        // The UI locale travels with it (a market order already carries one),
+        // so the sentence the server stores is the one this shopper was shown.
+        ...(termsOn && termsAccepted ? { terms_accepted: true, ...(market ? {} : { locale }) } : {}),
         ...trackingBody(),
         // A/B experiments (M181): present only for a browser that was shown
         // an experiment of this store; otherwise the body is unchanged.
@@ -1563,6 +1597,19 @@ function CheckoutForm({
         setErrorFocusTick((n) => n + 1);
         const refused: RefusedClassicMethod = paymentMethod === 'cod' ? 'cod' : 'card';
         void reloadPaymentConfig({ refused }).catch(() => { /* keep the current options */ });
+      } else if (code === 'CHECKOUT_TERMS_NOT_ACCEPTED') {
+        // The server found no acceptance (nothing was charged, no order).
+        pendingStripeRef.current = null;
+        if (termsOn) {
+          setTermsError(true);
+          setTermsFocusTick((n) => n + 1);
+        } else {
+          // The store turned the checkbox on while this page was open: say
+          // so and reload the store settings so the box appears.
+          setError(t('errors.CHECKOUT_TERMS_NOT_ACCEPTED'));
+          setErrorFocusTick((n) => n + 1);
+          router.refresh();
+        }
       } else if (code === 'ORDER_SHIPPING_METHOD_INVALID') {
         // The chosen method was removed/disabled meanwhile: show a friendly
         // message and re-quote so the list (and the selection) refresh.
@@ -2207,6 +2254,8 @@ function CheckoutForm({
             {/* Error */}
             {errorBox('mt-4')}
 
+            <TermsCheckbox checked={termsAccepted} onChange={onTermsChange} error={termsError} className="mt-4" />
+
             {/* Submit */}
             <button
               type="submit"
@@ -2283,6 +2332,7 @@ function CheckoutForm({
               )}
             </div>
             {errorBox('mb-4')}
+            <TermsCheckbox checked={termsAccepted} onChange={onTermsChange} error={termsError} className="mb-4" />
             <button
               type="submit"
               disabled={previewMode || loading || hasUnavailableItems || personalizationBlocked || noPaymentMethods || stripeSubmitBlocked || shippingBlocksPay || (rcNotConfirmed && quoteLoading)}

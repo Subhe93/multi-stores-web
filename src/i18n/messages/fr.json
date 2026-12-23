@@ -465,7 +465,22 @@
     "productFallback": "Produit",
     "bundleFallback": "Lot",
     "onlyLeft": "{count, plural, =0 {En rupture de stock} other {Plus que # en stock}}",
-    "maxPerOrder": "Max. {max} par commande"
+    "maxPerOrder": "Max. {max} par commande",
+    "completeLine": {
+      "title": "Complétez votre article",
+      "intro": "Cet article a besoin de quelques informations avant de passer commande.",
+      "optional": "facultatif",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saveFailed": "Vos informations n’ont pas pu être enregistrées. Veuillez réessayer.",
+      "loadFailed": "Les champs de cet article n’ont pas pu être chargés.",
+      "retry": "Réessayer",
+      "onProductPage": "Compléter cet article sur la page produit",
+      "missing": "Informations manquantes – à compléter dans le panier",
+      "checkoutBlocked": "Complétez les informations de {products} pour passer commande.",
+      "checkoutBlockedGeneric": "Complétez les informations manquantes de vos articles pour passer commande.",
+      "openCart": "Aller au panier"
+    }
   },
   "checkout": {
     "returnToStore": "Retour à la boutique",
@@ -593,7 +608,8 @@
       "unavailable": "Un ou plusieurs articles de votre panier ne sont plus disponibles. Veuillez mettre à jour votre panier et réessayer.",
       "maxPerOrder": "Votre panier contient plus d'un produit qu'une commande ne le permet. Veuillez réduire la quantité dans votre panier et réessayer.",
       "invalidParticipant": "Le numéro d'identité personnel d'un participant n'est pas valide. Veuillez vérifier les informations des participants dans votre panier et réessayer.",
-      "paymentMethodUnavailable": "Ce moyen de paiement n'est plus disponible ici. Veuillez en choisir un autre."
+      "paymentMethodUnavailable": "Ce moyen de paiement n'est plus disponible ici. Veuillez en choisir un autre.",
+      "termsNotAccepted": "Les conditions d’achat n’ont pas été acceptées. Veuillez cocher la case dans la fenêtre de paiement et réessayer."
     },
     "personalizationInvalid": "La personnalisation de {products} doit être mise à jour avant de passer commande.",
     "personalizationInvalidGeneric": "La personnalisation d’un article de votre panier doit être mise à jour avant de passer commande.",
@@ -626,7 +642,15 @@
     "legalTerms": "conditions de vente",
     "legalReturns": "politique de retour",
     "legalPrivacy": "politique de confidentialité",
-    "personalisedNotice": "Les produits personnalisés sont fabriqués sur commande. La politique de retour précise ce qui peut être retourné."
+    "personalisedNotice": "Les produits personnalisés sont fabriqués sur commande. La politique de retour précise ce qui peut être retourné.",
+    "termsCheckboxRequired": "Veuillez accepter les conditions d’achat pour continuer.",
+    "termsReturnsLink": "Politique de retour",
+    "termsAcceptedLine": "Vous avez accepté les conditions d’achat (version {version}) le {date}.",
+    "termsLinkTerms": "Conditions d’achat",
+    "termsLinkPrivacy": "Politique de confidentialité",
+    "termsOrderNotAccepted": "Cette commande a été créée sans acceptation des conditions d’achat. Veuillez retourner au panier et commander à nouveau.",
+    "personalizationIncomplete": "Complétez la personnalisation de {products} dans votre panier avant de passer commande.",
+    "personalizationIncompleteGeneric": "Complétez la personnalisation de vos articles dans le panier avant de passer commande."
   },
   "auth": {
     "passwordPlaceholder": "Saisissez votre mot de passe",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "Votre commande n’atteint pas le montant minimum pour ce code promo",
     "PROMOTION_COUPON_MIN_QUANTITY": "Votre commande ne contient pas assez d’articles pour ce code promo",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "Ce moyen de paiement n'est pas disponible pour votre pays. Veuillez en choisir un autre.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "Vous devez accepter les conditions d’achat pour passer cette commande.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "Klarna ne peut pas encore accepter de paiements dans cette devise. Veuillez choisir un autre moyen de paiement.",
     "REVIEW_NOT_PURCHASED": "Seuls les clients qui ont acheté ce produit peuvent donner leur avis.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Cette commande ne peut pas être évaluée (elle est impayée, annulée ou remboursée).",

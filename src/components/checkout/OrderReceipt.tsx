@@ -12,6 +12,7 @@ import { formatPrice } from '@/lib/format';
 import { deriveNetTotals, taxLinesFromLegacy, type TaxPricingMode } from '@/lib/tax';
 import { TaxLineRows, useTaxLineLabel } from '@/components/cart/TaxLineRows';
 import { CompanyBlock, isCompanyOrder } from '@/components/checkout/CompanyBlock';
+import { TermsAcceptanceNote } from '@/components/checkout/TermsAcceptanceNote';
 import { OrderFieldValues } from '@/components/account/OrderFieldValues';
 import { useStorePrimaryLocale } from '@/hooks/useStorePrimaryLocale';
 import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
@@ -90,6 +91,9 @@ export interface OrderReceiptOrder {
   /** b2b app M2.5: why the order carries no VAT, and the VIES evidence. */
   tax_exempt_reason?: 'REVERSE_CHARGE' | 'CUSTOMER_EXEMPT' | null;
   vat_validation?: unknown;
+  /** Terms acceptance of the order (M190, public projection); absent / null
+   *  for an order placed without the checkbox. */
+  terms_acceptance?: unknown;
   items: OrderReceiptItem[];
 }
 
@@ -123,11 +127,16 @@ interface OrderReceiptProps {
   externalReturn?: { orderNumber: string | null | undefined; orderId: string | null | undefined } | null;
   /** Store motion style (flow pages): the summary rises once. Unset = static. */
   motion?: MotionProp;
+  /**
+   * Terms acceptance from the confirmation answer (M190), used while there
+   * is no order to read it from (a guest on the Kustom confirmation page).
+   */
+  termsAcceptance?: unknown;
 }
 
 // Shared receipt block for the checkout confirmation pages (Stripe/COD and
 // Kustom): line items, totals and the post-purchase action buttons.
-export function OrderReceipt({ order, orderId, showOrderLink = true, externalReturn = null, motion }: OrderReceiptProps) {
+export function OrderReceipt({ order, orderId, showOrderLink = true, externalReturn = null, motion, termsAcceptance }: OrderReceiptProps) {
   const t = useTranslations();
   const locale = useLocale();
   // Label fallback of the snapshot rows (store primary locale).
@@ -293,6 +302,9 @@ export function OrderReceipt({ order, orderId, showOrderLink = true, externalRet
 
       {/* Company snapshot (b2b app) — rendered from the order, regardless of the app state. */}
       <CompanyBlock order={order} className="mb-6" />
+
+      {/* Terms acceptance (M190): nothing for an order without one. */}
+      <TermsAcceptanceNote acceptance={order?.terms_acceptance ?? termsAcceptance} className="mb-6" />
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-3 justify-center">

@@ -12,6 +12,7 @@ import { useStorePrimaryLocale } from '@/hooks/useStorePrimaryLocale';
 import { useStoreTax } from '@/hooks/useStoreTax';
 import { useCheckoutSettings } from '@/hooks/useCheckoutSettings';
 import { toKustomCartLines } from '@/hooks/useKustomCheckout';
+import { hasIncompleteLines } from '@/lib/guestCart';
 import { checkoutViewerHeaders } from '@/lib/storePreview';
 import { readEditHintToken } from '@/components/edit-hint/editHintStorage';
 import {
@@ -154,11 +155,14 @@ export function useCartQuote(): CartQuoteState {
   // quote still re-runs on a line change: the server cart changed with it.
   const linesKey = JSON.stringify(toKustomCartLines(items));
   const couponCode = coupon?.code ?? null;
+  // QShot hand-off: guest lines still lacking required values are priced
+  // (flag sent only while such a line exists).
+  const allowIncomplete = !isLoggedIn && hasIncompleteLines(items);
   const empty = items.length === 0;
   const canQuote = Boolean(storeId && countryCode && !loading && !empty && !hasUnavailableItems);
   // Every input of the request; a settled answer is only shown for its own key.
   const requestKey = canQuote
-    ? JSON.stringify([storeId, marketKey ?? '', marketPreview, linesKey, countryCode, couponCode, locale, isCompany, isLoggedIn, currency, deliveryOnly])
+    ? JSON.stringify([storeId, marketKey ?? '', marketPreview, linesKey, countryCode, couponCode, locale, isCompany, isLoggedIn, currency, deliveryOnly, allowIncomplete])
     : '';
 
   const [settled, setSettled] = useState<Settled | null>(null);
@@ -176,6 +180,7 @@ export function useCartQuote(): CartQuoteState {
         couponCode,
         locale,
         isCompany,
+        allowIncompletePersonalization: allowIncomplete,
       });
       const post = (payload: Record<string, unknown>) =>
         api<unknown>('/orders/quote', {

@@ -46,8 +46,10 @@ import { toKustomCartLines } from '@/hooks/useKustomCheckout';
 import {
   addGuestLine,
   guestLineToServerBody,
+  hasIncompleteLines,
   mergeHandoffLines,
   patchGuestDesignLine,
+  patchGuestLineFields,
   replaceGuestDesignLine,
   createGuestCartMover,
   guestCartFromStorageEvent,
@@ -117,6 +119,12 @@ export interface CartItem {
   /** Personalization app: the server could not validate the line's
    *  personalization any more (config changed); set only when flagged. */
   personalizationInvalid?: boolean;
+  /** External add-to-cart hand-off (QShot): the line arrived without some
+   *  required personalization values. The cart asks for them and checkout
+   *  is blocked until they are saved. Set only by the hand-off landing. */
+  personalizationIncomplete?: true;
+  /** Ids of the required fields the line still lacks (with the flag above). */
+  missingFieldIds?: string[];
   /** Designer app (M4.2): the line's design. Absent on every other line. */
   designId?: string;
   /** Guest lines only: the design's access token, sent when the line moves
@@ -234,6 +242,16 @@ export interface CartItemMetadata {
   displayLocale?: string;
 }
 
+/** Input of `completeLineFields` (QShot hand-off). */
+export interface CompleteLineFieldsInput {
+  /** The line's full values (existing ones plus the buyer's). */
+  values: Record<string, unknown>;
+  /** "label: value" lines for the values (legacy products). */
+  display?: CartCustomFieldDisplay[];
+  /** Personalization app product: validate on the server (store slug). */
+  appStoreSlug?: string;
+}
+
 /** Applied coupon (shape and discount rule live in `@/lib/couponDiscount`). */
 export type Coupon = AppliedCoupon;
 
@@ -324,6 +342,17 @@ interface CartContextValue extends CartState {
   migrationDropError: unknown;
   /** True while any line is flagged `unavailableInMarket` — checkout is blocked. */
   hasUnavailableItems: boolean;
+  /** True while a hand-off line still lacks required personalization
+   *  (`personalizationIncomplete`) — checkout is blocked. */
+  hasIncompleteItems: boolean;
+  /**
+   * Saves the personalization a hand-off line arrived without (QShot): the
+   * line's full values and their display lines. App products are validated
+   * on the server first (canonical values, display); then the line is
+   * re-priced strictly through POST /orders/quote. Throws the coded API
+   * error (field errors) and changes nothing when the values are refused.
+   */
+  completeLineFields: (lineId: string, input: CompleteLineFieldsInput) => Promise<void>;
   /**
    * Drops the lines a `CART_ITEMS_UNAVAILABLE` error names (deleted /
    * unpublished products) from the guest cart and the server cart, and shows
@@ -621,6 +650,18 @@ export function normalizeCartItem(raw: RawCartItem): CartItem {
     // No shipping: only on lines of a service / digital product.
     ...(readRequiresShippingFlag(raw.requires_shipping ?? raw.requiresShipping) ? {} : { requiresShipping: false as const }),
   };
+}
+
+/**
+ * QShot hand-off: the required field ids a quote item still lacks
+ * (`personalization_incomplete` + `missing_field_ids`; the list may be
+ * empty); null for a complete line or a quote without the keys.
+ */
+export function readMissingFieldIds(item: { personalization_incomplete?: unknown; missing_field_ids?: unknown } | undefined): string[] | null {
+  if (item?.personalization_incomplete !== true) return null;
+  return Array.isArray(item.missing_field_ids)
+    ? item.missing_field_ids.filter((id): id is string => typeof id === 'string' && id.length > 0)
+    : [];
 }
 
 // `tax_lines` & co. are optional on GET /cart (older API builds omit them);
@@ -924,17 +965,29 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
         ...(l.b ? { bundle_offer_id: l.b } : {}),
         ...(l.f ? { custom_fields: l.f } : {}),
       });
-      type Quote = { items?: { unit_price?: number; tax_rate_bp?: number; requires_shipping?: boolean }[]; currency?: string };
-      // The quoted line as the guest line keeps it (no-shipping flag only when false).
-      const pricedLine = (item: NonNullable<Quote['items']>[number] | undefined, currency: string | undefined) =>
-        typeof item?.unit_price === 'number'
-          ? {
-              price: item.unit_price,
-              currency,
-              ...(typeof item.tax_rate_bp === 'number' ? { taxRateBp: item.tax_rate_bp } : {}),
-              ...(orderLineRequiresShipping(item) ? {} : { requiresShipping: false as const }),
-            }
-          : undefined;
+      type Quote = {
+        items?: {
+          unit_price?: number;
+          tax_rate_bp?: number;
+          requires_shipping?: boolean;
+          personalization_incomplete?: boolean;
+          missing_field_ids?: unknown;
+        }[];
+        currency?: string;
+      };
+      // The quoted line as the guest line keeps it (no-shipping flag only when
+      // false; the incomplete flag only on a line that lacks required values).
+      const pricedLine = (item: NonNullable<Quote['items']>[number] | undefined, currency: string | undefined) => {
+        if (typeof item?.unit_price !== 'number') return undefined;
+        const missing = readMissingFieldIds(item);
+        return {
+          price: item.unit_price,
+          currency,
+          ...(typeof item.tax_rate_bp === 'number' ? { taxRateBp: item.tax_rate_bp } : {}),
+          ...(orderLineRequiresShipping(item) ? {} : { requiresShipping: false as const }),
+          ...(missing ? { personalizationIncomplete: true as const, missingFieldIds: missing } : {}),
+        };
+      };
       const quote = (qLines: HandoffLine[]) =>
         api<Quote>('/orders/quote', {
           method: 'POST',
@@ -944,11 +997,15 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
             ...(marketPreview ? { preview: true } : {}),
             lines: qLines.map(toQuoteLine),
             ...(buyer === 'company' ? { buyer_type: 'COMPANY' } : {}),
+            // A line that only lacks required personalization (e.g. a logo
+            // upload from an external site) is priced and flagged instead of
+            // dropped; the cart asks for the values, the order still requires them.
+            allow_incomplete_personalization: true,
           }),
         });
 
       // price per line index; undefined = rejected
-      const priced: ({ price: number; currency?: string; taxRateBp?: number; requiresShipping?: false } | undefined)[] = new Array(lines.length);
+      const priced: ReturnType<typeof pricedLine>[] = new Array(lines.length);
       try {
         const res = await quote(lines);
         lines.forEach((_, i) => {
@@ -990,6 +1047,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
           bundleOfferId: l.b ?? null,
           ...(p.taxRateBp !== undefined ? { taxRateBp: p.taxRateBp } : {}),
           ...(lineRequiresShipping(p) ? {} : { requiresShipping: false as const }),
+          ...(p.personalizationIncomplete ? { personalizationIncomplete: true as const, missingFieldIds: p.missingFieldIds } : {}),
         });
       });
 
@@ -1720,6 +1778,9 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
           // A logged-in quote prices the server cart; a guest sends its lines.
           ...(token ? {} : { lines: toKustomCartLines(probeLines) }),
           ...(locale ? { locale } : {}),
+          // Hand-off lines still lacking values must not hide unavailable
+          // lines behind a personalization error (only sent for such carts).
+          ...(!token && hasIncompleteLines(probeLines) ? { allow_incomplete_personalization: true } : {}),
         }),
       });
     } catch (err) {
@@ -1729,6 +1790,78 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
       // checkout's business; the probe only drops lines that are gone.
     }
   }, [storeId, items, token, storeSlug, marketKey, marketPreview, locale, removeUnavailableLines]);
+
+  // ── Complete a hand-off line's personalization (QShot) ──
+
+  const completeLineFields = useCallback(
+    async (lineId: string, input: CompleteLineFieldsInput) => {
+      if (isAuthenticated && token) {
+        // Server lines are validated on write; the endpoint merges an
+        // identical line. (Hand-off lines are guest lines today.)
+        const data = await api<unknown>(`/cart/items/${lineId}${localeQuery}`, {
+          method: 'PUT',
+          token,
+          headers: ownerHeaders(),
+          body: JSON.stringify({ custom_fields: input.values }),
+        });
+        adoptServerCart(normalizeCartResponse(data));
+        return;
+      }
+      const line = itemsRef.current.find((i) => i.id === lineId);
+      if (!line || !storeId) return;
+      let values = input.values;
+      let display = input.display;
+      if (input.appStoreSlug) {
+        // Personalization app: the server normalizes the values (line key)
+        // and builds the display lines, as on the product page (D14).
+        const raw = await api<unknown>(validatePath(input.appStoreSlug), {
+          method: 'POST',
+          body: JSON.stringify(
+            buildValidateBody(line.productId, line.variantId ?? null, line.quantity, values, {
+              storeSlug: input.appStoreSlug,
+              locale: locale ?? '',
+              market: marketKey ?? null,
+            }),
+          ),
+        });
+        const result = readValidateResult(raw);
+        if (!result) throw new Error('PERSONALIZATION_VALIDATE_FAILED');
+        if (!result.ok) throw personalizationInvalidError(result.errors);
+        values = result.custom_fields;
+        display = result.display;
+      }
+      // Strict re-price (no leniency flag): a refused value throws the coded
+      // field error; the price is what the order will charge.
+      const [quoteLine] = toKustomCartLines([{ ...line, customFields: values }]);
+      const res = await api<{ items?: { unit_price?: number; tax_rate_bp?: number }[]; currency?: string }>(
+        '/orders/quote',
+        {
+          method: 'POST',
+          headers: storeSlug
+            ? checkoutViewerHeaders(storeSlug, { editHintToken: readEditHintToken(), sessionToken: null })
+            : {},
+          body: JSON.stringify({
+            store_id: storeId,
+            ...(marketKey ? { market_key: marketKey, ...(marketPreview ? { preview: true } : {}) } : {}),
+            lines: [quoteLine],
+            ...(locale ? { locale } : {}),
+            ...(buyer === 'company' ? { buyer_type: 'COMPANY' } : {}),
+          }),
+        },
+      );
+      const item = res?.items?.[0];
+      setItems((prev) =>
+        patchGuestLineFields(prev, lineId, {
+          customFields: values,
+          display,
+          ...(typeof item?.unit_price === 'number' ? { price: item.unit_price } : {}),
+          ...(res?.currency ? { currency: res.currency } : {}),
+          ...(typeof item?.tax_rate_bp === 'number' ? { taxRateBp: item.tax_rate_bp } : {}),
+        }),
+      );
+    },
+    [isAuthenticated, token, localeQuery, ownerHeaders, adoptServerCart, storeId, storeSlug, locale, marketKey, marketPreview, buyer],
+  );
 
   // ── Sync guest cart to server (for checkout) ────────
 
@@ -1828,6 +1961,8 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     migrationDropped,
     migrationDropError,
     hasUnavailableItems: hasUnavailableLines(items),
+    hasIncompleteItems: hasIncompleteLines(items),
+    completeLineFields,
     removeUnavailableLines,
     checkCartAvailability,
     unavailableRemoved,

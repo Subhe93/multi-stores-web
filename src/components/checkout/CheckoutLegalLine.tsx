@@ -31,8 +31,18 @@ function hasFieldValues(item: LegalLineItem): boolean {
 export function CheckoutLegalLine({ items, className = '' }: { items: readonly LegalLineItem[]; className?: string }) {
   const t = useTranslations();
   const lp = useLocalePath();
-  const { checkout_legal_links: enabled } = useCheckoutSettings();
+  const { checkout_legal_links: enabled, terms_checkbox: termsCheckbox } = useCheckoutSettings();
   if (enabled !== true) return null;
+  // Terms-acceptance checkbox (M190): the checkbox already names and links
+  // the terms, so the plain line is dropped (no duplicate). The made-to-order
+  // sentence is not part of the checkbox and stays.
+  if (termsCheckbox === true) {
+    return items.some(hasFieldValues) ? (
+      <div data-testid="checkout-personalised-notice" className={`text-center text-xs text-gray-500 ${className}`}>
+        <p>{t('checkout.personalisedNotice')}</p>
+      </div>
+    ) : null;
+  }
 
   const link = (key: string, slug: string, label: string) => (
     <a

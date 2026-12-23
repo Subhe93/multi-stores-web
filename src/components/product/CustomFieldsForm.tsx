@@ -33,6 +33,12 @@ interface CustomFieldsFormProps {
    * and each caption is a real <label> bound to its control.
    */
   layout?: 'stack' | 'grid';
+  /**
+   * Prefix of the controls' DOM ids (default 'field-', the product page).
+   * The cart passes a per-line prefix: two lines of the same product would
+   * otherwise share ids and a label would focus the other line's control.
+   */
+  idPrefix?: string;
 }
 
 /** Field types that take the full row in the grid layout. */
@@ -139,7 +145,7 @@ function FileInput({ accept, images = false, multiple, value, onChange }: {
                 } else {
                   onChange('');
                 }
-              }} className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+              }} className="absolute -top-1.5 -inset-e-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
                 <X className="w-3 h-3" />
               </button>
             </div>
@@ -161,7 +167,7 @@ function FileInput({ accept, images = false, multiple, value, onChange }: {
 }
 
 export function CustomFieldsForm({
-  fields, values, onChange, errors = {}, showAllErrors = false, fillable = {}, onFill, layout = 'stack',
+  fields, values, onChange, errors = {}, showAllErrors = false, fillable = {}, onFill, layout = 'stack', idPrefix = 'field-',
 }: CustomFieldsFormProps) {
   const grid = layout === 'grid';
   const t = useTranslations();
@@ -218,11 +224,11 @@ export function CustomFieldsForm({
             {field.type !== 'BOOLEAN' && !grid && (
               <p className="text-sm font-semibold text-gray-900 mb-2">
                 {field.label}
-                {field.required && <span className="text-red-500 ml-0.5">*</span>}
+                {field.required && <span className="text-red-500 ms-0.5">*</span>}
               </p>
             )}
             {field.type !== 'BOOLEAN' && grid && (
-              <label htmlFor={`field-${field.id}`} className="mb-2 block text-sm font-semibold text-gray-900">
+              <label htmlFor={`${idPrefix}${field.id}`} className="mb-2 block text-sm font-semibold text-gray-900">
                 {field.label}
                 {field.required && <span className="text-red-500 ms-0.5" aria-hidden="true">*</span>}
               </label>
@@ -230,7 +236,7 @@ export function CustomFieldsForm({
 
             {/* TEXT */}
             {field.type === 'TEXT' && (
-              <input id={`field-${field.id}`} type="text" {...req} value={value ?? ''} placeholder={field.placeholder}
+              <input id={`${idPrefix}${field.id}`} type="text" {...req} value={value ?? ''} placeholder={field.placeholder}
                 aria-invalid={showError || undefined}
                 onChange={(e) => onTextChange(field, e.target.value, (e.nativeEvent as InputEvent).isComposing === true)}
                 onCompositionEnd={(e) => onTextChange(field, e.currentTarget.value, false)}
@@ -239,7 +245,7 @@ export function CustomFieldsForm({
 
             {/* NUMBER */}
             {field.type === 'NUMBER' && (
-              <input id={`field-${field.id}`} type="number" {...req} value={value ?? ''} placeholder={field.placeholder}
+              <input id={`${idPrefix}${field.id}`} type="number" {...req} value={value ?? ''} placeholder={field.placeholder}
                 min={field.validation?.min} max={field.validation?.max}
                 onChange={(e) => onChange(field.id, e.target.value === '' ? '' : Number(e.target.value))}
                 className={inputClass(showError)} />
@@ -248,15 +254,15 @@ export function CustomFieldsForm({
             {/* SELECT */}
             {field.type === 'SELECT' && (
               <div className="relative">
-                <select id={`field-${field.id}`} {...req} value={value ?? ''}
+                <select id={`${idPrefix}${field.id}`} {...req} value={value ?? ''}
                   onChange={(e) => onChange(field.id, e.target.value)}
-                  className={`${inputClass(showError)} appearance-none pr-10`}>
+                  className={`${inputClass(showError)} appearance-none pe-10`}>
                   <option value="">{field.placeholder || t('product.chooseOption')}</option>
                   {field.options?.map((opt) => (
                     <option key={opt} value={opt}>{optionDisplayLabel(field, opt)}</option>
                   ))}
                 </select>
-                <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                <svg className="absolute inset-e-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
                   fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -266,7 +272,7 @@ export function CustomFieldsForm({
             {/* COLOR */}
             {field.type === 'COLOR' && (
               <div className="flex items-center gap-3">
-                <input id={`field-${field.id}`} type="color" value={value || '#000000'}
+                <input id={`${idPrefix}${field.id}`} type="color" value={value || '#000000'}
                   onChange={(e) => onChange(field.id, e.target.value)}
                   className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5" />
                 <span className="text-sm text-gray-500 uppercase font-mono">{value || '#000000'}</span>
@@ -275,7 +281,7 @@ export function CustomFieldsForm({
 
             {/* TEXTAREA */}
             {field.type === 'TEXTAREA' && (
-              <textarea id={`field-${field.id}`} {...req} value={value ?? ''} placeholder={field.placeholder} rows={4}
+              <textarea id={`${idPrefix}${field.id}`} {...req} value={value ?? ''} placeholder={field.placeholder} rows={4}
                 aria-invalid={showError || undefined}
                 onChange={(e) => onTextChange(field, e.target.value, (e.nativeEvent as InputEvent).isComposing === true)}
                 onCompositionEnd={(e) => onTextChange(field, e.currentTarget.value, false)}
@@ -284,35 +290,35 @@ export function CustomFieldsForm({
 
             {/* BOOLEAN */}
             {field.type === 'BOOLEAN' && (
-              <label htmlFor={`field-${field.id}`} className="flex items-center gap-2.5 cursor-pointer group">
-                <input id={`field-${field.id}`} type="checkbox" checked={!!value}
+              <label htmlFor={`${idPrefix}${field.id}`} className="flex items-center gap-2.5 cursor-pointer group">
+                <input id={`${idPrefix}${field.id}`} type="checkbox" checked={!!value}
                   onChange={(e) => onChange(field.id, e.target.checked)}
                   className="w-4 h-4 rounded border-gray-300 transition-colors"
                   style={{ accentColor: 'var(--store-primary, #2563eb)' }} />
                 <span className="text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  {field.label}{field.required && <span className="text-red-500 ml-0.5">*</span>}
+                  {field.label}{field.required && <span className="text-red-500 ms-0.5">*</span>}
                 </span>
               </label>
             )}
 
             {/* DATE */}
             {field.type === 'DATE' && (
-              <input id={`field-${field.id}`} type="date" {...req} value={value ?? ''}
+              <input id={`${idPrefix}${field.id}`} type="date" {...req} value={value ?? ''}
                 onChange={(e) => onChange(field.id, e.target.value)} className={inputClass(showError)} />
             )}
 
             {/* FONT */}
             {field.type === 'FONT' && (
               <div className="relative">
-                <select id={`field-${field.id}`} {...req} value={value ?? ''}
+                <select id={`${idPrefix}${field.id}`} {...req} value={value ?? ''}
                   onChange={(e) => onChange(field.id, e.target.value)}
-                  className={`${inputClass(showError)} appearance-none pr-10`}>
+                  className={`${inputClass(showError)} appearance-none pe-10`}>
                   <option value="">{field.placeholder || t('product.selectFont')}</option>
                   {(field.options?.length ? field.options : COMMON_FONTS).map((font) => (
                     <option key={font} value={font} style={{ fontFamily: font }}>{optionDisplayLabel(field, font)}</option>
                   ))}
                 </select>
-                <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                <svg className="absolute inset-e-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
                   fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>

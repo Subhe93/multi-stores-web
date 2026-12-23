@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
 import { ShoppingCart, Lock, ChevronLeft, Tag, X, Loader2, Minus, Plus } from 'lucide-react';
@@ -38,6 +38,10 @@ import { cartRequiresShipping } from '@/lib/requiresShipping';
 import { availableLines } from '@/lib/cartAvailability';
 import { countryName } from '@/lib/marketSwitch';
 import { UnavailableRemovedNotice, useCartAvailabilityCheck } from '@/components/cart/UnavailableRemovedNotice';
+import { CompleteLineFields } from '@/components/cart/CompleteLineFields';
+import { IncompleteLinesHint } from '@/components/cart/IncompleteLinesHint';
+import { useCartLineFields } from '@/hooks/useCartLineFields';
+import { useParams } from 'next/navigation';
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 function CartSkeleton() {
@@ -146,9 +150,11 @@ interface CartItemRowProps {
   /** Set when stock is what bounds the line (`lineQuantityCap`): the hint
    *  then reads "Only N left". */
   stockLeft?: number | null;
+  /** QShot hand-off: the "complete your item" form, shown under the row. */
+  completion?: ReactNode;
 }
 
-function CartItemRow({ item, onUpdateQuantity, onRemove, onClearBundle, maxQuantity = null, maxPerOrder, stockLeft = null }: CartItemRowProps) {
+function CartItemRow({ item, onUpdateQuantity, onRemove, onClearBundle, maxQuantity = null, maxPerOrder, stockLeft = null, completion = null }: CartItemRowProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { currency } = useCart();
@@ -208,7 +214,9 @@ function CartItemRow({ item, onUpdateQuantity, onRemove, onClearBundle, maxQuant
 
   return (
     // data-clarity-mask: cart lines can carry personalization (names).
-    <div ref={rowRef} data-clarity-mask="True" className={`flex gap-4 py-5 border-b border-gray-200 last:border-b-0 transition-opacity ${updating ? 'opacity-50' : ''}`}>
+    <div ref={rowRef} data-clarity-mask="True" className={`${completion ? '' : 'flex gap-4 '}py-5 border-b border-gray-200 last:border-b-0 transition-opacity ${updating ? 'opacity-50' : ''}`}>
+      {/* A line to complete (QShot hand-off) stacks its form under the row. */}
+      <RowContent wrap={Boolean(completion)}>
       {/* Thumbnail */}
       <div className="relative w-20 h-20 shrink-0">
         <div className={`w-full h-full rounded-lg overflow-hidden border border-gray-200 bg-gray-50 ${unavailable ? 'opacity-50 grayscale' : ''}`}>
@@ -361,8 +369,15 @@ function CartItemRow({ item, onUpdateQuantity, onRemove, onClearBundle, maxQuant
         )}
       </div>
       )}
+      </RowContent>
+      {completion}
     </div>
   );
+}
+
+/** The row's own content: a flex row of its own when a form follows below. */
+function RowContent({ wrap, children }: { wrap: boolean; children: ReactNode }) {
+  return wrap ? <div className="flex gap-4">{children}</div> : <>{children}</>;
 }
 
 // ── Main Cart Page ─────────────────────────────────────────────────────────────
@@ -376,11 +391,15 @@ export default function StoreCartPage() {
     items, loading, subtotal, total, coupon, currency, pricesUpdated, handoffDropped, migrationDropped, migrationDropError, dismissPricesNotice,
     taxLines, taxPricingMode, taxEstimated, totalWithTax, b2bNet, netItems,
     itemCount, updateQuantity, removeItem, clearBundle, clearCart, applyCoupon, removeCoupon,
-    hasUnavailableItems,
+    hasUnavailableItems, hasIncompleteItems,
   } = useCart();
   // Reason of the first line that could not be moved (coded API error).
   const codedError = useCodedApiError();
   const display = useDisplayPrice();
+  // QShot hand-off: field definitions of lines that still lack values (no
+  // request for carts without such a line).
+  const storeSlug = (useParams<{ storeSlug?: string }>()?.storeSlug as string | undefined) || undefined;
+  const lineFields = useCartLineFields(items, storeSlug, locale);
   const { isCompany } = useBuyerType();
   const taxExclusive = taxPricingMode === 'EXCLUSIVE';
   // Company view on an INCLUSIVE store (b2b app, M2-DESIGN §4.3 / L4): net
@@ -492,6 +511,14 @@ export default function StoreCartPage() {
                   maxQuantity={lineQuantityCap(item, items).max}
                   maxPerOrder={item.maxPerOrder}
                   stockLeft={lineQuantityCap(item, items).stock}
+                  completion={item.personalizationIncomplete ? (
+                    <CompleteLineFields
+                      item={item}
+                      state={lineFields.byLine[item.id]}
+                      onRetry={lineFields.retry}
+                      storeSlug={storeSlug}
+                    />
+                  ) : null}
                 />
               ))}
             </div>
@@ -752,8 +779,9 @@ export default function StoreCartPage() {
                 )}
               </div>
 
-              {/* Checkout button (blocked while lines unavailable in this market remain) */}
-              {hasUnavailableItems ? (
+              {/* Checkout button (blocked while lines unavailable in this market
+                  remain, or hand-off lines still lack required values) */}
+              {hasUnavailableItems || hasIncompleteItems ? (
                 <div className="mt-1 space-y-1.5">
                   <button
                     type="button"
@@ -764,7 +792,8 @@ export default function StoreCartPage() {
                     <Lock className="w-4 h-4" />
                     {t('cart.checkout')}
                   </button>
-                  <RemoveUnavailableHint />
+                  {hasUnavailableItems && <RemoveUnavailableHint />}
+                  {hasIncompleteItems && <IncompleteLinesHint items={items} />}
                 </div>
               ) : (
               <Link

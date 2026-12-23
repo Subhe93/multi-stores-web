@@ -465,7 +465,22 @@
     "productFallback": "Product",
     "bundleFallback": "Bundle",
     "onlyLeft": "{count, plural, =0 {Out of stock} other {Only # left}}",
-    "maxPerOrder": "Max {max} per order"
+    "maxPerOrder": "Max {max} per order",
+    "completeLine": {
+      "title": "Complete your item",
+      "intro": "This item needs a few more details before you can check out.",
+      "optional": "optional",
+      "save": "Save details",
+      "saving": "Saving…",
+      "saveFailed": "Your details could not be saved. Please try again.",
+      "loadFailed": "The fields for this item could not be loaded.",
+      "retry": "Try again",
+      "onProductPage": "Complete this item on the product page",
+      "missing": "Details missing – complete them in the cart",
+      "checkoutBlocked": "Complete the details of {products} to check out.",
+      "checkoutBlockedGeneric": "Complete the missing details of your items to check out.",
+      "openCart": "Go to cart"
+    }
   },
   "checkout": {
     "returnToStore": "Return to store",
@@ -593,7 +608,8 @@
       "unavailable": "One or more items in your cart are no longer available. Please update your cart and try again.",
       "maxPerOrder": "Your cart has more of a product than one order allows. Please lower the quantity in your cart and try again.",
       "invalidParticipant": "A participant's personal identity number is not valid. Please check the participant details in your cart and try again.",
-      "paymentMethodUnavailable": "This payment method is no longer available here. Please choose another one."
+      "paymentMethodUnavailable": "This payment method is no longer available here. Please choose another one.",
+      "termsNotAccepted": "The purchase terms were not accepted. Please tick the box in the payment window and try again."
     },
     "personalizationInvalid": "The personalization of {products} needs to be updated before you can check out.",
     "personalizationInvalidGeneric": "The personalization of an item in your cart needs to be updated before you can check out.",
@@ -626,7 +642,15 @@
     "legalTerms": "terms of sale",
     "legalReturns": "returns policy",
     "legalPrivacy": "privacy policy",
-    "personalisedNotice": "Personalised products are made to order. The returns policy explains what can be returned."
+    "personalisedNotice": "Personalised products are made to order. The returns policy explains what can be returned.",
+    "termsCheckboxRequired": "Please accept the purchase terms to continue.",
+    "termsReturnsLink": "Returns policy",
+    "termsAcceptedLine": "You accepted the purchase terms (version {version}) on {date}.",
+    "termsLinkTerms": "Purchase terms",
+    "termsLinkPrivacy": "Privacy policy",
+    "termsOrderNotAccepted": "This order was placed without accepting the purchase terms. Please go back to your cart and order again.",
+    "personalizationIncomplete": "Complete the personalization of {products} in your cart before you check out.",
+    "personalizationIncompleteGeneric": "Complete the personalization of your items in the cart before you check out."
   },
   "auth": {
     "passwordPlaceholder": "Enter your password",
@@ -1140,6 +1164,7 @@
     "PROMOTION_COUPON_MIN_AMOUNT": "Your order does not reach the minimum amount for this coupon",
     "PROMOTION_COUPON_MIN_QUANTITY": "Your order does not have enough items for this coupon",
     "MARKET_PAYMENT_METHOD_NOT_ALLOWED": "This payment method isn't available for your country. Please choose another one.",
+    "CHECKOUT_TERMS_NOT_ACCEPTED": "You must accept the purchase terms to place this order.",
     "KUSTOM_CURRENCY_NOT_ENABLED": "Klarna can't take payments in this currency yet. Please choose another payment method.",
     "REVIEW_NOT_PURCHASED": "Only customers who bought this product can review it.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "This order cannot be reviewed (it is unpaid, cancelled or refunded).",
