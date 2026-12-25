@@ -192,6 +192,30 @@ describe('useCart hand-off with incomplete personalization', () => {
     expect(probe.cart!.hasIncompleteItems).toBe(false);
   });
 
+  it('stays loading (never "empty") from the landing until the lines are priced', async () => {
+    let release: (v: unknown) => void = () => {};
+    api.mockImplementation((path: string) =>
+      path === '/orders/quote'
+        ? new Promise((resolve) => { release = resolve; })
+        : Promise.resolve({}),
+    );
+    land([line()], '&cs=ext');
+    // The quote is still pending: the cart must not report "loaded and empty".
+    await waitFor(() => expect(quoteCalls()).toHaveLength(1));
+    expect(probe.cart!.items).toHaveLength(0);
+    expect(probe.cart!.loading).toBe(true);
+    await act(async () => { release({ currency: 'SEK', items: [{ unit_price: 249 }] }); });
+    await waitFor(() => expect(probe.cart?.items).toHaveLength(1));
+    expect(probe.cart!.loading).toBe(false);
+  });
+
+  it('a landing whose only line is rejected stops loading', async () => {
+    api.mockRejectedValue(Object.assign(new Error('bad'), { status: 400 }));
+    land([line()]);
+    await waitFor(() => expect(probe.cart?.handoffDropped).toBe(1));
+    await waitFor(() => expect(probe.cart!.loading).toBe(false));
+  });
+
   it('cs=ext marks the landing as external and is stripped from the URL', async () => {
     api.mockResolvedValue({ currency: 'SEK', items: [{ unit_price: 249 }] });
     land([line()], '&cs=ext');

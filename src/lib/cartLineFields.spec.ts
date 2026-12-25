@@ -8,6 +8,7 @@ import {
   lineCompletion,
   mergeLineValues,
   readCartFieldsAnswer,
+  unlabelledLineDisplay,
   type CartFieldsEntry,
 } from './cartLineFields';
 
@@ -189,5 +190,19 @@ describe('completionDisplay', () => {
     expect(completionDisplay({ [F_NAME]: 'ACME', stale: 'x' }, c.allFields)).toEqual([
       { id: F_NAME, label: 'name (en)', value: 'ACME', display: null },
     ]);
+  });
+});
+
+describe('unlabelledLineDisplay (hand-off line without labels)', () => {
+  it('labels the values in field order, in the page locale, and skips unknown ids', () => {
+    const lines = unlabelledLineDisplay(entry(), { [F_TITLE]: 'CEO', 'gone-field': 'x', [F_NAME]: 'Sara | Omar' }, 'ar', 'en');
+    expect(lines.map((l) => [l.id, l.label, l.value])).toEqual([
+      [F_NAME, 'name (ar)', 'Sara | Omar'],
+      [F_TITLE, 'title (ar)', 'CEO'],
+    ]);
+  });
+
+  it('no known field gives no lines (the cart keeps the bare values)', () => {
+    expect(unlabelledLineDisplay(entry(), { 'gone-field': 'x' }, 'en', 'en')).toEqual([]);
   });
 });

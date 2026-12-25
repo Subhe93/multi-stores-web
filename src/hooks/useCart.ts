@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useLayoutEffect,
   useCallback,
   useMemo,
   useRef,
@@ -779,6 +780,9 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
   const [handoffExternal, setHandoffExternal] = useState(false);
   // Lines the hand-off could not carry over (rejected by the quote).
   const [handoffDropped, setHandoffDropped] = useState(0);
+  // True from the first paint of a `?c=` landing until its lines were priced
+  // and merged, so the cart shows its loading state instead of "empty".
+  const [handoffPending, setHandoffPending] = useState(false);
   // Guest lines rejected when moved to the server cart on login.
   const [migrationDropped, setMigrationDropped] = useState(0);
   const [migrationDropError, setMigrationDropError] = useState<unknown>(null);
@@ -950,6 +954,19 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
   // one rejected line does not sink the rest); rejected lines are dropped
   // and counted. Logged-in customers only need the server-cart refetch the
   // effect below already performs. The param is stripped from the URL.
+  useLayoutEffect(() => {
+    // Before the first paint: the landing effect below only runs once auth
+    // is hydrated and then awaits a quote. Same guard as that effect, plus a
+    // timeout so a landing that never completes cannot hide the cart forever.
+    if (!marketKey || typeof window === 'undefined') return;
+    if (!new URL(window.location.href).searchParams.get(CART_HANDOFF_PARAM)) return;
+    setHandoffPending(true);
+    const timer = window.setTimeout(() => setHandoffPending(false), 20000);
+    return () => window.clearTimeout(timer);
+    // Mount only: the param is read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!marketKey || !authReady || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
@@ -965,6 +982,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     // Lines the sender could not fit into the 4 KB cap (L9).
     if (senderDropped > 0) setHandoffDropped(senderDropped);
     const lines = decodeGuestCart(param);
+    if (lines.length === 0 || isAuthenticated) setHandoffPending(false);
     if (lines.length === 0) return;
     if (isAuthenticated) {
       setHandoffExternal(external);
@@ -1076,8 +1094,9 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
         setPricesUpdated(true);
       }
       if (dropped > 0) setHandoffDropped((n) => n + dropped);
-    })();
-    return () => { cancelled = true; };
+      setHandoffPending(false);
+    })().catch(() => setHandoffPending(false));
+    return () => { cancelled = true; setHandoffPending(false); };
     // Runs once auth is hydrated: the param is consumed on that pass.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marketKey, marketPreview, authReady, buyer]);
@@ -1949,7 +1968,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
 
   const value: CartContextValue = {
     items: shownItems,
-    loading,
+    loading: loading || handoffPending,
     // A legacy coupon still being validated for this store is not applied
     // yet: no surface shows it and no quote / order sends it.
     coupon: coupon?.unverified ? null : coupon,

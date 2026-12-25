@@ -215,6 +215,21 @@ export function completionApiErrors(
   return one ? { [one.fieldId]: one.message } : null;
 }
 
+/**
+ * "label: value" lines for a line that arrived without labels (hand-off):
+ * every value whose field this product still has, in field order.
+ */
+export function unlabelledLineDisplay(
+  entry: CartFieldsEntry,
+  values: Record<string, unknown>,
+  locale: string,
+  primaryLocale: string,
+): FieldDisplayLine[] {
+  const fields = mapFormFields(entryProduct(entry), locale, primaryLocale);
+  const order = new Map(fields.map((f, i) => [f.id, i]));
+  return completionDisplay(values, fields).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+}
+
 /** Display lines of the completed values (labels of the product's fields). */
 export function completionDisplay(values: Record<string, unknown>, allFields: FormField[]): FieldDisplayLine[] {
   // Only fields of this product (a stale key never shows as a raw id).

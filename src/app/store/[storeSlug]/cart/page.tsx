@@ -41,6 +41,8 @@ import { UnavailableRemovedNotice, useCartAvailabilityCheck } from '@/components
 import { CompleteLineFields } from '@/components/cart/CompleteLineFields';
 import { IncompleteLinesHint } from '@/components/cart/IncompleteLinesHint';
 import { useCartLineFields } from '@/hooks/useCartLineFields';
+import { useCartLineLabels } from '@/hooks/useCartLineLabels';
+import { useStorePrimaryLocale } from '@/hooks/useStorePrimaryLocale';
 import { useParams } from 'next/navigation';
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
@@ -400,6 +402,9 @@ export default function StoreCartPage() {
   // request for carts without such a line).
   const storeSlug = (useParams<{ storeSlug?: string }>()?.storeSlug as string | undefined) || undefined;
   const lineFields = useCartLineFields(items, storeSlug, locale);
+  // Hand-off lines carry values without labels: resolve them for display.
+  const primaryLocale = useStorePrimaryLocale() ?? locale;
+  const labelledItems = useCartLineLabels(items, storeSlug, locale, primaryLocale);
   const { isCompany } = useBuyerType();
   const taxExclusive = taxPricingMode === 'EXCLUSIVE';
   // Company view on an INCLUSIVE store (b2b app, M2-DESIGN §4.3 / L4): net
@@ -501,7 +506,7 @@ export default function StoreCartPage() {
           {/* ── Left: Items ─────────────────────────────────── */}
           <div className="lg:col-span-7">
             <div className="divide-y divide-gray-200">
-              {items.map((item) => (
+              {labelledItems.map((item) => (
                 <CartItemRow
                   key={item.id}
                   item={item}
@@ -557,7 +562,7 @@ export default function StoreCartPage() {
 
               {/* Mini item list (masked in Clarity recordings) */}
               <div className="space-y-3 mb-4" data-clarity-mask="True">
-                {items.map((item) => {
+                {labelledItems.map((item) => {
                   const img = resolveMediaUrl(item.imageUrl || item.image);
                   const title = item.title || item.name || t('cart.productFallback');
                   return (
