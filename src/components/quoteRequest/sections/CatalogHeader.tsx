@@ -22,6 +22,7 @@ import { StoreImage } from '@/components/StoreImage';
 import { resolveMediaUrl } from '@/lib/api';
 import { loadQuoteLabels } from '@/lib/quoteRequest/labels';
 import { fill } from '@/lib/quoteRequest/text';
+import { menuShortcuts, searchPanelSettings } from '@/lib/smartSearch/options';
 import { isSvgSrc } from '@/lib/storeMedia';
 import { localizeStoreUrl, storeLocalePrefix } from '@/lib/storeUrl';
 import { colorOr, numberOr } from '@/themes/elementStyles';
@@ -94,8 +95,26 @@ export function CatalogHeaderSection({ settings, content, locale, primaryLocale,
   const logoBox = headerLogoBox(parseLogoFit(settings.logo_fit ?? 'height'), numberOr(settings.logo_size, 40));
   const notice = typeof content.notice === 'string' ? content.notice.trim() : '';
 
+  // Store app `smart_search`: the instant search panel also needs the store,
+  // the link prefix and the main menu entries (its shortcuts). Without the
+  // app (or with its suggestions switched off) the search islands get
+  // exactly the props of before.
+  const panelSettings = searchPanelSettings(ctx.apps);
+  const smart =
+    panelSettings
+      ? {
+          storeSlug,
+          minChars: panelSettings.minChars,
+          locale,
+          lp,
+          dir: locale === 'ar' ? ('rtl' as const) : ('ltr' as const),
+          shortcuts: menuShortcuts(navItems),
+          accent,
+          onAccent,
+        }
+      : null;
   const search = showSearch
-    ? { action: `${lp}/products`, goBase: `${lp}/go`, labels: text, fg, bg, borderColor }
+    ? { action: `${lp}/products`, goBase: `${lp}/go`, labels: text, fg, bg, borderColor, ...(smart ? { smart } : {}) }
     : null;
 
   return (

@@ -31,6 +31,9 @@ import { EXPLORER_PAGE_SIZE, explorerPageParams, type ExplorerInit } from '@/lib
 import { localPage } from '@/lib/listingFilters/local';
 import { searchMetaLabels, type SearchMeta } from '@/lib/searchMeta';
 import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
+import { HEADING_LINK_CLASS, SearchResultsHeading, SearchZeroState, searchHeadingLabels } from '@/components/search/SearchResultsHeading';
+import { ChangeSearchButton, useHasSearchHost } from '@/components/search/SearchPageParts.client';
+import { announceSearchTerm } from '@/lib/smartSearch/host';
 import {
   EXPLORER_SORTS,
   activeFilterCount,
@@ -131,6 +134,8 @@ export function ListingExplorer({
   const t = useTranslations('listing');
   const tp = useTranslations('product');
   const tc = useTranslations('common');
+  // Store app `smart_search` only: the texts of the results heading.
+  const tRoot = useTranslations();
   const groupTitle = useGroupTitle();
   const market = useMarket();
   const marketKey = market?.key;
@@ -293,6 +298,47 @@ export function ListingExplorer({
     [],
   );
 
+  // A navigation to another query of the same listing (the header search,
+  // a link): the router keeps this component mounted and hands it a new
+  // server-rendered `init`. The URL is the source of truth here too; the
+  // listing's own changes (pushState) already match it and are left alone.
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  const seenInit = useRef(init.state);
+  useEffect(() => {
+    if (seenInit.current === init.state) return;
+    seenInit.current = init.state;
+    const params = new URLSearchParams(window.location.search);
+    const s = parseFilterState(params, { legacyCollection });
+    if (stateKey(s) === stateKey(stateRef.current)) return;
+    if (timer.current) clearTimeout(timer.current);
+    lastWrite.current = null;
+    setState(s);
+    setSearchText(s.search ?? '');
+    if (stateKey(s) === stateKey(init.state)) {
+      // The server already rendered this query: no request.
+      reqId.current += 1;
+      setLoading(false);
+      setSkeleton(false);
+      setError(false);
+      setResult({
+        key: stateKey(init.state),
+        products: init.products,
+        total: init.total,
+        hasMore: init.hasMore,
+        facets: init.facets,
+        page: init.page ?? 1,
+        first: init.page ?? 1,
+        ...(init.searchMeta ? { searchMeta: init.searchMeta } : {}),
+      });
+      return;
+    }
+    const pageParam = parseListingPage(params.get('page') ?? undefined);
+    load(s, 'page' in pageParam ? pageParam.page : 1);
+  }, [init, legacyCollection, load]);
+
   // Coming back from a product page, the router may restore the page as it
   // was first rendered while the address bar holds later filters: the URL
   // wins once on mount.
@@ -382,6 +428,24 @@ export function ListingExplorer({
     else delete next.search;
     if ((next.search ?? '') === (state.search ?? '')) return;
     apply(next, { debounce: now ? 0 : 400, group: 'search' });
+  };
+
+  // ── Results heading (store app `smart_search`, catalogue listing) ────
+  // A search gets the heading instead of the page banner and the thin
+  // "showing results for" line; the header's search field is then the one
+  // search field of the page (kept here only when the header has none).
+  const heading = init.searchHeading === true && Boolean(state.search);
+  const headerSearch = useHasSearchHost();
+  const ownSearchField = !(heading && headerSearch);
+  const searchTerm = state.search ?? '';
+  useEffect(() => {
+    if (init.searchHeading) announceSearchTerm(searchTerm);
+  }, [init.searchHeading, searchTerm]);
+  const clearSearch = () => {
+    setSearchText('');
+    const next = { ...state };
+    delete next.search;
+    apply(next, { debounce: 0 });
   };
 
   // ── Phone sheet (draft) ──────────────────────────────────────────────
@@ -595,13 +659,18 @@ export function ListingExplorer({
           {densitySwitch}
         </div>
       </div>
-      <div className="lx-toolbar-sub">
-        <p className="lx-count hidden lg:block" aria-hidden="true">
-          {countText}
-        </p>
-        {chips}
-        {!rail && searchField('hidden lg:flex lx-search-compact')}
-      </div>
+      {/* Under the results heading the row holds the active chips only. */}
+      {!(heading && filterCount === 0 && (rail || !ownSearchField)) && (
+        <div className="lx-toolbar-sub">
+          {!heading && (
+            <p className="lx-count hidden lg:block" aria-hidden="true">
+              {countText}
+            </p>
+          )}
+          {chips}
+          {!rail && ownSearchField && searchField('hidden lg:flex lx-search-compact')}
+        </div>
+      )}
     </div>
   );
 
@@ -616,7 +685,7 @@ export function ListingExplorer({
           </button>
         )}
       </div>
-      {searchField('mb-2')}
+      {ownSearchField && searchField('mb-2')}
       {groups.map((g, i) => {
         const isOpen = railOpen[g] ?? (i < 4 || groupCount(g, state) > 0);
         const bodyId = `lx-rail-${g}`;
@@ -692,7 +761,27 @@ export function ListingExplorer({
     </div>
   );
 
-  const empty = (
+  const headingLabels = heading ? searchHeadingLabels(tRoot) : null;
+  // The answer on screen belongs to the state in the URL (not an older one).
+  const settled = result.key === stateKey(state);
+  // A search that found nothing, with no filter to undo: sorting and density
+  // have nothing to act on, so the toolbar leaves the stage to the zero state.
+  const bareZero = heading && settled && !busy && !skeleton && !error && products.length === 0 && filterCount === 0;
+  const emptyButtons = (
+    <>
+      {filterCount > 0 && (
+        <button type="button" className="lx-btn lx-btn-primary" onClick={() => apply(clearFilters(state), { debounce: 0 })}>
+          {t('resetFilters')}
+        </button>
+      )}
+    </>
+  );
+
+  const empty = headingLabels ? (
+    <SearchZeroState term={searchTerm} labels={headingLabels} browseHref={`${init.lp}${init.basePath}`}>
+      {emptyButtons}
+    </SearchZeroState>
+  ) : (
     <div className="lx-empty">
       <span className="lx-empty-mark" aria-hidden="true">
         <Search className="w-7 h-7" />
@@ -706,16 +795,7 @@ export function ListingExplorer({
           </button>
         )}
         {state.search && (
-          <button
-            type="button"
-            className="lx-btn lx-btn-ghost"
-            onClick={() => {
-              setSearchText('');
-              const next = { ...state };
-              delete next.search;
-              apply(next, { debounce: 0 });
-            }}
-          >
+          <button type="button" className="lx-btn lx-btn-ghost" onClick={clearSearch}>
             {t('clearSearch')}
           </button>
         )}
@@ -734,10 +814,12 @@ export function ListingExplorer({
 
   const body = (
     <>
-      <p className="lx-count lg:hidden mb-4" aria-hidden="true">
-        {countText}
-      </p>
-      {!skeleton && !(error && products.length === 0) && (
+      {!heading && (
+        <p className="lx-count lg:hidden mb-4" aria-hidden="true">
+          {countText}
+        </p>
+      )}
+      {!heading && !skeleton && !(error && products.length === 0) && (
         // Smart search: "showing results for" / "did you mean" (nothing without the app).
         <SearchMetaLine
           meta={result.searchMeta}
@@ -804,7 +886,7 @@ export function ListingExplorer({
             </div>
           </section>
         ))}
-      <div className="pt-5 pb-2">{searchField('')}</div>
+      {ownSearchField && <div className="pt-5 pb-2">{searchField('')}</div>}
     </FilterSheet>
   );
 
@@ -814,17 +896,36 @@ export function ListingExplorer({
       <p className="lx-sr" role="status" aria-live="polite">
         {busy ? t('updating') : countText}
       </p>
+      {headingLabels && (
+        <SearchResultsHeading
+          term={searchTerm}
+          countText={settled && result.total > 0 ? countText : undefined}
+          meta={settled ? result.searchMeta : undefined}
+          labels={headingLabels}
+          empty={products.length === 0}
+          busy={busy}
+          onPick={(q) => onSearch(q, true)}
+          actions={
+            <>
+              <ChangeSearchButton term={searchTerm} label={tRoot('smartSearch.changeSearch')} />
+              <button type="button" className={HEADING_LINK_CLASS} onClick={clearSearch}>
+                {t('clearSearch')}
+              </button>
+            </>
+          }
+        />
+      )}
       {settings.style === 'rail' ? (
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 xl:gap-14">
           {rail}
           <div className="min-w-0">
-            {toolbar(true)}
+            {!bareZero && toolbar(true)}
             {body}
           </div>
         </div>
       ) : (
         <>
-          {toolbar(false)}
+          {!bareZero && toolbar(false)}
           {body}
         </>
       )}

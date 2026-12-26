@@ -16,6 +16,8 @@ import { Search, X } from 'lucide-react';
 import { useStoreApp } from '@/hooks/useStoreApps';
 import type { QuoteLabels } from '@/lib/quoteRequest/text';
 import { looksLikeArticleCode } from '@/lib/supplierGo/code';
+import type { SearchShortcut } from '@/lib/smartSearch/options';
+import { CatalogSmartSearchLazy } from './lazyCatalogSmartSearch';
 
 /** Longest search text sent on. */
 const SEARCH_MAX = 100;
@@ -30,6 +32,25 @@ export interface CatalogHeaderSearchProps {
   fg: string;
   bg: string;
   borderColor: string;
+  /**
+   * Store app `smart_search` only (absent otherwise): what the instant
+   * search panel needs beside the props above.
+   */
+  smart?: CatalogSmartSearch;
+}
+
+export interface CatalogSmartSearch {
+  storeSlug: string;
+  locale: string;
+  /** Locale prefix of store links ('' or '/ar'). */
+  lp: string;
+  dir: 'ltr' | 'rtl';
+  /** Top-level entries of the header menu. */
+  shortcuts: SearchShortcut[];
+  /** Shortest text that asks for suggestions (app setting). */
+  minChars?: number;
+  accent: string;
+  onAccent: string;
 }
 
 /** Where a submitted text goes: the code page for a code (supplier store only), else the listing search. */
@@ -46,7 +67,10 @@ const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => 
 
 export function CatalogHeaderSearch(props: CatalogHeaderSearchProps) {
   const app = useStoreApp('catalog_quote');
+  const smart = useStoreApp('smart_search');
   if (!app) return null;
+  // Store app `smart_search`: the same field and button open the instant search panel.
+  if (smart && props.smart) return <CatalogSmartSearchLazy {...props} smart={props.smart} />;
   return props.mode === 'toggle' ? <SearchToggle {...props} /> : <SearchForm {...props} className="hidden md:flex w-full max-w-xs" />;
 }
 
@@ -113,7 +137,7 @@ function SearchForm({
   );
 }
 
-function SearchToggle(props: CatalogHeaderSearchProps) {
+export function SearchToggle(props: CatalogHeaderSearchProps) {
   const { action, labels, bg, borderColor } = props;
   const panelId = useId();
   const hydrated = useHydrated();

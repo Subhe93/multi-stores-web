@@ -25,7 +25,7 @@ import { hover, surface } from '../../../creative/recipes';
 import { HeaderBarMobileMenu, type MobileMenuItem } from './HeaderBarMobileMenu.client';
 import { HeaderBarDesktopNav, type DesktopNavItem } from './HeaderBarDesktopNav.client';
 import { ActiveLink } from './ActiveLink.client';
-import { navActiveLook, parseNavActiveStyle } from './navActiveLook';
+import { navActiveLook, parseNavActiveStyle, pillTextColor } from './navActiveLook';
 import { headerLogoBox, parseLogoFit } from './headerLogo';
 import { HeaderLocaleControl } from './HeaderLocaleControl.client';
 import { isRegionMode } from '@/lib/region';
@@ -33,6 +33,8 @@ import { HeaderCartButton } from './HeaderCartButton.client';
 import { BlurOnNavigate } from './BlurOnNavigate.client';
 import { HeaderScrollState } from './HeaderScrollState.client';
 import { HeaderOverlayHome } from './HeaderOverlayHome.client';
+import { SmartSearchLink } from '@/components/search/SmartSearchHosts.client';
+import { menuShortcuts, searchPanelSettings } from '@/lib/smartSearch/options';
 
 interface NavItem {
   label?: string;
@@ -216,6 +218,21 @@ function HeaderBar({ settings, content, locale, primaryLocale, pathPrefix, store
   const cartUrl = `${lp}/cart`;
   const accountUrl = `${lp}/account`;
   const searchUrl = `${lp}/products`;
+  // Store app `smart_search`: what the instant search panel needs (null
+  // without the app or with its suggestions off: the search icon stays the
+  // plain link below).
+  const panelSettings = searchPanelSettings(ctx?.apps);
+  const smartSearch =
+    panelSettings
+      ? {
+          storeSlug,
+          minChars: panelSettings.minChars,
+          locale,
+          lp,
+          action: searchUrl,
+          shortcuts: menuShortcuts(navItems),
+        }
+      : null;
 
   const header = (
     <header
@@ -400,7 +417,21 @@ function HeaderBar({ settings, content, locale, primaryLocale, pathPrefix, store
 
           {/* Action icons */}
           <div className="flex items-center gap-1">
-            {showSearch && (
+            {showSearch && smartSearch && (
+              // Store app `smart_search`: the same link opens the search panel.
+              <SmartSearchLink
+                config={smartSearch}
+                look={{ bg, fg, borderColor, accent, onAccent: pillTextColor(accent) }}
+                dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                label={t('common.search')}
+                placeholder={t('product.searchPlaceholder')}
+                inputLabel={t('smartSearch.inputLabel')}
+                className="size-9 inline-flex items-center justify-center rounded-md hover:bg-black/5 transition"
+              >
+                <Search className="size-4" />
+              </SmartSearchLink>
+            )}
+            {showSearch && !smartSearch && (
               <Link
                 prefetch={false}
                 href={searchUrl}

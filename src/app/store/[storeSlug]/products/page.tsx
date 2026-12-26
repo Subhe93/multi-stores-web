@@ -37,6 +37,14 @@ import { isListingPageOutOfRange, listingBaseQuery, listingPageCanonical, parseL
 import { EXPLORER_PAGE_SIZE } from '@/lib/listingFilters/explorer';
 import { searchMetaLabels } from '@/lib/searchMeta';
 import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
+import { isAppEnabled, normalizeStoreApps } from '@/lib/storeApps';
+import {
+  HEADING_LINK_CLASS,
+  SearchResultsHeading,
+  SearchZeroState,
+  searchHeadingLabels,
+} from '@/components/search/SearchResultsHeading';
+import { ChangeSearchButton, OwnSearchField, SearchBannerGate } from '@/components/search/SearchPageParts.client';
 
 /** Query keys of the built-in listing links (server mode pager), in order. */
 const LISTING_LINK_KEYS = ['search', 'category', 'creator_category', 'sort'] as const;
@@ -311,6 +319,14 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
 
   const isFiltered = !!(search || category || creator_category) || (explorerState ? isRefinedView(explorerState) : false);
 
+  // Store app `smart_search`: a search request of the built-in listing gets
+  // a results heading (term, count, correction) instead of the page banner,
+  // and the header's search field is the page's one search field. Without
+  // the app (or without a search) nothing below changes.
+  const smartSearch = isAppEnabled({ apps: normalizeStoreApps(storeData?.apps) }, 'smart_search');
+  const searchTerm = smartSearch ? (search ?? '').trim() : '';
+  const searchPage = searchTerm !== '';
+
   const explorer: ExplorerInit | null =
     explorerPage && listingSettings && explorerState
       ? {
@@ -435,6 +451,64 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
   // row by row as they enter. Unset = today's markup.
   const m: MotionProp = storeMotionOf(storeData) ? 'scroll' : undefined;
 
+  // The listing URL of another search text (null: without a search), the
+  // other filters kept.
+  const searchHref = (q: string | null) => {
+    const p = new URLSearchParams();
+    if (q) p.set('search', q);
+    if (category) p.set('category', category);
+    if (creator_category) p.set('creator_category', creator_category);
+    if (lang) p.set('lang', lang);
+    if (sort) p.set('sort', sort);
+    const qs = p.toString();
+    return `${lp}/products${qs ? `?${qs}` : ''}`;
+  };
+
+  // Page header banner — toggled and styled from store settings.
+  const banner = hero.enabled ? (
+    <div
+      className={`relative overflow-hidden text-center ${hero.heightClass}`}
+      style={
+        heroImage
+          ? {
+              backgroundImage: `linear-gradient(rgba(0,0,0,${hero.overlayAlpha}), rgba(0,0,0,${hero.overlayAlpha})), url(${heroImage})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              color: hero.textColor,
+            }
+          : {
+              background:
+                'linear-gradient(135deg, var(--store-primary, #2563eb) 0%, var(--store-secondary, #1e40af) 100%)',
+              color: hero.textColor,
+            }
+      }
+    >
+      {!heroImage && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ backgroundColor: `rgba(0,0,0,${hero.overlayAlpha})` }}
+        />
+      )}
+      <div className="relative container mx-auto px-4">
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight" style={{ color: hero.textColor }}>
+          {t('common.products')}
+        </h1>
+        {/* The filtered listing shows its own, live count. */}
+        {hero.showCount && !explorer && products.length > 0 && (
+          <p className="text-sm mt-2 opacity-70" style={{ color: hero.textColor }}>
+            {productCount} {productCount === 1 ? t('store.productSingular') : t('store.productsCount')}
+          </p>
+        )}
+      </div>
+      {/* Small wave */}
+      <div className="absolute bottom-0 left-0 right-0 h-6 overflow-hidden">
+        <svg viewBox="0 0 1440 24" preserveAspectRatio="none" className="w-full h-6">
+          <path d="M0,12 C480,24 960,0 1440,12 L1440,24 L0,24 Z" fill="white" />
+        </svg>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div className="min-h-screen" dir={locale === 'ar' ? 'rtl' : 'ltr'} {...surface(m, 'listing', true)}>
       {listingLd && (
@@ -447,61 +521,48 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJsonSafe(listingBreadcrumbLd) }}
       />
-      {/* Page header banner — toggled and styled from store settings */}
-      {hero.enabled && (
-        <div
-          className={`relative overflow-hidden text-center ${hero.heightClass}`}
-          style={
-            heroImage
-              ? {
-                  backgroundImage: `linear-gradient(rgba(0,0,0,${hero.overlayAlpha}), rgba(0,0,0,${hero.overlayAlpha})), url(${heroImage})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  color: hero.textColor,
-                }
-              : {
-                  background:
-                    'linear-gradient(135deg, var(--store-primary, #2563eb) 0%, var(--store-secondary, #1e40af) 100%)',
-                  color: hero.textColor,
-                }
-          }
-        >
-          {!heroImage && (
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{ backgroundColor: `rgba(0,0,0,${hero.overlayAlpha})` }}
-            />
-          )}
-          <div className="relative container mx-auto px-4">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight" style={{ color: hero.textColor }}>
-              {t('common.products')}
-            </h1>
-            {/* The filtered listing shows its own, live count. */}
-            {hero.showCount && !explorer && products.length > 0 && (
-              <p className="text-sm mt-2 opacity-70" style={{ color: hero.textColor }}>
-                {productCount} {productCount === 1 ? t('store.productSingular') : t('store.productsCount')}
-              </p>
-            )}
-          </div>
-          {/* Small wave */}
-          <div className="absolute bottom-0 left-0 right-0 h-6 overflow-hidden">
-            <svg viewBox="0 0 1440 24" preserveAspectRatio="none" className="w-full h-6">
-              <path d="M0,12 C480,24 960,0 1440,12 L1440,24 L0,24 Z" fill="white" />
-            </svg>
-          </div>
-        </div>
-      )}
+      {/* Page header banner. Store app `smart_search`: a search shows its
+          results heading instead (the filtered listing can start or end a
+          search without a navigation, hence the gate). */}
+      {smartSearch && explorer ? <SearchBannerGate searching={searchPage}>{banner}</SearchBannerGate> : searchPage ? null : banner}
 
       {explorer ? (
         // Filtered listing: toolbar, filters, chips, grid and paging.
         <div className="container mx-auto px-4 py-6 md:py-8">
-          <ListingExplorer init={explorer} motion={m} />
+          {/* The results heading belongs to the built-in page only: a
+              published catalog template keeps its own title. */}
+          <ListingExplorer init={smartSearch ? { ...explorer, searchHeading: true } : explorer} motion={m} />
         </div>
       ) : (
       <div className="container mx-auto px-4 py-8">
+        {/* Store app `smart_search`: the heading of a search request. */}
+        {searchPage && (
+          <SearchResultsHeading
+            term={searchTerm}
+            countText={
+              products.length > 0
+                ? `${productCount} ${productCount === 1 ? t('store.productSingular') : t('store.productsCount')}`
+                : undefined
+            }
+            meta={searchMeta}
+            labels={searchHeadingLabels(t)}
+            empty={products.length === 0}
+            hrefFor={searchHref}
+            actions={
+              <>
+                <ChangeSearchButton term={searchTerm} label={t('smartSearch.changeSearch')} />
+                <Link href={searchHref(null)} className={HEADING_LINK_CLASS}>
+                  {t('smartSearch.clearSearch')}
+                </Link>
+              </>
+            }
+          />
+        )}
         {/* Search + filter bar */}
         <div className="flex flex-col md:flex-row gap-4 mb-8">
-          {/* Search */}
+          {/* Search (on a smart search request only where the header has no search field). */}
+          {(() => {
+            const form = (
           <form method="GET" className="flex-1 max-w-md">
             {category && <input type="hidden" name="category" value={category} />}
             {creator_category && (
@@ -520,6 +581,9 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
               />
             </div>
           </form>
+            );
+            return searchPage ? <OwnSearchField>{form}</OwnSearchField> : form;
+          })()}
 
           {/* Category pills + Store Collections */}
           {(() => {
@@ -656,25 +720,22 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
           );
         })()}
 
-        {/* Smart search: "showing results for" / "did you mean" (nothing without the app). */}
-        <SearchMetaLine
-          meta={searchMeta}
-          labels={() => searchMetaLabels(t, 'listing.')}
-          empty={products.length === 0}
-          hrefFor={(q) => {
-            const p = new URLSearchParams();
-            p.set('search', q);
-            if (category) p.set('category', category);
-            if (creator_category) p.set('creator_category', creator_category);
-            if (lang) p.set('lang', lang);
-            if (sort) p.set('sort', sort);
-            return `${lp}/products?${p.toString()}`;
-          }}
-          className={products.length === 0 ? 'text-sm text-gray-500 text-center' : undefined}
-        />
+        {/* Smart search: "showing results for" / "did you mean" (nothing without
+            the search block; with the app on the heading above carries it). */}
+        {!searchPage && (
+          <SearchMetaLine
+            meta={searchMeta}
+            labels={() => searchMetaLabels(t, 'listing.')}
+            empty={products.length === 0}
+            hrefFor={searchHref}
+            className={products.length === 0 ? 'text-sm text-gray-500 text-center' : undefined}
+          />
+        )}
 
         {/* Products grid */}
-        {products.length === 0 ? (
+        {products.length === 0 && searchPage ? (
+          <SearchZeroState term={searchTerm} labels={searchHeadingLabels(t)} browseHref={`${lp}/products`} />
+        ) : products.length === 0 ? (
           <div className="text-center py-24">
             <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
               <Search className="w-7 h-7 text-gray-300" />

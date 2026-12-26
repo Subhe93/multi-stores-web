@@ -41,6 +41,12 @@ export interface ExplorerInit {
   facets: ListingFacets | null;
   /** Smart search: `search_meta` of the server-rendered page (absent = none). */
   searchMeta?: SearchMeta;
+  /**
+   * Store app `smart_search`, catalogue listing only: a search gets the
+   * results heading (term, count, correction) and the header's search field
+   * is the page's one search field. Absent = the listing as before.
+   */
+  searchHeading?: true;
   /** The store has enhanced card settings (requests send `card=1`). */
   card: boolean;
   /** Trimmed card payload of a supplier_sync store (requests send `card=2`). */
