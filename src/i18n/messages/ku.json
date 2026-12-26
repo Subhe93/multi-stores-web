@@ -1617,6 +1617,10 @@
     "resultsFor": "Encamên lêgerînê ji bo {query}",
     "youSearched": "Te li {query} geriya.",
     "changeSearch": "Lêgerînê biguherîne",
-    "clearSearch": "Lêgerînê paqij bike"
+    "clearSearch": "Lêgerînê paqij bike",
+    "relatedHeading": "Berhemên têkildar",
+    "relatedHint": "Ev berhem peyvên lêgerîna te nagirin, lê dibe ku ew tiştê ku tu lê digerî bin.",
+    "nearOnly": "Tu berhem {query} nagire. Berhemên têkildar tên nîşandan.",
+    "relatedBadge": "Têkildar"
   }
 }

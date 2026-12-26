@@ -1617,6 +1617,10 @@
     "resultsFor": "Search results for {query}",
     "youSearched": "You searched for {query}.",
     "changeSearch": "Change search",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "relatedHeading": "Related products",
+    "relatedHint": "These products do not contain your search words but may be what you are looking for.",
+    "nearOnly": "No product contains {query}. Showing related products.",
+    "relatedBadge": "Related"
   }
 }

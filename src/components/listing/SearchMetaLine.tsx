@@ -26,6 +26,7 @@ export function SearchMetaLine({
   meta,
   labels,
   empty,
+  term,
   hrefFor,
   onPick,
   className = 'text-sm text-gray-500 mb-4',
@@ -35,6 +36,8 @@ export function SearchMetaLine({
   labels: () => SearchMetaLabels;
   /** The listing shows no product. */
   empty?: boolean;
+  /** The text searched for: named by the "related products only" sentence. */
+  term?: string;
   /** Listing URL of a suggested query (server-rendered listings). */
   hrefFor?: (query: string) => string;
   /** In-page search of a suggested query (the filtered listing). */
@@ -49,6 +52,9 @@ export function SearchMetaLine({
   if (view.corrected) {
     // <bdi>: a Latin query inside an RTL sentence keeps its own direction.
     parts.push(withSlot(text.corrected, <bdi className="font-semibold">{view.corrected}</bdi>, 'corrected'));
+  }
+  if (view.nearOnly && text.nearOnly) {
+    parts.push(term ? withSlot(text.nearOnly, <bdi className="font-semibold">{term}</bdi>, 'near-only') : <span key="near-only">{text.nearOnly.replace('{query}', '')}</span>);
   }
   if (view.relaxed && text.relaxed) parts.push(<span key="relaxed">{text.relaxed}</span>);
   if (view.suggestions && (hrefFor || onPick)) {
@@ -71,7 +77,7 @@ export function SearchMetaLine({
   if (parts.length === 0) return null;
 
   return (
-    <p className={className} data-search-meta={meta!.mode}>
+    <p className={className} data-search-meta={meta!.mode} {...(view.nearOnly ? { 'data-search-near-only': '' } : {})}>
       {parts.map((part, i) => (
         <span key={i}>
           {i > 0 && ' '}

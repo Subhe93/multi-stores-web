@@ -448,4 +448,64 @@ describe('search field of the header: finishing', () => {
     expect(cards[0].querySelector('img')).not.toBeNull();
     expect(within(listbox()).getByRole('option', { name: /Pennor/ }).textContent).toBe('Pennor97');
   });
+  // Smart search stage 2: "related" products the search added (`search_meta.near_ids`).
+  it('related products get their own group after the matching ones; the keyboard order is the same', async () => {
+    const near = '00000000-0000-4000-8000-000000000003';
+    fetchMock.mockImplementation(async () => answer(suggestEnvelope({ search_meta: { mode: 'exact', semantic: true, near_ids: [near] } })));
+    const { input } = drawField();
+    fireEvent.focus(input);
+    type(input, 'penna');
+    await screen.findByText('Show all 116 results');
+    const groups = [...listbox().querySelectorAll('[role="group"]')].filter((g) => g.querySelector('[data-search-product]'));
+    expect(groups.map((g) => document.getElementById(g.getAttribute('aria-labelledby')!)!.textContent)).toEqual(['Products', 'Related products']);
+    expect(groups.map((g) => g.querySelectorAll('[data-search-product]').length)).toEqual([2, 1]);
+    expect(groups[1].hasAttribute('data-search-related')).toBe(true);
+    expect(groups[1].textContent).toContain('Tröja med pennficka');
+    // Options in the order of the answer: the related product is the last card, before "show all".
+    const labels = options().map((o) => o.textContent);
+    expect(labels.at(-2)).toContain('Tröja med pennficka');
+    expect(labels.at(-1)).toBe('Show all 116 results');
+    expect(listbox().querySelectorAll('[data-search-product]')).toHaveLength(3);
+  });
+
+  it('related products only: one "Related products" group and a notice naming the query', async () => {
+    const ids = [1, 2, 3].map((n) => `00000000-0000-4000-8000-00000000000${n}`);
+    fetchMock.mockImplementation(async () =>
+      answer(suggestEnvelope({ total: 3, completions: [], collections: [], search_meta: { mode: 'relaxed', semantic: true, near_only: true, near_ids: ids } })),
+    );
+    const { input } = drawField();
+    fireEvent.focus(input);
+    type(input, 'parapluie');
+    const note = await waitFor(() => {
+      const el = document.querySelector('[data-search-dropdown] [data-search-meta="relaxed"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(note.textContent).toBe('No product contains parapluie. Showing related products.');
+    const groups = [...listbox().querySelectorAll('[role="group"]')];
+    expect(groups).toHaveLength(1);
+    expect(document.getElementById(groups[0].getAttribute('aria-labelledby')!)!.textContent).toBe('Related products');
+    expect(groups[0].querySelectorAll('[data-search-product]')).toHaveLength(3);
+  });
+
+  it('an answer without the related keys keeps the one "Products" group of before', async () => {
+    const { input } = drawField();
+    fireEvent.focus(input);
+    type(input, 'penna');
+    await screen.findByText('Show all 116 results');
+    const shape = () => {
+      const groups = [...listbox().querySelectorAll('[role="group"]')].filter((g) => g.querySelector('[data-search-product]'));
+      return groups.map((g) => [g.className, document.getElementById(g.getAttribute('aria-labelledby')!)!.textContent, g.querySelectorAll('[data-search-product]').length, g.parentElement!.className]);
+    };
+    const before = shape();
+    expect(before.map((g) => g.slice(1, 3))).toEqual([['Products', 3]]);
+    expect(listbox().querySelector('[data-search-related]')).toBeNull();
+    // `semantic` alone (no related product among the cards) changes nothing.
+    fetchMock.mockImplementation(async () => answer(suggestEnvelope({ query: 'pennan', search_meta: { mode: 'exact', semantic: true } })));
+    type(input, 'pennan');
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(1));
+    await waitFor(() => expect(listbox().querySelector('[aria-busy]')).toBeNull());
+    expect(shape()).toEqual(before);
+    expect(listbox().querySelector('[data-search-related]')).toBeNull();
+  });
 });

@@ -1617,6 +1617,10 @@
     "resultsFor": "Sökresultat för {query}",
     "youSearched": "Du sökte efter {query}.",
     "changeSearch": "Ändra sökning",
-    "clearSearch": "Rensa sökning"
+    "clearSearch": "Rensa sökning",
+    "relatedHeading": "Relaterade produkter",
+    "relatedHint": "De här produkterna innehåller inte dina sökord men kan vara det du letar efter.",
+    "nearOnly": "Ingen produkt innehåller {query}. Vi visar relaterade produkter.",
+    "relatedBadge": "Relaterad"
   }
 }

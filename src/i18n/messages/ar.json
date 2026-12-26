@@ -1617,6 +1617,10 @@
     "resultsFor": "نتائج البحث عن {query}",
     "youSearched": "بحثت عن {query}.",
     "changeSearch": "تعديل البحث",
-    "clearSearch": "مسح البحث"
+    "clearSearch": "مسح البحث",
+    "relatedHeading": "منتجات ذات صلة",
+    "relatedHint": "هذه المنتجات لا تحتوي على كلمات بحثك، لكنها قد تكون ما تبحث عنه.",
+    "nearOnly": "لا يوجد منتج يحتوي على {query}. نعرض منتجات ذات صلة.",
+    "relatedBadge": "ذو صلة"
   }
 }

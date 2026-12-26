@@ -36,7 +36,7 @@ import { EXPLORER_PAGE_SIZE, loadExplorerPage, type ExplorerInit } from '@/lib/l
 import { isListingPageOutOfRange, listingBaseQuery, listingPageCanonical, parseListingPage } from '@/lib/listingPageParam';
 import { ListingExplorer } from '@/components/listing/explorer/ListingExplorer.client';
 import { pageLinkPrefix } from '@/lib/localePaths';
-import { searchMetaLabels } from '@/lib/searchMeta';
+import { relatedLabels, searchMetaLabels } from '@/lib/searchMeta';
 import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 
 /** Query keys of the built-in collection links (server mode pager), in order. */
@@ -632,8 +632,9 @@ export default async function CollectionPage({
         {/* Smart search: "showing results for" / "did you mean" (nothing without the app). */}
         <SearchMetaLine
           meta={searchMeta}
-          labels={() => searchMetaLabels(t, 'listing.')}
+          labels={() => ({ ...searchMetaLabels(t, 'listing.'), nearOnly: relatedLabels(t).nearOnly })}
           empty={products.length === 0}
+          term={search}
           hrefFor={(q) => {
             const p = new URLSearchParams();
             p.set('search', q);
@@ -672,6 +673,8 @@ export default async function CollectionPage({
             gridClassName="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
             motion={m}
             variant="collection"
+            // Smart search: related products get their divider (nothing without them).
+            {...(searchMeta?.semantic ? { searchMeta, relatedLabels: relatedLabels(t) } : {})}
             // Banner image is the LCP when shown; else the first cards.
             priorityFirst={!(hero.enabled && heroImage)}
           />

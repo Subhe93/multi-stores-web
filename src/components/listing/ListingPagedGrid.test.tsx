@@ -374,3 +374,55 @@ describe('crawlable pagination (M166 A)', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 });
+
+// Smart search stage 2: the "Related products" divider inside the grid.
+describe('server-paginated grid with related products', () => {
+  const LABELS = { heading: 'Related products', hint: 'Not your words, maybe your product.', nearOnly: 'No product contains {query}.', badge: 'Related' };
+  const SEARCH: ListingPagination = { total: 7, pageSize: 3, hasMore: true, request: { locale: 'sv', search: 'paraply' } };
+  const grid = () => document.querySelector('.grid')!;
+  const order = () => Array.from(grid().children).map((el) => (el.hasAttribute('data-related-divider') ? '|' : (el.querySelector('a') ?? el).getAttribute('href')!.replace('/products/produkt-', '')));
+  const renderSearch = (searchMeta?: Parameters<typeof ListingPagedGrid>[0]['searchMeta']) =>
+    render(
+      <ListingPagedGrid
+        storeSlug="namez-se"
+        initial={range(0, 3).map(card)}
+        pagination={SEARCH}
+        locale="sv"
+        fallbackLocale="sv"
+        lp=""
+        currency="SEK"
+        gridClassName="grid grid-cols-2"
+        variant="catalog"
+        {...(searchMeta ? { searchMeta, relatedLabels: LABELS } : {})}
+      />,
+    );
+
+  it('without related ids the grid is the one of before', () => {
+    const plain = renderSearch();
+    const html = plain.container.innerHTML;
+    plain.unmount();
+    const semantic = renderSearch({ mode: 'exact', semantic: true });
+    expect(semantic.container.innerHTML).toBe(html);
+    expect(document.querySelector('[data-related-divider]')).toBeNull();
+  });
+
+  it('the divider stands before the first related product of the first page', () => {
+    renderSearch({ mode: 'exact', semantic: true, near_ids: ['p2'] });
+    expect(order()).toEqual(['0', '1', '|', '2']);
+    expect(document.querySelector('[data-related-divider]')!.textContent).toBe('Related products' + 'Not your words, maybe your product.');
+  });
+
+  it('"load more": the next page brings its related ids; the focus still lands on the first new card', async () => {
+    getProductsPage.mockResolvedValueOnce({ ...page([3, 4, 5], 7, 2, true), search_meta: { mode: 'exact', semantic: true, near_ids: ['p4', 'p5'] } });
+    renderSearch({ mode: 'exact', semantic: true, near_ids: ['p2'] });
+    fireEvent.click(button()!);
+    await waitFor(() => expect(order()).toEqual(['0', '1', '|', '2', '3', '4', '5']));
+    // The divider is a child of the grid: the focus counts cards, not children.
+    await waitFor(() => expect(document.activeElement?.getAttribute('href')).toBe('/products/produkt-3'));
+  });
+
+  it('related products only: no divider on top (the notice above the listing says it)', () => {
+    renderSearch({ mode: 'relaxed', semantic: true, near_only: true, near_ids: ['p0', 'p1', 'p2'] });
+    expect(order()).toEqual(['0', '1', '2']);
+  });
+});

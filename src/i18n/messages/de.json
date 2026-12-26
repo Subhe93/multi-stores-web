@@ -1617,6 +1617,10 @@
     "resultsFor": "Suchergebnisse für {query}",
     "youSearched": "Sie haben nach {query} gesucht.",
     "changeSearch": "Suche ändern",
-    "clearSearch": "Suche löschen"
+    "clearSearch": "Suche löschen",
+    "relatedHeading": "Ähnliche Produkte",
+    "relatedHint": "Diese Produkte enthalten Ihre Suchbegriffe nicht, könnten aber das sein, was Sie suchen.",
+    "nearOnly": "Kein Produkt enthält {query}. Es werden ähnliche Produkte angezeigt.",
+    "relatedBadge": "Ähnlich"
   }
 }

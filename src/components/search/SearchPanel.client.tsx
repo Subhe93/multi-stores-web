@@ -33,7 +33,7 @@ import { useCardPriceFormatter } from '@/hooks/useCardPriceFormatter';
 import { useCart } from '@/hooks/useCart';
 import { useProductCardSettings } from '@/hooks/useProductCard';
 import { resolveMediaUrl } from '@/lib/api';
-import { searchMetaView, splitQuerySlot } from '@/lib/searchMeta';
+import { nearIdSet, searchMetaView, splitQuerySlot } from '@/lib/searchMeta';
 import { highlightParts, highlightWords } from '@/lib/smartSearch/highlight';
 import { listingSearchHref, type PanelOption } from '@/lib/smartSearch/options';
 import { isSvgSrc } from '@/lib/storeMedia';
@@ -352,6 +352,64 @@ export function SearchPanelBody({ panel }: { panel: SearchPanelState }) {
 
   // ── Results ───────────────────────────────────────────────────────────
   const withWords = completions.length > 0 || collections.length > 0;
+  // The products of an answer. Smart search may add "related" products after
+  // the ones that match the words (`search_meta.near_ids`): they get their
+  // own group, in the same keyboard order. Without them: one group, as before.
+  const near = nearIdSet(data?.searchMeta);
+  const related = near ? products.filter(({ option }) => near.has(option.product.id)) : [];
+  const matching = related.length > 0 ? products.filter(({ option }) => !near!.has(option.product.id)) : products;
+  const productGroup = (list: typeof products, key: 'products' | 'related', className: string) => (
+    <div role="group" aria-labelledby={`${ids}-${key}`} className={className} {...(key === 'related' ? { 'data-search-related': '' } : {})}>
+      <GroupLabel id={`${ids}-${key}`}>{t(key === 'related' ? 'relatedHeading' : 'products')}</GroupLabel>
+        <div className={`${PRODUCT_GRID} ${withWords ? PRODUCT_COLS : PRODUCT_COLS_WIDE}`}>
+          {list.map(({ option, index }) => {
+            const image = option.product.images[0]?.url ? resolveMediaUrl(option.product.images[0].url) : '';
+            const amount = Number(option.product.base_price);
+            return (
+              <Link
+                key={option.product.id}
+                href={option.href}
+                prefetch={false}
+                {...optionProps(index)}
+                onClick={panel.followed}
+                className={`group ${PRODUCT_CARD} ${ROW_ACTIVE}`}
+                data-search-product=""
+              >
+                {/* The picture keeps its own white ground: it does not change with the row behind it. */}
+                <span
+                  className={`${PRODUCT_PICTURE} border border-[var(--sp-border)] bg-white transition-colors group-data-[active=true]:border-[var(--sp-fg)] motion-reduce:transition-none`}
+                >
+                  {image ? (
+                    <StoreImage
+                      src={image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 300px, 56px"
+                      loading="eager"
+                      unoptimized={isSvgSrc(image)}
+                      className="object-contain p-0.5 lg:p-2"
+                    />
+                  ) : null}
+                </span>
+                <span className="grid min-w-0 flex-1 content-start gap-0.5 lg:flex-none lg:gap-1 lg:px-0.5 lg:pb-1">
+                  <span className="line-clamp-2 text-sm leading-snug">
+                    <Highlighted title={option.title} words={words} />
+                  </span>
+                  {Number.isFinite(amount) && amount > 0 && currency ? (
+                    <span className="flex flex-wrap items-baseline gap-x-1.5 text-sm">
+                      {cardSettings?.price_prefix === 'from' ? <span className={`text-xs ${MUTED}`}>{tList('priceFrom')}</span> : null}
+                      <span className="font-semibold tabular-nums">{price(amount, currency, option.product.tax_rate_bp)}</span>
+                      <PriceTaxSuffix className={`text-[0.6875rem] ${MUTED}`} taxRateBp={option.product.tax_rate_bp} />
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+    </div>
+  );
+  const productsClass = withWords ? 'min-w-0' : 'min-w-0 md:col-span-2';
   const results = (
     <div
       className={`${COLUMNS} transition-opacity motion-reduce:transition-none ${stale ? 'opacity-60' : ''}`}
@@ -389,57 +447,15 @@ export function SearchPanelBody({ panel }: { panel: SearchPanelState }) {
           )}
         </div>
       )}
-      {products.length > 0 && (
-        <div role="group" aria-labelledby={`${ids}-products`} className={withWords ? 'min-w-0' : 'min-w-0 md:col-span-2'}>
-          <GroupLabel id={`${ids}-products`}>{t('products')}</GroupLabel>
-          <div className={`${PRODUCT_GRID} ${withWords ? PRODUCT_COLS : PRODUCT_COLS_WIDE}`}>
-            {products.map(({ option, index }) => {
-              const image = option.product.images[0]?.url ? resolveMediaUrl(option.product.images[0].url) : '';
-              const amount = Number(option.product.base_price);
-              return (
-                <Link
-                  key={option.product.id}
-                  href={option.href}
-                  prefetch={false}
-                  {...optionProps(index)}
-                  onClick={panel.followed}
-                  className={`group ${PRODUCT_CARD} ${ROW_ACTIVE}`}
-                  data-search-product=""
-                >
-                  {/* The picture keeps its own white ground: it does not change with the row behind it. */}
-                  <span
-                    className={`${PRODUCT_PICTURE} border border-[var(--sp-border)] bg-white transition-colors group-data-[active=true]:border-[var(--sp-fg)] motion-reduce:transition-none`}
-                  >
-                    {image ? (
-                      <StoreImage
-                        src={image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 300px, 56px"
-                        loading="eager"
-                        unoptimized={isSvgSrc(image)}
-                        className="object-contain p-0.5 lg:p-2"
-                      />
-                    ) : null}
-                  </span>
-                  <span className="grid min-w-0 flex-1 content-start gap-0.5 lg:flex-none lg:gap-1 lg:px-0.5 lg:pb-1">
-                    <span className="line-clamp-2 text-sm leading-snug">
-                      <Highlighted title={option.title} words={words} />
-                    </span>
-                    {Number.isFinite(amount) && amount > 0 && currency ? (
-                      <span className="flex flex-wrap items-baseline gap-x-1.5 text-sm">
-                        {cardSettings?.price_prefix === 'from' ? <span className={`text-xs ${MUTED}`}>{tList('priceFrom')}</span> : null}
-                        <span className="font-semibold tabular-nums">{price(amount, currency, option.product.tax_rate_bp)}</span>
-                        <PriceTaxSuffix className={`text-[0.6875rem] ${MUTED}`} taxRateBp={option.product.tax_rate_bp} />
-                      </span>
-                    ) : null}
-                  </span>
-                </Link>
-              );
-            })}
+      {products.length > 0 &&
+        (related.length === 0 ? (
+          productGroup(products, 'products', productsClass)
+        ) : (
+          <div className={`grid content-start gap-6 ${productsClass}`}>
+            {matching.length > 0 && productGroup(matching, 'products', 'min-w-0')}
+            {productGroup(related, 'related', 'min-w-0')}
           </div>
-        </div>
-      )}
+        ))}
     </div>
   );
 
@@ -514,13 +530,20 @@ export function SearchPanelBody({ panel }: { panel: SearchPanelState }) {
       <p className="sr-only" role="status" aria-live="polite">
         {announce}
       </p>
-      {view === 'results' && meta && (meta.corrected || meta.relaxed) ? (
+      {/* The related-only notice names the typed text: it is held back while the answer on screen is still the one of an earlier text. */}
+      {view === 'results' && meta && (meta.corrected || meta.relaxed || (meta.nearOnly && !stale)) ? (
         <p
           className={`mb-5 flex items-start gap-2.5 border-s-[3px] border-[var(--sp-accent)] ps-3 text-sm ${MUTED}`}
           data-search-meta={data?.searchMeta?.mode}
         >
           <span>
-            {meta.corrected ? <WithQuery text={tList.raw('searchCorrected') as string} query={meta.corrected} /> : tList('searchRelaxed')}
+            {meta.nearOnly ? (
+              <WithQuery text={t.raw('nearOnly') as string} query={typed} />
+            ) : meta.corrected ? (
+              <WithQuery text={tList.raw('searchCorrected') as string} query={meta.corrected} />
+            ) : (
+              tList('searchRelaxed')
+            )}
           </span>
         </p>
       ) : null}

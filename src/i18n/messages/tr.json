@@ -1617,6 +1617,10 @@
     "resultsFor": "{query} için arama sonuçları",
     "youSearched": "{query} için arama yaptınız.",
     "changeSearch": "Aramayı değiştir",
-    "clearSearch": "Aramayı temizle"
+    "clearSearch": "Aramayı temizle",
+    "relatedHeading": "İlgili ürünler",
+    "relatedHint": "Bu ürünler arama kelimelerinizi içermiyor, ancak aradığınız şey olabilir.",
+    "nearOnly": "Hiçbir ürün {query} ifadesini içermiyor. İlgili ürünler gösteriliyor.",
+    "relatedBadge": "İlgili"
   }
 }

@@ -18,6 +18,7 @@ import { useProductCardSettings } from '@/hooks/useProductCard';
 import { useStoreApps } from '@/hooks/useStoreApps';
 import { withCardExtras, type CardSourceRow } from '@/lib/productCard/model';
 import { cardQuery, hasSupplierSync } from '@/lib/productCard/settings';
+import { withNextPageNear, type SearchMeta } from '@/lib/searchMeta';
 import type { ListingProduct } from '@/themes/types';
 
 interface PagesState {
@@ -31,6 +32,8 @@ interface PagesState {
   hasMore: boolean;
   loading: boolean;
   error: boolean;
+  /** Smart search: the block of the first page, plus the related ids of the appended pages. */
+  meta: SearchMeta | undefined;
 }
 
 export interface ListingPages {
@@ -44,6 +47,11 @@ export interface ListingPages {
   firstPage: number;
   /** M166 A: last page shown (grows with "load more"). */
   lastPage: number;
+  /**
+   * Smart search: `searchMeta` as given, its related ids extended by the
+   * appended pages. The same object while no page adds any.
+   */
+  searchMeta: SearchMeta | undefined;
 }
 
 export function useListingPages({
@@ -51,12 +59,15 @@ export function useListingPages({
   initial,
   pagination,
   locale,
+  searchMeta,
 }: {
   storeSlug: string;
   initial: ListingProduct[];
   pagination?: ListingPagination;
   /** M159: page locale, for the swatch / size names of the card model. */
   locale?: string;
+  /** Smart search: `search_meta` of the server-rendered page (absent = none). */
+  searchMeta?: SearchMeta;
 }): ListingPages {
   // Markets app: the next pages are priced like the first one (same market,
   // preview flag on a preview host), built exactly as the sections do.
@@ -83,6 +94,7 @@ export function useListingPages({
     hasMore: pagination?.hasMore ?? false,
     loading: false,
     error: false,
+    meta: searchMeta,
   });
   const current = state && state.key === key ? state : fresh(key);
 
@@ -124,6 +136,7 @@ export function useListingPages({
             hasMore: res.has_more,
             loading: false,
             error: false,
+            meta: withNextPageNear(from.meta, res.search_meta),
           };
         });
       })
@@ -146,6 +159,7 @@ export function useListingPages({
       loadMore,
       firstPage: 1,
       lastPage: 1,
+      searchMeta,
     };
   }
   const products = current.replaced ?? (current.extra.length ? [...initial, ...current.extra] : initial);
@@ -158,5 +172,6 @@ export function useListingPages({
     loadMore,
     firstPage: startPage,
     lastPage: current.pagesLoaded,
+    searchMeta: current.meta,
   };
 }

@@ -15,7 +15,7 @@
 // edits a draft; its Apply button shows the count of the draft.
 
 import './explorer.css';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
 import { StoreProductCard } from '@/components/product/card/StoreProductCard';
@@ -29,7 +29,8 @@ import { withCardExtras, type CardSourceRow } from '@/lib/productCard/model';
 import { productLinkSlug } from '@/lib/productPaths';
 import { EXPLORER_PAGE_SIZE, explorerPageParams, type ExplorerInit } from '@/lib/listingFilters/explorer';
 import { localPage } from '@/lib/listingFilters/local';
-import { searchMetaLabels, type SearchMeta } from '@/lib/searchMeta';
+import { relatedDividerAt, relatedLabels, searchMetaLabels, withNextPageNear, type SearchMeta } from '@/lib/searchMeta';
+import { RelatedDivider } from '@/components/search/RelatedDivider';
 import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 import { HEADING_LINK_CLASS, SearchResultsHeading, SearchZeroState, searchHeadingLabels } from '@/components/search/SearchResultsHeading';
 import { ChangeSearchButton, useHasSearchHost } from '@/components/search/SearchPageParts.client';
@@ -364,12 +365,15 @@ export function ListingExplorer({
         setResult((prev) => {
           if (prev.key !== key) return prev;
           const seen = new Set(prev.products.map((p) => p.id));
+          // Smart search: the related products of the new page keep their mark.
+          const searchMeta = withNextPageNear(prev.searchMeta, r.searchMeta);
           return {
             ...prev,
             products: [...prev.products, ...r.items.filter((p) => !seen.has(p.id))],
             total: r.total,
             hasMore: r.hasMore,
             page: prev.page + 1,
+            ...(searchMeta ? { searchMeta } : {}),
           };
         });
       })
@@ -715,6 +719,8 @@ export function ListingExplorer({
     </aside>
   );
 
+  // Smart search: index of the first related product (-1 = none, the grid as before).
+  const relatedAt = relatedDividerAt(result.searchMeta, products.map((p) => p.id));
   const gridClass = `lx-grid ${MOBILE_COLS[mcols]} ${DESKTOP_COLS[settings.style][cols]}`;
   const grid = skeleton ? (
     <div className={gridClass} aria-hidden="true">
@@ -729,12 +735,14 @@ export function ListingExplorer({
   ) : (
     <div ref={gridRef} className={gridClass} data-busy={busy || undefined} aria-busy={busy || undefined} {...stagger(motion)}>
       {products.map((product, index) => {
+        // Smart search: the related products the search added start here.
+        const divider = index === relatedAt;
         const translation =
           product.translations.find((tr) => tr.locale === locale) ||
           product.translations.find((tr) => tr.locale === 'en') ||
           product.translations[0];
         const linkSlug = productLinkSlug(product.translations, locale, init.fallbackLocale) || product.id;
-        return (
+        const cardNode = (
           <StoreProductCard
             key={product.id}
             card={product.card}
@@ -756,6 +764,13 @@ export function ListingExplorer({
             motion={motion}
             arriving={motion && index >= EXPLORER_PAGE_SIZE ? (index - EXPLORER_PAGE_SIZE) % cols : undefined}
           />
+        );
+        if (!divider) return cardNode;
+        return (
+          <Fragment key={`related-${product.id}`}>
+            <RelatedDivider labels={relatedLabels(tRoot)} first={index === 0} />
+            {cardNode}
+          </Fragment>
         );
       })}
     </div>
@@ -823,8 +838,9 @@ export function ListingExplorer({
         // Smart search: "showing results for" / "did you mean" (nothing without the app).
         <SearchMetaLine
           meta={result.searchMeta}
-          labels={() => searchMetaLabels(t)}
+          labels={() => ({ ...searchMetaLabels(t), nearOnly: relatedLabels(tRoot).nearOnly })}
           empty={products.length === 0}
+          term={state.search}
           onPick={(q) => onSearch(q, true)}
           className={products.length === 0 ? 'lx-search-meta text-center' : 'lx-search-meta mb-4'}
         />

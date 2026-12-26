@@ -9,7 +9,7 @@
 
 import { storefront } from './api';
 import type { MarketRef } from './market';
-import type { SearchMeta } from './searchMeta';
+import { withoutNear, type SearchMeta } from './searchMeta';
 import {
   LISTING_PAGE_SIZE,
   LISTING_SERVER_THRESHOLD,
@@ -77,7 +77,15 @@ export async function loadListing<T>(
   if (probe) {
     // An older API ignored `page` and answered the full list: use it as is.
     if (probe.legacy) return { mode: 'legacy', products: probe.items as T[] };
-    if (probe.total <= LISTING_SERVER_THRESHOLD) return legacy(probe.search_meta);
+    // Smart search added related products: they exist in the paged answer
+    // only (the full list never carries them), so the search is rendered
+    // from pages whatever its size. Without them: the request of before.
+    // A sorted list has no related products either (the API adds them in
+    // relevance order only), so it keeps the full-list request too.
+    if (probe.total <= LISTING_SERVER_THRESHOLD) {
+      if (!probe.search_meta?.semantic) return legacy(probe.search_meta);
+      if (listingApiSort(sort)) return legacy(withoutNear(probe.search_meta));
+    }
   }
 
   const apiSort = listingApiSort(sort);

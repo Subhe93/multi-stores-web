@@ -6,7 +6,7 @@
 // card props as the route's legacy grid (the dispatcher renders the classic
 // ProductCard unless the store has card settings).
 
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { StoreProductCard } from '@/components/product/card/StoreProductCard';
 import { ListingLoadMore } from '@/components/listing/ListingLoadMore';
 import { ListingPageLinks } from '@/components/listing/ListingPageLinks';
@@ -14,6 +14,8 @@ import { useListingPages } from '@/hooks/useListingPages';
 import { resolveMediaUrl } from '@/lib/api';
 import { serverModePager, type ListingPagination } from '@/lib/listingPaging';
 import { productLinkSlug } from '@/lib/productPaths';
+import { RelatedDivider } from '@/components/search/RelatedDivider';
+import { relatedDividerAt, type RelatedLabels, type SearchMeta } from '@/lib/searchMeta';
 import type { ListingProduct } from '@/themes/types';
 import { stagger, type MotionProp } from '@/themes/creative/recipes';
 
@@ -41,6 +43,8 @@ export function ListingPagedGrid({
   variant,
   priorityFirst = false,
   motion,
+  searchMeta,
+  relatedLabels,
 }: {
   storeSlug: string;
   /** First page, as card projections (`toListingCard`). */
@@ -59,9 +63,15 @@ export function ListingPagedGrid({
   priorityFirst?: boolean;
   /** Store motion style, from the route (`storeMotionOf`). Unset = today's markup. */
   motion?: MotionProp;
+  /** Smart search: `search_meta` of the first page (absent = the grid as before). */
+  searchMeta?: SearchMeta;
+  /** Texts of the "related products" divider; only read with related products. */
+  relatedLabels?: RelatedLabels;
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
-  const pages = useListingPages({ storeSlug, initial, pagination, locale });
+  const pages = useListingPages({ storeSlug, initial, pagination, locale, searchMeta });
+  // Smart search: index of the first related product (-1 = none, the grid as before).
+  const relatedAt = relatedLabels ? relatedDividerAt(pages.searchMeta, pages.products.map((p) => p.id)) : -1;
   // M166 A: crawlable links to the other pages (`?page=N`).
   const pager = serverModePager(pagination, pages.firstPage, pages.lastPage);
 
@@ -75,7 +85,7 @@ export function ListingPagedGrid({
             product.translations.find((tr) => tr.locale === 'en') ||
             product.translations[0];
           const linkSlug = productLinkSlug(product.translations, locale, fallbackLocale) || product.id;
-          return (
+          const cardNode = (
             <StoreProductCard
               key={product.id}
               card={product.card}
@@ -101,6 +111,13 @@ export function ListingPagedGrid({
                   }
                 : {})}
             />
+          );
+          if (index !== relatedAt || !relatedLabels) return cardNode;
+          return (
+            <Fragment key={`related-${product.id}`}>
+              <RelatedDivider labels={relatedLabels} first={index === 0} />
+              {cardNode}
+            </Fragment>
           );
         })}
       </div>

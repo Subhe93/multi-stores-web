@@ -144,3 +144,41 @@ describe('/products smart search line', () => {
     expect('searchMeta' in sectionProps.mock.calls.at(-1)![0].listing).toBe(false);
   });
 });
+
+// Smart search stage 2: "related" products the search added after the ones
+// that match the words (API contract: `semantic`, `near_only`, `near_ids`).
+describe('/products related products', () => {
+  const dividerAt = (html: string) => html.indexOf('data-related-divider');
+
+  it('a small search with related products is rendered from its page, the divider before the first one', async () => {
+    const ids = state.rows.map((r) => r.id);
+    state.meta = { mode: 'exact', semantic: true, near_ids: ids.slice(2) };
+    const html = await renderPage({ search: 'mugg' });
+    // The full list never carries related products.
+    expect(api.getProducts).not.toHaveBeenCalled();
+    expect(html.match(/data-related-divider/g)).toHaveLength(1);
+    expect(html).toContain('Related products');
+    expect(html).toContain(raw('smartSearch.relatedHint') as string);
+    expect(lineOf(html)).toBeNull();
+    // The divider is the third child of the grid: two matching cards before it.
+    const grid = html.slice(html.indexOf('<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4'));
+    const before = grid.slice(0, dividerAt(grid));
+    expect(before.match(/href="\/products\//g)).toHaveLength(2);
+  });
+
+  it('related products only: the line says that no product contains the words', async () => {
+    state.meta = { mode: 'relaxed', semantic: true, near_only: true, near_ids: state.rows.map((r) => r.id) };
+    const html = await renderPage({ search: 'parapluie' });
+    expect(textOf(lineOf(html)!)).toBe('No product contains parapluie. Showing related products.');
+    expect(dividerAt(html)).toBe(-1);
+  });
+
+  it('the same answer without the related keys is the page of before, byte for byte', async () => {
+    state.meta = { mode: 'exact' };
+    const before = await renderPage({ search: 'mugg' });
+    expect(api.getProducts).toHaveBeenCalledTimes(1);
+    expect(dividerAt(before)).toBe(-1);
+    state.meta = undefined;
+    expect(await renderPage({ search: 'mugg' })).toBe(before);
+  });
+});

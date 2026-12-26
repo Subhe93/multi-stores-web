@@ -11,7 +11,7 @@
 // `product-page` renders from `product`.
 
 import { useStorePathPrefix } from '@/hooks/useStorePathPrefix';
-import { useId, useRef } from 'react';
+import { Fragment, useId, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Search, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -30,7 +30,8 @@ import { ListingExplorer } from '@/components/listing/explorer/ListingExplorer.c
 import { ListingLoadMore } from '@/components/listing/ListingLoadMore';
 import { ListingPageLinks } from '@/components/listing/ListingPageLinks';
 import { serverModePager } from '@/lib/listingPaging';
-import { searchMetaLabels } from '@/lib/searchMeta';
+import { relatedDividerAt, relatedLabels, searchMetaLabels } from '@/lib/searchMeta';
+import { RelatedDivider } from '@/components/search/RelatedDivider';
 import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 import { MotionText } from '../../../creative/primitives/Motion';
 import { rise, stagger } from '../../../creative/recipes';
@@ -97,7 +98,7 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
   // Server mode (large catalogue): the route sent the first page and the
   // section appends the next ones. Without `pagination` this returns
   // `listing.products` as is and never fetches.
-  const pages = useListingPages({ storeSlug, initial: listing?.products ?? NO_PRODUCTS, pagination: listing?.pagination, locale });
+  const pages = useListingPages({ storeSlug, initial: listing?.products ?? NO_PRODUCTS, pagination: listing?.pagination, locale, searchMeta: listing?.searchMeta });
   const gridRef = useRef<HTMLDivElement>(null);
   // Link prefix of the request (M156 locale paths), else `/<locale>`.
   const lp = useStorePathPrefix(locale, primaryLocale);
@@ -391,6 +392,8 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
     </div>
   );
 
+  // Smart search: index of the first related product (-1 = none, the grid as before).
+  const relatedAt = relatedDividerAt(pages.searchMeta, products.map((p) => p.id));
   const grid = (
     <div ref={gridRef} className={`grid gap-4 md:gap-6 ${scopeClass}`} {...stagger(motion ? 'scroll' : undefined)}>
       {products.map((product, index) => {
@@ -399,7 +402,7 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
           product.translations.find((tr) => tr.locale === 'en') ||
           product.translations[0];
         const linkSlug = productLinkSlug(product.translations, locale, linkFallbackLocale) || product.id;
-        return (
+        const cardNode = (
           <StoreProductCard
             key={product.id}
             card={product.card}
@@ -422,6 +425,13 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
             // Cards appended by "load more" rise once as they mount, one wave per desktop row.
             arriving={motion && pagination && index >= firstPageCount ? (index - firstPageCount) % columns : undefined}
           />
+        );
+        if (index !== relatedAt) return cardNode;
+        return (
+          <Fragment key={`related-${product.id}`}>
+            <RelatedDivider labels={relatedLabels(t)} first={index === 0} />
+            {cardNode}
+          </Fragment>
         );
       })}
     </div>
@@ -744,8 +754,9 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
         {/* Smart search: "showing results for" / "did you mean" (nothing without the app). */}
         <SearchMetaLine
           meta={listing.searchMeta}
-          labels={() => searchMetaLabels(t, 'listing.')}
+          labels={() => ({ ...searchMetaLabels(t, 'listing.'), nearOnly: relatedLabels(t).nearOnly })}
           empty={products.length === 0}
+          term={query.search}
           hrefFor={suggestionUrl}
           className={products.length === 0 ? 'text-sm text-gray-500 text-center' : undefined}
         />

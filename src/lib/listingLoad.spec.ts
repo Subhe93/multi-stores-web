@@ -134,3 +134,44 @@ describe('loadListing', () => {
     });
   });
 });
+
+// Smart search stage 2: related products exist in the paged answer only, so
+// a search that has them is rendered from pages whatever its size.
+describe('loadListing with related products (search_meta.semantic)', () => {
+  const NEAR = { mode: 'exact' as const, semantic: true as const, near_ids: ['p2'] };
+
+  it('a small result with related products is loaded as a page, never as the full list', async () => {
+    getProductsPage.mockResolvedValueOnce({ ...paged(rows(1), 3), search_meta: { mode: 'exact', semantic: true } });
+    getProductsPage.mockResolvedValueOnce({ ...paged(rows(3), 3, 1, 60), search_meta: NEAR });
+    const res = await loadListing('namez-se', { queryParams: QUERY }, 'se');
+    expect(getProducts).not.toHaveBeenCalled();
+    expect(getProductsPage).toHaveBeenLastCalledWith('namez-se', { locale: 'sv', creator_category: 'kok', search: 'mugg', page: 1, limit: 60 }, 'se');
+    expect(res).toMatchObject({ mode: 'server', products: rows(3), searchMeta: NEAR, pagination: { total: 3, hasMore: false } });
+  });
+
+  it('a sorted small result keeps the full-list request: a sorted list has no related products', async () => {
+    getProductsPage.mockResolvedValueOnce({ ...paged(rows(1), 3), search_meta: { mode: 'relaxed', semantic: true, suggestions: ['mugg'] } });
+    getProducts.mockResolvedValueOnce(rows(2));
+    const res = await loadListing('namez-se', { queryParams: QUERY, sort: 'price_asc' }, 'se');
+    expect(getProducts).toHaveBeenCalledTimes(1);
+    expect(getProductsPage).toHaveBeenCalledTimes(1);
+    // The meta of that list says nothing about related products.
+    expect(res).toEqual({ mode: 'legacy', products: rows(2), searchMeta: { mode: 'relaxed', suggestions: ['mugg'] } });
+  });
+
+  it('sorted and related-only: the full list is the plain title search, with no search meta', async () => {
+    getProductsPage.mockResolvedValueOnce({ ...paged(rows(1), 2), search_meta: { mode: 'relaxed', semantic: true, near_only: true, near_ids: ['p1'] } });
+    getProducts.mockResolvedValueOnce([]);
+    const res = await loadListing('namez-se', { queryParams: QUERY, sort: 'price_asc' }, 'se');
+    expect(res).toEqual({ mode: 'legacy', products: [] });
+  });
+
+  it('the same small result without them keeps the full-list request of before', async () => {
+    getProductsPage.mockResolvedValueOnce({ ...paged(rows(1), 3), search_meta: { mode: 'exact' } });
+    getProducts.mockResolvedValueOnce(rows(3));
+    const res = await loadListing('namez-se', { queryParams: QUERY }, 'se');
+    expect(getProducts).toHaveBeenCalledTimes(1);
+    expect(getProductsPage).toHaveBeenCalledTimes(1);
+    expect(res).toEqual({ mode: 'legacy', products: rows(3), searchMeta: { mode: 'exact' } });
+  });
+});

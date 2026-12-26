@@ -24,6 +24,8 @@ export interface SearchHeadingLabels {
   relaxed: string;
   /** "Did you mean {query}?" */
   didYouMean: string;
+  /** "No product contains {query}. Showing related products." */
+  nearOnly: string;
   clearSearch: string;
   /** "No results for {query}" */
   noResultsTitle: string;
@@ -48,6 +50,7 @@ export function searchHeadingLabels(
     corrected: text(`${ns.listing}searchCorrected`),
     relaxed: text(`${ns.listing}searchRelaxed`),
     didYouMean: text(`${ns.listing}searchDidYouMean`),
+    nearOnly: text(`${ns.search}nearOnly`),
     clearSearch: text(`${ns.search}clearSearch`),
     noResultsTitle: text(`${ns.search}noResultsTitle`),
     tipsTitle: text(`${ns.search}tipsTitle`),
@@ -152,13 +155,19 @@ export function SearchResultsHeading({ term, countText, meta, labels, empty, bus
         {actions ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{actions}</div> : null}
       </div>
 
-      {view && (view.corrected || view.relaxed || view.suggestions) ? (
+      {view && (view.corrected || view.relaxed || view.suggestions || view.nearOnly) ? (
         <p
           // As wide as its sentence: a notice, not a bar that ends in the middle of the page.
           className="mt-5 w-fit max-w-full border-s-[3px] py-2.5 pe-5 ps-4 text-sm leading-relaxed md:text-base"
           style={{ borderColor: ACCENT, backgroundColor: `color-mix(in srgb, ${ACCENT} 18%, transparent)` }}
           data-search-meta={meta?.mode}
+          {...(view.nearOnly ? { 'data-search-near-only': '' } : {})}
         >
+          {view.nearOnly ? (
+            <Slot text={labels.nearOnly}>
+              <bdi className="font-semibold">{term}</bdi>
+            </Slot>
+          ) : null}
           {view.corrected ? (
             <>
               <Slot text={labels.youSearched}>

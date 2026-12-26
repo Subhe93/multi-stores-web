@@ -12,6 +12,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { hover, type MotionProp } from '@/themes/creative/recipes';
+import { gridCards } from '@/components/search/RelatedDivider';
 
 export function ListingLoadMore({
   shown,
@@ -53,7 +54,8 @@ export function ListingLoadMore({
     const from = pendingFocus.current;
     if (from === null || loading) return;
     if (shown > from) {
-      const card = gridRef.current?.children[from];
+      // The "related products" divider of a search is a child of the grid, not a card.
+      const card = gridCards(gridRef.current)[from];
       const link = card instanceof HTMLAnchorElement ? card : card?.querySelector('a');
       link?.focus({ preventScroll: true });
     }

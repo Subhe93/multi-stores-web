@@ -35,7 +35,7 @@ import { pageLinkPrefix } from '@/lib/localePaths';
 import { canonicalRedirectHref } from '@/lib/slugRoute';
 import { isListingPageOutOfRange, listingBaseQuery, listingPageCanonical, parseListingPage } from '@/lib/listingPageParam';
 import { EXPLORER_PAGE_SIZE } from '@/lib/listingFilters/explorer';
-import { searchMetaLabels } from '@/lib/searchMeta';
+import { relatedLabels, searchMetaLabels } from '@/lib/searchMeta';
 import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 import { isAppEnabled, normalizeStoreApps } from '@/lib/storeApps';
 import {
@@ -725,8 +725,9 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
         {!searchPage && (
           <SearchMetaLine
             meta={searchMeta}
-            labels={() => searchMetaLabels(t, 'listing.')}
+            labels={() => ({ ...searchMetaLabels(t, 'listing.'), nearOnly: relatedLabels(t).nearOnly })}
             empty={products.length === 0}
+            term={search}
             hrefFor={searchHref}
             className={products.length === 0 ? 'text-sm text-gray-500 text-center' : undefined}
           />
@@ -764,6 +765,8 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
             gridClassName="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
             motion={m}
             variant="catalog"
+            // Smart search: related products get their divider (nothing without them).
+            {...(searchMeta?.semantic ? { searchMeta, relatedLabels: relatedLabels(t) } : {})}
           />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" {...stagger(m)}>
