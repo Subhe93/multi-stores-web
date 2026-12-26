@@ -9,6 +9,7 @@
 
 import { storefront } from './api';
 import type { MarketRef } from './market';
+import type { SearchMeta } from './searchMeta';
 import {
   LISTING_PAGE_SIZE,
   LISTING_SERVER_THRESHOLD,
@@ -16,9 +17,14 @@ import {
   type ListingPagination,
 } from './listingPaging';
 
+/**
+ * `searchMeta`: smart search only (the API sent `search_meta`), absent
+ * otherwise. The full-list answer of legacy mode is a plain array, so there
+ * the block is the one of the probe (same search, same store).
+ */
 export type ListingLoadResult<T> =
-  | { mode: 'legacy'; products: T[] }
-  | { mode: 'server'; products: T[]; pagination: ListingPagination };
+  | { mode: 'legacy'; products: T[]; searchMeta?: SearchMeta }
+  | { mode: 'server'; products: T[]; pagination: ListingPagination; searchMeta?: SearchMeta };
 
 export async function loadListing<T>(
   slug: string,
@@ -50,9 +56,10 @@ export async function loadListing<T>(
 ): Promise<ListingLoadResult<T>> {
   const { queryParams, sort } = input;
   const page = input.page && input.page > 1 ? input.page : 1;
-  const legacy = async (): Promise<ListingLoadResult<T>> => ({
+  const legacy = async (searchMeta?: SearchMeta): Promise<ListingLoadResult<T>> => ({
     mode: 'legacy',
     products: (await storefront.getProducts(slug, queryParams, market)) as T[],
+    ...(searchMeta ? { searchMeta } : {}),
   });
 
   const request: ListingPagination['request'] = { locale: queryParams.locale };
@@ -70,7 +77,7 @@ export async function loadListing<T>(
   if (probe) {
     // An older API ignored `page` and answered the full list: use it as is.
     if (probe.legacy) return { mode: 'legacy', products: probe.items as T[] };
-    if (probe.total <= LISTING_SERVER_THRESHOLD) return legacy();
+    if (probe.total <= LISTING_SERVER_THRESHOLD) return legacy(probe.search_meta);
   }
 
   const apiSort = listingApiSort(sort);
@@ -91,5 +98,6 @@ export async function loadListing<T>(
       ...(page > 1 ? { page } : {}),
       request,
     },
+    ...(first.search_meta ? { searchMeta: first.search_meta } : {}),
   };
 }

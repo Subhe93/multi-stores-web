@@ -35,6 +35,8 @@ import { pageLinkPrefix } from '@/lib/localePaths';
 import { canonicalRedirectHref } from '@/lib/slugRoute';
 import { isListingPageOutOfRange, listingBaseQuery, listingPageCanonical, parseListingPage } from '@/lib/listingPageParam';
 import { EXPLORER_PAGE_SIZE } from '@/lib/listingFilters/explorer';
+import { searchMetaLabels } from '@/lib/searchMeta';
+import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 
 /** Query keys of the built-in listing links (server mode pager), in order. */
 const LISTING_LINK_KEYS = ['search', 'category', 'creator_category', 'sort'] as const;
@@ -270,6 +272,8 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
     if (outOfRange) notFound();
   }
   const products: Product[] = loaded.products;
+  // Smart search (store app): absent without the app, the listing is as before.
+  const searchMeta = explorerPage ? explorerPage.searchMeta : 'searchMeta' in loaded ? loaded.searchMeta : undefined;
   const pagination =
     loaded.mode === 'server'
       ? { ...loaded.pagination, links: { path: `${lp}/products`, query: listingBaseQuery(query, LISTING_LINK_KEYS) } }
@@ -325,6 +329,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
           total: explorerPage.total,
           hasMore: explorerPage.hasMore,
           facets: explorerPage.facets,
+          ...(searchMeta ? { searchMeta } : {}),
           card: Boolean(cardSettings),
           ...cardPayloadOf(cardSettings, storeData?.apps),
           priorityFirst: !hero.enabled || !heroImage,
@@ -396,6 +401,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
       isFiltered,
       ...(pagination ? { pagination } : {}),
       ...(explorer ? { explorer } : {}),
+      ...(searchMeta ? { searchMeta } : {}),
     };
     return (
       <div className="min-h-screen" dir={tplLocale === 'ar' ? 'rtl' : 'ltr'}>
@@ -649,6 +655,23 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
             </div>
           );
         })()}
+
+        {/* Smart search: "showing results for" / "did you mean" (nothing without the app). */}
+        <SearchMetaLine
+          meta={searchMeta}
+          labels={() => searchMetaLabels(t, 'listing.')}
+          empty={products.length === 0}
+          hrefFor={(q) => {
+            const p = new URLSearchParams();
+            p.set('search', q);
+            if (category) p.set('category', category);
+            if (creator_category) p.set('creator_category', creator_category);
+            if (lang) p.set('lang', lang);
+            if (sort) p.set('sort', sort);
+            return `${lp}/products?${p.toString()}`;
+          }}
+          className={products.length === 0 ? 'text-sm text-gray-500 text-center' : undefined}
+        />
 
         {/* Products grid */}
         {products.length === 0 ? (

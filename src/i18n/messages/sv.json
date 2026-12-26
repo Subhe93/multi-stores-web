@@ -1454,6 +1454,9 @@
     "emptyText": "Ta bort ett filter eller vidga prisintervallet.",
     "resetFilters": "Återställ filter",
     "clearSearch": "Rensa sökning",
+    "searchCorrected": "Visar resultat för {query}",
+    "searchRelaxed": "Ingen produkt matchar alla sökord. Visar de närmaste träffarna.",
+    "searchDidYouMean": "Menade du {query}?",
     "error": "Produkterna kunde inte laddas.",
     "retry": "Försök igen"
   },

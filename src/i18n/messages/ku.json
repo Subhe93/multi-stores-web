@@ -1454,6 +1454,9 @@
     "emptyText": "Parzûnekê rakin an jî navbera bihayê fireh bikin.",
     "resetFilters": "Parzûnan ji nû ve saz bike",
     "clearSearch": "Lêgerînê paqij bike",
+    "searchCorrected": "Encamên ji bo {query} tên nîşandan",
+    "searchRelaxed": "Tu berhem bi hemû peyvan re li hev nayê. Encamên herî nêzîk tên nîşandan.",
+    "searchDidYouMean": "Mebesta te {query} bû?",
     "error": "Berhem nehatin barkirin.",
     "retry": "Dîsa biceribîne"
   },

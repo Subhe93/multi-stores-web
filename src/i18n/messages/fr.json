@@ -1454,6 +1454,9 @@
     "emptyText": "Retirez un filtre ou élargissez la fourchette de prix.",
     "resetFilters": "Réinitialiser les filtres",
     "clearSearch": "Effacer la recherche",
+    "searchCorrected": "Résultats pour {query}",
+    "searchRelaxed": "Aucun produit ne correspond à tous les mots. Voici les résultats les plus proches.",
+    "searchDidYouMean": "Vouliez-vous dire {query} ?",
     "error": "Impossible de charger les produits.",
     "retry": "Réessayer"
   },

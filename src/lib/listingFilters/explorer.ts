@@ -9,6 +9,7 @@ import type { ListingSettings } from './settings';
 import { toApiFilters, type FilterState } from './query';
 import type { ListingFacets } from './types';
 import type { LocalSource } from './local';
+import type { SearchMeta } from '../searchMeta';
 
 /** Products per page: divisible by 1, 2, 3 and 4 columns. */
 export const EXPLORER_PAGE_SIZE = 24;
@@ -38,6 +39,8 @@ export interface ExplorerInit {
   total: number;
   hasMore: boolean;
   facets: ListingFacets | null;
+  /** Smart search: `search_meta` of the server-rendered page (absent = none). */
+  searchMeta?: SearchMeta;
   /** The store has enhanced card settings (requests send `card=1`). */
   card: boolean;
   /** Trimmed card payload of a supplier_sync store (requests send `card=2`). */
@@ -82,7 +85,7 @@ export async function loadExplorerPage<T>(
   slug: string,
   r: Omit<ExplorerRequest, 'page' | 'limit'> & { page?: number },
   market?: MarketRef,
-): Promise<{ items: T[]; total: number; hasMore: boolean; facets: ListingFacets | null } | null> {
+): Promise<{ items: T[]; total: number; hasMore: boolean; facets: ListingFacets | null; searchMeta?: SearchMeta } | null> {
   try {
     const res = await storefront.getProductsPage(
       slug,
@@ -90,7 +93,13 @@ export async function loadExplorerPage<T>(
       market,
     );
     if (res.legacy) return null;
-    return { items: res.items as T[], total: res.total, hasMore: res.has_more, facets: res.facets ?? null };
+    return {
+      items: res.items as T[],
+      total: res.total,
+      hasMore: res.has_more,
+      facets: res.facets ?? null,
+      ...(res.search_meta ? { searchMeta: res.search_meta } : {}),
+    };
   } catch {
     return null;
   }

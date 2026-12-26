@@ -29,6 +29,8 @@ import { withCardExtras, type CardSourceRow } from '@/lib/productCard/model';
 import { productLinkSlug } from '@/lib/productPaths';
 import { EXPLORER_PAGE_SIZE, explorerPageParams, type ExplorerInit } from '@/lib/listingFilters/explorer';
 import { localPage } from '@/lib/listingFilters/local';
+import { searchMetaLabels, type SearchMeta } from '@/lib/searchMeta';
+import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 import {
   EXPLORER_SORTS,
   activeFilterCount,
@@ -62,6 +64,8 @@ interface Result {
   page: number;
   /** First page shown (`?page=N` on the server, else 1). */
   first: number;
+  /** Smart search: `search_meta` of the request that produced `products`. */
+  searchMeta?: SearchMeta;
 }
 
 interface Preview {
@@ -149,6 +153,7 @@ export function ListingExplorer({
     facets: init.facets,
     page: init.page ?? 1,
     first: init.page ?? 1,
+    ...(init.searchMeta ? { searchMeta: init.searchMeta } : {}),
   }));
   const [loading, setLoading] = useState<false | 'replace' | 'more'>(false);
   const [skeleton, setSkeleton] = useState(false);
@@ -164,7 +169,7 @@ export function ListingExplorer({
     async (s: FilterState, page: number, limit: number) => {
       if (init.local) {
         const r = localPage(init.local, s, { locale, page, limit });
-        return { items: r.items.map((x) => toCard(x as unknown as StorefrontProductRow)), total: r.total, hasMore: r.has_more, facets: r.facets };
+        return { items: r.items.map((x) => toCard(x as unknown as StorefrontProductRow)), total: r.total, hasMore: r.has_more, facets: r.facets, searchMeta: undefined };
       }
       const marketRef = marketKey ? (marketPreview ? { key: marketKey, preview: true as const } : { key: marketKey }) : undefined;
       const res = await storefront.getProductsPage(
@@ -177,6 +182,7 @@ export function ListingExplorer({
         total: res.total,
         hasMore: res.has_more,
         facets: res.facets ?? null,
+        searchMeta: res.search_meta,
       };
     },
     [init.local, init.storeSlug, init.baseCollection, init.card, init.cardPayload, locale, marketKey, marketPreview, toCard],
@@ -210,6 +216,8 @@ export function ListingExplorer({
             facets: r.facets ?? prev.facets,
             page: startPage,
             first: startPage,
+            // Replaced with the list: a new search never keeps the old line.
+            ...(r.searchMeta ? { searchMeta: r.searchMeta } : {}),
           }));
           scrollToTop();
         })
@@ -729,6 +737,16 @@ export function ListingExplorer({
       <p className="lx-count lg:hidden mb-4" aria-hidden="true">
         {countText}
       </p>
+      {!skeleton && !(error && products.length === 0) && (
+        // Smart search: "showing results for" / "did you mean" (nothing without the app).
+        <SearchMetaLine
+          meta={result.searchMeta}
+          labels={() => searchMetaLabels(t)}
+          empty={products.length === 0}
+          onPick={(q) => onSearch(q, true)}
+          className={products.length === 0 ? 'lx-search-meta text-center' : 'lx-search-meta mb-4'}
+        />
+      )}
       {!skeleton && products.length > 0 && <ListingPageLinks pager={pager} position="top" />}
       {error && products.length === 0 ? failed : products.length === 0 && !skeleton ? (busy ? grid : empty) : grid}
       {!skeleton && products.length > 0 && (result.hasMore || result.total > EXPLORER_PAGE_SIZE) && (

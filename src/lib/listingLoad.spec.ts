@@ -104,4 +104,33 @@ describe('loadListing', () => {
     const res = await loadListing('s', { queryParams: { locale: 'sv' } }, undefined);
     expect(res).toEqual({ mode: 'legacy', products: rows(100) });
   });
+
+  // Smart search (store app): the `search_meta` of the answer rides along.
+  describe('search meta', () => {
+    const META = { mode: 'corrected' as const, corrected: 'mugg' };
+
+    it('legacy mode takes it from the probe (the full list is a plain array)', async () => {
+      getProductsPage.mockResolvedValueOnce({ ...paged(rows(1), 3), search_meta: META });
+      getProducts.mockResolvedValueOnce(rows(3));
+      const res = await loadListing('namez-se', { queryParams: QUERY }, undefined);
+      expect(res).toEqual({ mode: 'legacy', products: rows(3), searchMeta: META });
+    });
+
+    it('server mode takes it from the page it renders', async () => {
+      getProductsPage.mockResolvedValueOnce({ ...paged(rows(1), 200), search_meta: { mode: 'exact' } });
+      getProductsPage.mockResolvedValueOnce({ ...paged(rows(60), 200, 1, 60), search_meta: META });
+      const res = await loadListing('namez-se', { queryParams: QUERY }, undefined);
+      expect(res.mode).toBe('server');
+      expect(res.searchMeta).toEqual(META);
+    });
+
+    it('no block: no key in either mode', async () => {
+      getProductsPage.mockResolvedValueOnce(paged(rows(1), 3));
+      getProducts.mockResolvedValueOnce(rows(3));
+      expect('searchMeta' in (await loadListing('namez-se', { queryParams: QUERY }, undefined))).toBe(false);
+      getProductsPage.mockResolvedValueOnce(paged(rows(1), 200));
+      getProductsPage.mockResolvedValueOnce(paged(rows(60), 200, 1, 60));
+      expect('searchMeta' in (await loadListing('namez-se', { queryParams: QUERY }, undefined))).toBe(false);
+    });
+  });
 });

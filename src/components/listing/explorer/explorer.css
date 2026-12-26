@@ -898,6 +898,12 @@
   font-size: 0.875rem;
   color: var(--lx-muted);
 }
+/* Smart search line ("showing results for" / "did you mean"): the muted
+   text of the empty state, free to wrap. */
+.lx-search-meta {
+  font-size: 0.875rem;
+  color: var(--lx-muted);
+}
 .lx-sr {
   position: absolute;
   inline-size: 1px;

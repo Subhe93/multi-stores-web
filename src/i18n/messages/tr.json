@@ -1454,6 +1454,9 @@
     "emptyText": "Bir filtreyi kaldırmayı veya fiyat aralığını genişletmeyi deneyin.",
     "resetFilters": "Filtreleri sıfırla",
     "clearSearch": "Aramayı temizle",
+    "searchCorrected": "{query} için sonuçlar gösteriliyor",
+    "searchRelaxed": "Tüm kelimelerle eşleşen ürün yok. En yakın sonuçlar gösteriliyor.",
+    "searchDidYouMean": "Bunu mu demek istediniz: {query}?",
     "error": "Ürünler yüklenemedi.",
     "retry": "Tekrar dene"
   },

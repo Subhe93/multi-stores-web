@@ -30,6 +30,8 @@ import { ListingExplorer } from '@/components/listing/explorer/ListingExplorer.c
 import { ListingLoadMore } from '@/components/listing/ListingLoadMore';
 import { ListingPageLinks } from '@/components/listing/ListingPageLinks';
 import { serverModePager } from '@/lib/listingPaging';
+import { searchMetaLabels } from '@/lib/searchMeta';
+import { SearchMetaLine } from '@/components/listing/SearchMetaLine';
 import { MotionText } from '../../../creative/primitives/Motion';
 import { rise, stagger } from '../../../creative/recipes';
 import type { ListingCollection, ListingProduct, SectionRenderProps } from '../../../types';
@@ -292,6 +294,18 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
     if (s) p.set('sort', s);
     const qs = p.toString();
     return `${base}${qs ? `?${qs}` : ''}`;
+  };
+  // Smart search suggestion: the same listing with the suggested search text.
+  const suggestionUrl = (q: string) => {
+    const p = new URLSearchParams();
+    p.set('search', q);
+    if (!isCollection) {
+      if (category) p.set('category', category);
+      if (creator_category) p.set('creator_category', creator_category);
+    }
+    if (lang) p.set('lang', lang);
+    if (sort) p.set('sort', sort);
+    return `${base}?${p.toString()}`;
   };
   const sortOptions = SORT_KEYS.map((o) => ({ value: o.value, label: t(o.key) }));
   const activePill = { backgroundColor: 'var(--store-primary, #2563eb)', borderColor: 'var(--store-primary, #2563eb)', color: 'var(--store-primary-contrast, #fff)' };
@@ -726,6 +740,15 @@ export function ProductListingMagic({ settings, content, locale, primaryLocale, 
         {collectionLongDescription &&
           longDescriptionAbove &&
           renderLongDescription(collectionLongDescription, 'mb-12 pb-10 border-b border-gray-100')}
+
+        {/* Smart search: "showing results for" / "did you mean" (nothing without the app). */}
+        <SearchMetaLine
+          meta={listing.searchMeta}
+          labels={() => searchMetaLabels(t, 'listing.')}
+          empty={products.length === 0}
+          hrefFor={suggestionUrl}
+          className={products.length === 0 ? 'text-sm text-gray-500 text-center' : undefined}
+        />
 
         {/* M166 A: link back to the previous page on `?page=N`. */}
         {pagination && products.length > 0 && <ListingPageLinks pager={pager} position="top" />}

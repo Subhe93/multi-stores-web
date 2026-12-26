@@ -5,6 +5,7 @@ import { previewFetchOptions, previewTokenFor, readBrowserPreviewCookie, resolve
 import type { ListingApiSort } from './listingPaging';
 import type { ApiFilterParams, ExplorerSort } from './listingFilters/query';
 import { toListingFacets, type ListingFacets } from './listingFilters/types';
+import { toSearchMeta, type SearchMeta } from './searchMeta';
 import type { ProductShippingRates } from './productJsonLd';
 import type { ProductPageContent } from './productContent';
 import type { BlogPostsParams, BlogSidebarData, BlogSitemap, PublicCategory, PublicPost, PublicPostList } from './blog/types';
@@ -272,6 +273,17 @@ function uncached(opts: FetchOptions): FetchOptions {
   return { ...rest, cache: 'no-store' };
 }
 
+/**
+ * Options of a product list read. A request that carries a search text never
+ * lands in the Next data cache (like the blog search): the keys are
+ * unbounded and a cached answer could be up to an hour old. Every other
+ * list keeps the store-tagged cache.
+ */
+async function listReadOpts(slug: string, search?: string): Promise<FetchOptions> {
+  const opts = await storefrontOpts(slug);
+  return search ? uncached(opts) : opts;
+}
+
 // Market → `?market=` suffix (markets app, M1-DESIGN §4.2), `marketQuery`
 // of `src/lib/market.ts`. Appended to the URL so each market has its own
 // cache entry (a preview adds `&preview=1`, its own entry again); the store
@@ -313,6 +325,11 @@ export interface ProductsPage<T = unknown> {
   legacy: boolean;
   /** Facet counts, only when the request asked `facets=1` (null = none sent). */
   facets?: ListingFacets | null;
+  /**
+   * Smart search (store app): how the search was answered. Absent without
+   * the app, without a search, or when the API fell back to the plain search.
+   */
+  search_meta?: SearchMeta;
 }
 
 /** Parameters of a paged product list request. */
@@ -342,6 +359,8 @@ export function toProductsPage(data: unknown): ProductsPage {
   }
   const obj = data as Partial<ProductsPage> | null;
   if (obj && typeof obj === 'object' && Array.isArray(obj.items) && typeof obj.total === 'number') {
+    // Absent or malformed: no key at all (the page of before).
+    const searchMeta = toSearchMeta((obj as { search_meta?: unknown }).search_meta);
     return {
       items: obj.items,
       total: obj.total,
@@ -350,6 +369,7 @@ export function toProductsPage(data: unknown): ProductsPage {
       has_more: obj.has_more === true,
       legacy: false,
       ...('facets' in obj ? { facets: toListingFacets((obj as { facets?: unknown }).facets) } : {}),
+      ...(searchMeta ? { search_meta: searchMeta } : {}),
     };
   }
   throw new Error('Unexpected product page response');
@@ -362,12 +382,13 @@ export const storefront = {
 
   getProducts: async (slug: string, params?: Record<string, string>, market?: MarketRef) => {
     const query = params ? '?' + new URLSearchParams(params).toString() : '';
-    return api(`/storefront/${slug}/products${query}${marketQuery(market, Boolean(query))}`, await storefrontOpts(slug));
+    return api(`/storefront/${slug}/products${query}${marketQuery(market, Boolean(query))}`, await listReadOpts(slug, params?.search));
   },
 
   // Opt-in paged form of the same list (`page` present). Keys are written in
   // a fixed order so equal requests share one cache entry under the store
-  // tag; an older API answers the full array (`legacy: true`).
+  // tag; an older API answers the full array (`legacy: true`). A request
+  // with a `search` is read uncached (`listReadOpts`); its URL is unchanged.
   getProductsPage: async (slug: string, params: ProductsPageParams, market?: MarketRef): Promise<ProductsPage> => {
     const q = new URLSearchParams();
     q.set('locale', params.locale);
@@ -386,7 +407,7 @@ export const storefront = {
     if (params.facets === '1') q.set('facets', '1');
     const data = await api<unknown>(
       `/storefront/${slug}/products?${q.toString()}${marketQuery(market, true)}`,
-      await storefrontOpts(slug),
+      await listReadOpts(slug, params.search),
     );
     return toProductsPage(data);
   },

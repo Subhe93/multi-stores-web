@@ -1454,6 +1454,9 @@
     "emptyText": "Try removing a filter or widening the price range.",
     "resetFilters": "Reset filters",
     "clearSearch": "Clear search",
+    "searchCorrected": "Showing results for {query}",
+    "searchRelaxed": "No product matches all of your words. Showing the closest matches.",
+    "searchDidYouMean": "Did you mean {query}?",
     "error": "The products could not be loaded.",
     "retry": "Try again"
   },

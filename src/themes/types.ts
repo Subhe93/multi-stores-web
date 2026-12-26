@@ -6,6 +6,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { HeroPageConfig } from '@/lib/hero';
 import type { ListingPagination } from '@/lib/listingPaging';
 import type { ExplorerInit } from '@/lib/listingFilters/explorer';
+import type { SearchMeta } from '@/lib/searchMeta';
 import type { StoreAppKey, StorefrontApps } from '@/lib/storeApps';
 import type { MarketRoute } from '@/lib/market';
 import type { CardExtras } from '@/lib/productCard/model';
@@ -392,6 +393,12 @@ export interface ListingContext {
    * grid. Absent = the section renders as before.
    */
   explorer?: ExplorerInit;
+  /**
+   * Smart search (store app): `search_meta` of the listing's request. The
+   * section shows the "showing results for / did you mean" line from it.
+   * Absent = no line.
+   */
+  searchMeta?: SearchMeta;
 }
 
 // A single navigation menu item. `parent_id` enables nesting (dropdowns /
