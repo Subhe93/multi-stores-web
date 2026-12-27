@@ -463,6 +463,7 @@
     "couponAutoPending": "Der Rabattcode {code} wird auf Ihren Warenkorb angewendet",
     "couponNoticeDismiss": "Schließen",
     "unavailableRemoved": "{count, plural, one {Ein nicht mehr verfügbarer Artikel wurde aus deinem Warenkorb entfernt} other {# nicht mehr verfügbare Artikel wurden aus deinem Warenkorb entfernt}}",
+    "pricesRefreshed": "Die Preise in deinem Warenkorb wurden aktualisiert.",
     "productFallback": "Produkt",
     "bundleFallback": "Paket",
     "onlyLeft": "{count, plural, =0 {Nicht mehr auf Lager} other {Nur noch # verfügbar}}",

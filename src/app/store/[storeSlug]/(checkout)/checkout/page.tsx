@@ -76,6 +76,7 @@ import { hover } from '@/themes/creative/recipes';
 import { VatNumberField } from '@/components/checkout/VatNumberField';
 import { RemoveUnavailableHint } from '@/components/cart/UnavailableInMarket';
 import { UnavailableRemovedNotice, useCartAvailabilityCheck } from '@/components/cart/UnavailableRemovedNotice';
+import { PricesRefreshedNotice } from '@/components/cart/PricesRefreshedNotice';
 import { readUnavailableError } from '@/lib/cartUnavailable';
 import { InvalidPersonalizationHint, hasInvalidPersonalization } from '@/components/cart/InvalidPersonalizationHint';
 import { availableLines } from '@/lib/cartAvailability';
@@ -1840,6 +1841,8 @@ function CheckoutForm({
             <CouponAutoApplyNotice className="mb-5" />
             {/* Lines of deleted / unpublished products were dropped. */}
             <UnavailableRemovedNotice className="mb-5" />
+            {/* Guest line prices refreshed from the server (owner changed a price). */}
+            <PricesRefreshedNotice className="mb-5" />
             {/* M157: Kustom's validation refused the purchase because the
                 market no longer offers Kustom; the shopper lands here. */}
             {methodUnavailableNotice && (

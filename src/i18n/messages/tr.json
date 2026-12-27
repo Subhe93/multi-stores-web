@@ -463,6 +463,7 @@
     "couponAutoPending": "{code} indirim kodu sepetinize uygulanacak",
     "couponNoticeDismiss": "Kapat",
     "unavailableRemoved": "{count, plural, one {Artık mevcut olmayan bir ürün sepetinizden çıkarıldı} other {Artık mevcut olmayan # ürün sepetinizden çıkarıldı}}",
+    "pricesRefreshed": "Sepetinizdeki fiyatlar güncellendi.",
     "productFallback": "Ürün",
     "bundleFallback": "Paket",
     "onlyLeft": "{count, plural, =0 {Stokta yok} other {Yalnızca # adet kaldı}}",

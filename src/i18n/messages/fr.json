@@ -463,6 +463,7 @@
     "couponAutoPending": "Le code promo {code} sera appliqué à votre panier",
     "couponNoticeDismiss": "Fermer",
     "unavailableRemoved": "{count, plural, one {Un article qui n’est plus disponible a été retiré de votre panier} other {# articles qui ne sont plus disponibles ont été retirés de votre panier}}",
+    "pricesRefreshed": "Les prix de votre panier ont été mis à jour.",
     "productFallback": "Produit",
     "bundleFallback": "Lot",
     "onlyLeft": "{count, plural, =0 {En rupture de stock} other {Plus que # en stock}}",

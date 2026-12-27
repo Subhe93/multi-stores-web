@@ -463,6 +463,7 @@
     "couponAutoPending": "سيُطبَّق كود الخصم {code} على سلتك",
     "couponNoticeDismiss": "إغلاق",
     "unavailableRemoved": "{count, plural, one {تمت إزالة منتج لم يعد متوفراً من سلتك} other {تمت إزالة # منتجات لم تعد متوفرة من سلتك}}",
+    "pricesRefreshed": "تم تحديث الأسعار في سلتك.",
     "productFallback": "منتج",
     "bundleFallback": "باقة",
     "onlyLeft": "{count, plural, =0 {غير متوفر في المخزون} other {بقي # فقط}}",

@@ -463,6 +463,7 @@
     "couponAutoPending": "Rabattkoden {code} läggs till i din varukorg",
     "couponNoticeDismiss": "Stäng",
     "unavailableRemoved": "{count, plural, one {En vara som inte längre finns har tagits bort från din varukorg} other {# varor som inte längre finns har tagits bort från din varukorg}}",
+    "pricesRefreshed": "Priserna i din varukorg har uppdaterats.",
     "productFallback": "Produkt",
     "bundleFallback": "Paket",
     "onlyLeft": "{count, plural, =0 {Slut i lager} other {Endast # kvar}}",

@@ -101,6 +101,31 @@ export function storedGuestFields(
   return customFields === undefined ? undefined : normalizeFieldValues(customFields);
 }
 
+/**
+ * Pricing a re-added line adopts from the add that merged into it: the
+ * product page just read these values, so they replace the ones stored when
+ * the line was first added (the owner may have changed the price since).
+ * Only keys the add really carries are set; the line keeps its shape.
+ */
+function readdedLinePricing(item: CartItem, metadata: CartItemMetadata | undefined): Partial<CartItem> {
+  if (typeof metadata?.price !== 'number' || !Number.isFinite(metadata.price)) return {};
+  const out: Partial<CartItem> = { price: metadata.price };
+  if (metadata.currency) out.currency = metadata.currency;
+  if (isKnownRate(metadata.taxRateBp)) out.taxRateBp = metadata.taxRateBp;
+  if (item.bundleOfferId && typeof metadata.bundleOriginalUnitPrice === 'number') {
+    out.bundleOriginalUnitPrice = metadata.bundleOriginalUnitPrice;
+  }
+  // Designer lines: the add-on amount inside the adopted price (M5.5), so a
+  // later design edit keeps moving the price by the right difference.
+  if (item.designId && item.design && metadata.design?.id === item.designId) {
+    const design = { ...item.design };
+    delete design.addonsUnitPrice;
+    const addons = metadata.design.addonsUnitPrice;
+    out.design = addons ? { ...design, addonsUnitPrice: addons } : design;
+  }
+  return out;
+}
+
 /** Adds one line to a guest cart: merges into an identical line, else appends. */
 export function addGuestLine(
   prev: CartItem[],
@@ -128,7 +153,9 @@ export function addGuestLine(
     // The line keeps its shape; a known stock number is refreshed to the one
     // the product page just read.
     const stock = typeof metadata?.stockOnHand === 'number' ? { stockOnHand: metadata.stockOnHand } : {};
-    return prev.map((item, i) => (i === idx ? { ...item, quantity: item.quantity + quantity, ...stock } : item));
+    return prev.map((item, i) =>
+      i === idx ? { ...item, quantity: item.quantity + quantity, ...stock, ...readdedLinePricing(item, metadata) } : item,
+    );
   }
   const newItem: CartItem = {
     id: makeId(),
@@ -269,6 +296,169 @@ export function mergeHandoffLines(prev: CartItem[], incoming: CartItem[]): CartI
     else next.push(item);
   }
   return next;
+}
+
+// ── Price refresh from the load probe (POST /orders/quote) ───────────────
+// A guest line keeps the unit price stored when it was added. The cart /
+// checkout load probe already asks the server to price the lines; its
+// answer replaces stored values that no longer match, so the line prices
+// shown equal the subtotal (and the amount charged).
+
+/** One item of a POST /orders/quote answer, as far as the refresh reads it. */
+export interface QuotedLinePrice {
+  product_id?: unknown;
+  custom_product_id?: unknown;
+  variant_id?: unknown;
+  bundle_offer_id?: unknown;
+  quantity?: unknown;
+  unit_price?: unknown;
+  original_unit_price?: unknown;
+  tax_rate_bp?: unknown;
+  /** Designer add-ons priced into `unit_price` (per unit of the line). */
+  designer_addons?: unknown;
+}
+
+export interface GuestPriceRefresh {
+  /** The lines after the refresh; `prev` itself when nothing changed. */
+  items: CartItem[];
+  /** A shown amount changed: unit price, bundle "was" price or currency. */
+  pricesChanged: boolean;
+  /** A stored tax rate changed (moves the company net display only). */
+  taxChanged: boolean;
+}
+
+/** Amount in hundredths: stored and quoted prices compare at two decimals. */
+function hundredths(amount: number): number {
+  return Math.round(amount * 100);
+}
+
+function isAmount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+const idOrNull = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
+
+/** True when the quoted item is the answer to this probed line (the API echoes the line). */
+function quoteAnswersLine(quoted: QuotedLinePrice | null | undefined, line: CartItem): quoted is QuotedLinePrice {
+  if (!quoted || typeof quoted !== 'object' || !isAmount(quoted.unit_price)) return false;
+  // Sent as `toKustomCartLines` sends it: the custom product id or the product id.
+  const custom = line.customProductId || null;
+  const product = custom ? null : line.productId || null;
+  return (
+    idOrNull(quoted.custom_product_id) === custom &&
+    idOrNull(quoted.product_id) === product &&
+    idOrNull(quoted.variant_id) === (line.variantId || null) &&
+    idOrNull(quoted.bundle_offer_id) === (line.bundleOfferId || null) &&
+    quoted.quantity === line.quantity
+  );
+}
+
+/** Per-unit add-on amount of a quoted designer line (0 without add-ons). */
+function quotedAddonsUnitPrice(quoted: QuotedLinePrice): number | null {
+  if (quoted.designer_addons === undefined) return 0;
+  if (!Array.isArray(quoted.designer_addons)) return null;
+  let sum = 0;
+  for (const addon of quoted.designer_addons as { amount?: unknown }[]) {
+    if (!isAmount(addon?.amount)) return null;
+    sum += addon.amount;
+  }
+  return hundredths(sum) / 100;
+}
+
+/**
+ * The pricing values a mid-request change would have moved. Quantity is not
+ * one of them: the server's unit price does not depend on the line quantity
+ * (a bundle prices by its offer's quantity), so a line whose quantity changed
+ * during the request still takes the quoted unit price and keeps its quantity.
+ */
+function samePricingSnapshot(now: CartItem, probed: CartItem): boolean {
+  return (
+    now.price === probed.price &&
+    (now.currency ?? null) === (probed.currency ?? null) &&
+    (now.taxRateBp ?? null) === (probed.taxRateBp ?? null) &&
+    (now.bundleOriginalUnitPrice ?? null) === (probed.bundleOriginalUnitPrice ?? null) &&
+    (now.design?.addonsUnitPrice ?? 0) === (probed.design?.addonsUnitPrice ?? 0)
+  );
+}
+
+/**
+ * Guest lines with the server's current pricing. `probed` are the lines the
+ * quote was asked for, in request order (lines unavailable in the market are
+ * not probed, so indexes refer to this list, never to the cart); `quote` is
+ * the answer. The whole answer is ignored unless it carries exactly one item
+ * per probed line and each item echoes its line. A line is patched only when
+ * the cart still holds that same line (id, product, variant, bundle, values
+ * and stored pricing unchanged since the request went out), and only
+ * where a value differs: unit price, tax rate (lines that store one), bundle
+ * original price (bundle lines), currency (lines that store one) and the
+ * designer add-on amount inside the price. Quantities are never touched.
+ */
+export function refreshGuestLinePrices(
+  prev: CartItem[],
+  probed: readonly CartItem[],
+  quote: { items?: unknown; currency?: unknown } | null | undefined,
+): GuestPriceRefresh {
+  const unchanged: GuestPriceRefresh = { items: prev, pricesChanged: false, taxChanged: false };
+  const quoted = quote?.items;
+  if (!Array.isArray(quoted) || probed.length === 0 || quoted.length !== probed.length) return unchanged;
+  if (!probed.every((line, i) => quoteAnswersLine(quoted[i] as QuotedLinePrice, line))) return unchanged;
+  const currency = typeof quote?.currency === 'string' && quote.currency ? quote.currency : null;
+
+  let pricesChanged = false;
+  let taxChanged = false;
+  // Keyed by the line object, so a patch can only land on the line it was built for.
+  const patches = new Map<CartItem, Partial<CartItem>>();
+  probed.forEach((line, i) => {
+    const now = prev.find((item) => item.id === line.id);
+    if (!now || patches.has(now)) return;
+    if (!isSameGuestLine(now, line) || !samePricingSnapshot(now, line)) return;
+    const item = quoted[i] as QuotedLinePrice & { unit_price: number };
+    const patch: Partial<CartItem> = {};
+    let shown = false;
+    if (hundredths(item.unit_price) !== hundredths(now.price)) {
+      patch.price = item.unit_price;
+      shown = true;
+    }
+    if (
+      now.bundleOfferId &&
+      isAmount(item.original_unit_price) &&
+      (typeof now.bundleOriginalUnitPrice !== 'number' ||
+        hundredths(item.original_unit_price) !== hundredths(now.bundleOriginalUnitPrice))
+    ) {
+      patch.bundleOriginalUnitPrice = item.original_unit_price;
+      shown = true;
+    }
+    if (currency && now.currency && now.currency !== currency) {
+      patch.currency = currency;
+      shown = true;
+    }
+    let tax = false;
+    if (isKnownRate(now.taxRateBp) && isKnownRate(item.tax_rate_bp) && item.tax_rate_bp !== now.taxRateBp) {
+      patch.taxRateBp = item.tax_rate_bp;
+      tax = true;
+    }
+    if (now.designId && now.design) {
+      const addons = quotedAddonsUnitPrice(item);
+      if (addons !== null && hundredths(addons) !== hundredths(now.design.addonsUnitPrice ?? 0)) {
+        const design = { ...now.design };
+        delete design.addonsUnitPrice;
+        patch.design = addons > 0 ? { ...design, addonsUnitPrice: addons } : design;
+      }
+    }
+    if (Object.keys(patch).length === 0) return;
+    patches.set(now, patch);
+    pricesChanged = pricesChanged || shown;
+    taxChanged = taxChanged || tax;
+  });
+  if (patches.size === 0) return unchanged;
+  return {
+    items: prev.map((item) => {
+      const patch = patches.get(item);
+      return patch ? { ...item, ...patch } : item;
+    }),
+    pricesChanged,
+    taxChanged,
+  };
 }
 
 /** What completing a hand-off line's personalization in the cart sets. */

@@ -56,6 +56,7 @@ import {
   guestLineToServerBody,
   hasIncompleteLines,
   mergeHandoffLines,
+  refreshGuestLinePrices,
   patchGuestDesignLine,
   patchGuestLineFields,
   replaceGuestDesignLine,
@@ -351,6 +352,10 @@ interface CartContextValue extends CartState {
   migrationDropped: number;
   /** The coded API error of the first line counted in `migrationDropped`. */
   migrationDropError: unknown;
+  /** True after the load probe replaced stale guest line prices with the
+   *  server's current ones (the owner changed a price since the add). */
+  pricesRefreshed: boolean;
+  dismissPricesRefreshed: () => void;
   /** True while any line is flagged `unavailableInMarket` — checkout is blocked. */
   hasUnavailableItems: boolean;
   /** True while a hand-off line still lacks required personalization
@@ -374,7 +379,9 @@ interface CartContextValue extends CartState {
   removeUnavailableLines: (refs: UnavailableRef[], authToken?: string | null) => Promise<boolean>;
   /**
    * Asks the API (POST /orders/quote, no destination) whether every line can
-   * still be bought and drops the ones that cannot. Cart / checkout load.
+   * still be bought and drops the ones that cannot. Guests: the same answer
+   * refreshes the stored line prices (unit price, tax rate, bundle original
+   * price). Cart / checkout load.
    */
   checkCartAvailability: () => Promise<void>;
   /** Lines removed because their product is no longer available (notice). */
@@ -793,7 +800,21 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     setMigrationDropped(0);
     setMigrationDropError(null);
   }, []);
+  // Set when the load probe replaced stale guest line prices (owner changed
+  // a price after the line was added); its own neutral notice.
+  const [pricesRefreshed, setPricesRefreshed] = useState(false);
+  const dismissPricesRefreshed = useCallback(() => setPricesRefreshed(false), []);
+  // The notice belongs to the guest cart it was raised for: it goes when
+  // that cart is emptied (order placed, last line removed) or the visitor
+  // logs in, so a later cart never shows it without a cause.
+  const cartEmpty = items.length === 0;
+  useEffect(() => {
+    if (token || cartEmpty) setPricesRefreshed(false);
+  }, [token, cartEmpty]);
   const prevTokenRef = useRef<string | null | undefined>(undefined);
+  // Latest session token for async work that must stay guest-only.
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
 
   // ── Coupon auto-apply (M5 W2-A, M5.1) ────────────────
   // A campaign link carries `?coupon=CODE` (or any key in `coupon_param`,
@@ -1424,6 +1445,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     commitCoupon(null);
     setServerTax(null);
     setPricesUpdated(false);
+    setPricesRefreshed(false);
     setHandoffExternal(false);
     setHandoffDropped(0);
     setMigrationDropped(0);
@@ -1803,7 +1825,7 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     const probeLines = availableLines(items);
     if (!storeId || probeLines.length === 0) return;
     try {
-      await api('/orders/quote', {
+      const quote = await api<{ items?: unknown; currency?: unknown } | null>('/orders/quote', {
         method: 'POST',
         token: token ?? undefined,
         headers: storeSlug
@@ -1820,13 +1842,27 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
           ...(!token && hasIncompleteLines(probeLines) ? { allow_incomplete_personalization: true } : {}),
         }),
       });
+      // Guests only (a server cart is priced by the server): the answer
+      // prices the probed lines as an order would (same market; a unit price
+      // does not depend on the buyer type, coupon or destination), so stored
+      // values that no longer match are replaced. Still a guest when the
+      // answer arrives, and each line is re-checked against the cart as it
+      // is now (it may have changed during the request).
+      if (!token && !tokenRef.current) {
+        const refreshed = refreshGuestLinePrices(itemsRef.current, probeLines, quote);
+        if (refreshed.items !== itemsRef.current) {
+          setItems((prev) => refreshGuestLinePrices(prev, probeLines, quote).items);
+          // The tax rate alone only moves the company (net) display.
+          if (refreshed.pricesChanged || (refreshed.taxChanged && buyer === 'company')) setPricesRefreshed(true);
+        }
+      }
     } catch (err) {
       const refs = readUnavailableError(err);
       if (refs && refs.length > 0) await removeUnavailableLines(refs);
       // Any other answer (no destination yet, market rules...) is the
       // checkout's business; the probe only drops lines that are gone.
     }
-  }, [storeId, items, token, storeSlug, marketKey, marketPreview, locale, removeUnavailableLines]);
+  }, [storeId, items, token, storeSlug, marketKey, marketPreview, locale, removeUnavailableLines, buyer]);
 
   // ── Complete a hand-off line's personalization (QShot) ──
 
@@ -1998,6 +2034,8 @@ export function CartProvider({ children, token, locale, storeId, storeCurrency, 
     handoffDropped,
     migrationDropped,
     migrationDropError,
+    pricesRefreshed,
+    dismissPricesRefreshed,
     hasUnavailableItems: hasUnavailableLines(items),
     hasIncompleteItems: hasIncompleteLines(items),
     completeLineFields,

@@ -38,6 +38,7 @@ import { cartRequiresShipping } from '@/lib/requiresShipping';
 import { availableLines } from '@/lib/cartAvailability';
 import { countryName } from '@/lib/marketSwitch';
 import { UnavailableRemovedNotice, useCartAvailabilityCheck } from '@/components/cart/UnavailableRemovedNotice';
+import { PricesRefreshedNotice } from '@/components/cart/PricesRefreshedNotice';
 import { CompleteLineFields } from '@/components/cart/CompleteLineFields';
 import { IncompleteLinesHint } from '@/components/cart/IncompleteLinesHint';
 import { useCartLineFields } from '@/hooks/useCartLineFields';
@@ -486,6 +487,8 @@ export default function StoreCartPage() {
         {/* Coupon captured from a campaign link (M5.1) */}
         <CouponAutoApplyNotice className="mb-6" />
         <UnavailableRemovedNotice className="mb-6" />
+        {/* Guest line prices refreshed from the server (owner changed a price). */}
+        <PricesRefreshedNotice className="mb-6" />
 
         {/* Cross-market hand-off: lines re-priced / dropped for this market */}
         {(pricesUpdated || handoffDropped > 0 || migrationDropped > 0) && (

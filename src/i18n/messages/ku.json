@@ -463,6 +463,7 @@
     "couponAutoPending": "Koda daxistinê {code} dê li selika we were sepandin",
     "couponNoticeDismiss": "Bigire",
     "unavailableRemoved": "{count, plural, one {Berhemek ku êdî peyda nabe ji selika we hat rakirin} other {# berhem ku êdî peyda nabin ji selika we hatin rakirin}}",
+    "pricesRefreshed": "Bihayên di selika we de hatin nûkirin.",
     "productFallback": "Berhem",
     "bundleFallback": "Pakêt",
     "onlyLeft": "{count, plural, =0 {Nemaye} other {Tenê # maye}}",

@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import { RemoveUnavailableHint } from '@/components/cart/UnavailableInMarket';
 import { UnavailableRemovedNotice, useCartAvailabilityCheck } from '@/components/cart/UnavailableRemovedNotice';
+import { PricesRefreshedNotice } from '@/components/cart/PricesRefreshedNotice';
 import { InvalidPersonalizationHint, hasInvalidPersonalization } from '@/components/cart/InvalidPersonalizationHint';
 import { useMarket } from '@/hooks/useMarket';
 import { useBuyerType } from '@/hooks/useBuyerType';
@@ -314,6 +315,8 @@ export function KustomCheckout({ storeSlug, classicAvailable, cardAvailable = fa
       </nav>
       {/* Lines of deleted / unpublished products were dropped. */}
       <UnavailableRemovedNotice className="mb-5" />
+      {/* Guest line prices refreshed from the server (owner changed a price). */}
+      <PricesRefreshedNotice className="mb-5" />
 
       {callbackMessage && (
         <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
