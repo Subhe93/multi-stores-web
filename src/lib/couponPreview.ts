@@ -314,3 +314,15 @@ export function couponBannerView(
   if (s.free_shipping) return { kind: 'free_shipping', code };
   return { kind: 'none' };
 }
+
+/**
+ * A code that takes nothing off (0 % or a 0 amount, no free shipping), such
+ * as an attribution-only affiliate code: the banner says the code is used,
+ * never that something is "deducted" or "0 off".
+ */
+export function isZeroValueCoupon(s: CouponPreviewStatic | null | undefined): boolean {
+  if (!s || s.free_shipping) return false;
+  if (s.discount_kind === 'percentage') return s.percent === 0;
+  if (s.discount_kind === 'fixed') return s.amount === 0;
+  return false;
+}

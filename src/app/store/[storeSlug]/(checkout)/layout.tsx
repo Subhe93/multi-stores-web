@@ -29,6 +29,7 @@ import { FlowMotionProvider } from '@/components/cart/FlowMotion';
 import { clientMessages, storeMotion } from '@/themes/creative/creativeAttrs';
 import { reviewsClientMessages } from '@/lib/reviewsMessages';
 import { smartSearchClientMessages } from '@/lib/smartSearch/messages';
+import { affiliateClientMessages } from '@/lib/affiliate/messages';
 import { surface } from '@/themes/creative/recipes';
 import { normalizeHandlingDays } from '@/lib/deliveryDays';
 
@@ -152,7 +153,7 @@ export default async function CheckoutLayout({
   const handlingDays = normalizeHandlingDays(store.handling_days);
 
   return (
-    <NextIntlClientProvider locale={currentLang} messages={smartSearchClientMessages(reviewsClientMessages(clientMessages(messages), false), Boolean(checkoutApps.smart_search))}>
+    <NextIntlClientProvider locale={currentLang} messages={affiliateClientMessages(smartSearchClientMessages(reviewsClientMessages(clientMessages(messages), false), Boolean(checkoutApps.smart_search)), false)}>
       <StoreProviders locale={currentLang} storeSlug={storeSlug} storeId={store.id} storeCurrency={store.currency} storeTax={normalizeStoreTax(store.tax)} storeApps={checkoutApps} market={store.market ?? null} markets={store.markets ?? null} storeCustomDomain={store.custom_domain ?? null} preferredCountry={store.market ? requestRegionCountry(await getRequestPathCountry(), cookieStore.get(REGION_COOKIE)?.value) : null} pathPrefix={await getRequestPathPrefix()} primaryLocale={primaryLocale} buyerType={buyerType} checkout={checkoutSettings} {...(handlingDays ? { handlingDays } : {})}>
         {/*
           Hide the parent StoreLayout's header and footer on all checkout pages.

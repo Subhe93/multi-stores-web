@@ -385,7 +385,9 @@
     "chooseOptions": "Choisir les options",
     "viewFullDetails": "Voir tous les détails",
     "quickAddLoadError": "Impossible de charger ce produit.",
-    "quickAddRetry": "Réessayer"
+    "quickAddRetry": "Réessayer",
+    "couponPendingNoDiscount": "Le code <strong>{code}</strong> sera utilisé lors du paiement",
+    "couponActiveNoDiscount": "Le code <strong>{code}</strong> est appliqué"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "Commande #{number}",
     "note": "Note",
     "writeReview": "Rédiger un avis",
-    "editReview": "Modifier votre avis"
+    "editReview": "Modifier votre avis",
+    "affiliate": {
+      "nav": "Affiliation",
+      "title": "Affiliation",
+      "intro": "Partagez votre code. Chaque achat effectué avec lui vous rapporte une commission.",
+      "codeLabel": "Votre code",
+      "linkLabel": "Votre lien",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyCode": "Copier le code",
+      "copyLink": "Copier le lien",
+      "linkHint": "Le code est ajouté automatiquement quand quelqu’un ouvre ce lien.",
+      "buyerDiscountPercent": "Les acheteurs obtiennent {percent} % de réduction avec votre code",
+      "buyerDiscountAmount": "Les acheteurs obtiennent {amount} de réduction avec votre code",
+      "commissionRate": "Votre commission : {rate} % de chaque achat",
+      "codeInactive": "Ce code n’est plus actif. Vos commissions précédentes restent affichées ici.",
+      "pending": "En attente",
+      "pendingHint": "En attente de la livraison et de la fin du délai de retour",
+      "available": "Prête à être versée",
+      "availableHint": "Validée et due",
+      "paid": "Versée",
+      "paidHint": "Versée par la boutique",
+      "historyTitle": "Historique des commissions",
+      "colDate": "Date",
+      "colAmount": "Commission",
+      "colStatus": "Statut",
+      "status": {
+        "PENDING": "En attente",
+        "APPROVED": "Validée",
+        "PAID": "Versée"
+      },
+      "emptyHistory": "Aucune commission pour l’instant. Elles apparaissent ici après un achat avec votre code.",
+      "notAffiliate": "Vous n’avez pas de code d’affiliation dans cette boutique.",
+      "loadFailed": "Impossible de charger vos données d’affiliation.",
+      "retry": "Réessayer",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {page} sur {pages}",
+      "payoutNote": "La boutique vous verse vos commissions directement. Une commission devient payable une fois la commande livrée et le délai de retour écoulé."
+    }
   },
   "orderStatus": {
     "PENDING": "En attente",

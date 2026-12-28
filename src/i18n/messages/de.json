@@ -385,7 +385,9 @@
     "chooseOptions": "Optionen wählen",
     "viewFullDetails": "Alle Details ansehen",
     "quickAddLoadError": "Dieses Produkt konnte nicht geladen werden.",
-    "quickAddRetry": "Erneut versuchen"
+    "quickAddRetry": "Erneut versuchen",
+    "couponPendingNoDiscount": "Der Code <strong>{code}</strong> wird an der Kasse verwendet",
+    "couponActiveNoDiscount": "Der Code <strong>{code}</strong> ist angewendet"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "Bestellung #{number}",
     "note": "Hinweis",
     "writeReview": "Bewertung schreiben",
-    "editReview": "Bewertung bearbeiten"
+    "editReview": "Bewertung bearbeiten",
+    "affiliate": {
+      "nav": "Affiliate",
+      "title": "Affiliate",
+      "intro": "Teile deinen Code. Für jeden Kauf damit erhältst du eine Provision.",
+      "codeLabel": "Dein Code",
+      "linkLabel": "Dein Link",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyCode": "Code kopieren",
+      "copyLink": "Link kopieren",
+      "linkHint": "Der Code wird automatisch hinzugefügt, wenn jemand diesen Link öffnet.",
+      "buyerDiscountPercent": "Käufer erhalten mit deinem Code {percent} % Rabatt",
+      "buyerDiscountAmount": "Käufer erhalten mit deinem Code {amount} Rabatt",
+      "commissionRate": "Deine Provision: {rate} % jedes Kaufs",
+      "codeInactive": "Dieser Code ist nicht mehr aktiv. Deine bisherigen Provisionen werden weiterhin angezeigt.",
+      "pending": "Ausstehend",
+      "pendingHint": "Wartet auf Lieferung und Ablauf der Rückgabefrist",
+      "available": "Bereit zur Auszahlung",
+      "availableHint": "Freigegeben und dir geschuldet",
+      "paid": "Ausgezahlt",
+      "paidHint": "Vom Shop an dich ausgezahlt",
+      "historyTitle": "Provisionsverlauf",
+      "colDate": "Datum",
+      "colAmount": "Provision",
+      "colStatus": "Status",
+      "status": {
+        "PENDING": "Ausstehend",
+        "APPROVED": "Freigegeben",
+        "PAID": "Ausgezahlt"
+      },
+      "emptyHistory": "Noch keine Provisionen. Sie erscheinen hier nach einem Kauf mit deinem Code.",
+      "notAffiliate": "Du hast in diesem Shop keinen Affiliate-Code.",
+      "loadFailed": "Deine Affiliate-Daten konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "prev": "Zurück",
+      "next": "Weiter",
+      "pageOf": "Seite {page} von {pages}",
+      "payoutNote": "Der Shop zahlt dir deine Provisionen direkt aus. Eine Provision wird auszahlbar, sobald die Bestellung geliefert und die Rückgabefrist abgelaufen ist."
+    }
   },
   "orderStatus": {
     "PENDING": "Ausstehend",

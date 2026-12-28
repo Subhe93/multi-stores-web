@@ -385,7 +385,9 @@
     "chooseOptions": "اختر الخيارات",
     "viewFullDetails": "عرض كل التفاصيل",
     "quickAddLoadError": "تعذّر تحميل هذا المنتج.",
-    "quickAddRetry": "حاول مجدداً"
+    "quickAddRetry": "حاول مجدداً",
+    "couponPendingNoDiscount": "سيُستخدم الكود <strong>{code}</strong> عند الدفع",
+    "couponActiveNoDiscount": "تم تطبيق الكود <strong>{code}</strong>"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "الطلب #{number}",
     "note": "ملاحظة",
     "writeReview": "اكتب مراجعة",
-    "editReview": "عدّل مراجعتك"
+    "editReview": "عدّل مراجعتك",
+    "affiliate": {
+      "nav": "التسويق بالعمولة",
+      "title": "التسويق بالعمولة",
+      "intro": "شارك كودك. كل عملية شراء به تمنحك عمولة.",
+      "codeLabel": "كودك",
+      "linkLabel": "رابطك",
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "copyCode": "نسخ الكود",
+      "copyLink": "نسخ الرابط",
+      "linkHint": "يُضاف الكود تلقائياً عندما يفتح أحدهم هذا الرابط.",
+      "buyerDiscountPercent": "يحصل المشترون على خصم {percent}% بكودك",
+      "buyerDiscountAmount": "يحصل المشترون على خصم {amount} بكودك",
+      "commissionRate": "عمولتك: {rate}% من كل عملية شراء",
+      "codeInactive": "هذا الكود لم يعد فعّالاً. عمولاتك السابقة ما زالت ظاهرة هنا.",
+      "pending": "قيد الانتظار",
+      "pendingHint": "بانتظار التسليم وانتهاء مدة الإرجاع",
+      "available": "جاهزة للدفع",
+      "availableHint": "معتمدة ومستحقة لك",
+      "paid": "مدفوعة",
+      "paidHint": "دفعها المتجر لك",
+      "historyTitle": "سجل العمولات",
+      "colDate": "التاريخ",
+      "colAmount": "العمولة",
+      "colStatus": "الحالة",
+      "status": {
+        "PENDING": "قيد الانتظار",
+        "APPROVED": "معتمدة",
+        "PAID": "مدفوعة"
+      },
+      "emptyHistory": "لا توجد عمولات بعد. تظهر هنا بعد أول عملية شراء بكودك.",
+      "notAffiliate": "ليس لديك كود تسويق في هذا المتجر.",
+      "loadFailed": "تعذّر تحميل بيانات التسويق الخاصة بك.",
+      "retry": "حاول مرة أخرى",
+      "prev": "السابق",
+      "next": "التالي",
+      "pageOf": "الصفحة {page} من {pages}",
+      "payoutNote": "يدفع المتجر عمولاتك لك مباشرة. تصبح العمولة مستحقة الدفع بعد تسليم الطلب وانتهاء مدة الإرجاع."
+    }
   },
   "orderStatus": {
     "PENDING": "قيد الانتظار",

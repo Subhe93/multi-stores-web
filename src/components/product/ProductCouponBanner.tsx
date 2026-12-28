@@ -32,6 +32,7 @@ import {
   couponPreviewKey,
   couponPreviewSig,
   isTransientPreviewError,
+  isZeroValueCoupon,
   notePreviewShipping,
   parsePreviewStatic,
   readPreviewCache,
@@ -219,6 +220,14 @@ export function ProductCouponBanner({ className }: { className?: string }) {
   // headline says what it does ("... gives free shipping at checkout")
   // instead of "is deducted at checkout" followed by a second line.
   const pendingFreeShippingOnly = pendingOnly && view.kind === 'free_shipping' && freeShipping;
+  // A zero-value code (e.g. an affiliate code for attribution only): "is
+  // used / applied", and no "0 off" line.
+  const zeroValue = isZeroValueCoupon(entry.static);
+  const headline = pendingFreeShippingOnly
+    ? 'product.couponPendingFreeShipping'
+    : zeroValue
+      ? pendingOnly ? 'product.couponPendingNoDiscount' : 'product.couponActiveNoDiscount'
+      : pendingOnly ? 'product.couponPendingCheckout' : 'product.couponActive';
 
   // The coupon's name and description (store owner's plain text): from the
   // preview answer, else from the applied coupon the cart already holds.
@@ -242,7 +251,7 @@ export function ProductCouponBanner({ className }: { className?: string }) {
             <span dir="auto" className="font-medium truncate" title={texts.title} data-testid="coupon-title">{texts.title}</span>
           )}
           <span>
-            {t.rich(pendingFreeShippingOnly ? 'product.couponPendingFreeShipping' : pendingOnly ? 'product.couponPendingCheckout' : 'product.couponActive', {
+            {t.rich(headline, {
               code: view.code,
               strong: (chunks) => <span className="font-medium">{chunks}</span>,
             })}
@@ -253,7 +262,7 @@ export function ProductCouponBanner({ className }: { className?: string }) {
               <span className="text-gray-400 line-through">{fmtLine(view.regular)}</span>
             </span>
           )}
-          {view.kind === 'fixed' && <span>{t('product.couponFixedOff', { amount: fmtOrder(view.amount) })}</span>}
+          {view.kind === 'fixed' && view.amount > 0 && <span>{t('product.couponFixedOff', { amount: fmtOrder(view.amount) })}</span>}
           {view.kind === 'min_not_met' && view.minAmount !== null && (
             <span>{t('product.couponMinAmount', { amount: fmtOrder(view.minAmount) })}</span>
           )}

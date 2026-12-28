@@ -47,6 +47,18 @@ describe('CartSummary shipping row', () => {
     expect(screen.queryByText(/includesDiscount/)).toBeNull();
   });
 
+  it('T12: a 0 % coupon adds no "discount 0" row; the code line says it is applied', () => {
+    const { container } = render(
+      <>
+        <CartCouponLine code="ANNA" />
+        <CartSummary {...base} discount={0} />
+      </>,
+    );
+    expect(screen.getByTestId('cart-coupon-line').textContent).toBe('cart.couponApplied: ANNA');
+    expect(screen.queryByText('cart.discount')).toBeNull();
+    expect(container.textContent).not.toMatch(/-\s*0,00/);
+  });
+
   it('a cart without shipping shows no shipping row, coupon or not', () => {
     render(<CartSummary {...base} freeShipping requiresShipping={false} />);
     expect(screen.queryByTestId('summary-free-shipping')).toBeNull();

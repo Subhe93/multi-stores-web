@@ -215,6 +215,26 @@ describe('ProductCouponBanner', () => {
     expect(screen.queryByTestId('coupon-banner-price')).toBeNull();
   });
 
+  // T12 (affiliates): a zero-value code (attribution only) is "used", never "deducted" or "0 off".
+  it('0 % pending link code: "will be used at checkout", no price', async () => {
+    apiMock.mockResolvedValue(preview({ percent: 0, discount_amount: 0 }));
+    renderBanner();
+    await flush();
+    const banner = screen.getByTestId('coupon-banner');
+    expect(banner.textContent).toBe('product.couponPendingNoDiscount SUMMER20');
+    expect(screen.queryByTestId('coupon-banner-price')).toBeNull();
+  });
+
+  it('0 amount applied coupon: "applied", no "0 off" line', async () => {
+    cartValue = { ...cartValue, pendingCouponCode: null, coupon: { code: 'SUMMER20', discount: 0, type: 'fixed' } };
+    apiMock.mockResolvedValue(preview({ discount_kind: 'fixed', percent: null, amount: 0, discount_amount: 0 }));
+    renderBanner();
+    await flush();
+    const banner = screen.getByTestId('coupon-banner');
+    expect(banner.textContent).toBe('product.couponActiveNoDiscount SUMMER20');
+    expect(banner.textContent).not.toContain('product.couponFixedOff');
+  });
+
   // M182: a FREE_SHIPPING promotion with a code (kind null, free_shipping true).
   const FREE = { discount_kind: null, percent: null, free_shipping: true, discount_amount: null };
   const KEY = couponPreviewKey('store-1', undefined, 'SUMMER20', 'p1');

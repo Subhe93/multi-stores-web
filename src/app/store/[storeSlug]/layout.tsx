@@ -59,6 +59,7 @@ import { sanitizeCustomCss } from '@/lib/customCss';
 import { StoreCustomCss } from '@/components/StoreCustomCss';
 import { clientMessages, creativeAttrs, readCreative } from '@/themes/creative/creativeAttrs';
 import { reviewsClientMessages } from '@/lib/reviewsMessages';
+import { affiliateClientMessages } from '@/lib/affiliate/messages';
 import { smartSearchClientMessages } from '@/lib/smartSearch/messages';
 import { CreativeBoot } from '@/themes/creative/boot.client';
 import { StoreMotionAssets } from '@/themes/creative/primitives/StoreMotionAssets';
@@ -295,7 +296,7 @@ export default async function StoreLayout({
     const gateTokens = mergeTokens(resolveTheme(store.theme_key).tokens, store.theme_customizations);
     const gateName = store.theme?.translations?.[gateLocale]?.name || store.name || storeSlug;
     return (
-      <NextIntlClientProvider locale={gateLocale} messages={smartSearchClientMessages(reviewsClientMessages(clientMessages(await getMessages()), false), false)}>
+      <NextIntlClientProvider locale={gateLocale} messages={affiliateClientMessages(smartSearchClientMessages(reviewsClientMessages(clientMessages(await getMessages()), false), false), false)}>
         <StoreGatePage
           kind={gated.gate}
           storeSlug={storeSlug}
@@ -643,7 +644,7 @@ export default async function StoreLayout({
   const handlingDays = normalizeHandlingDays(store.handling_days);
 
   return (
-    <NextIntlClientProvider locale={currentLang} messages={smartSearchClientMessages(reviewsClientMessages(clientMessages(messages), Boolean(storeApps.reviews)), Boolean(storeApps.smart_search))}>
+    <NextIntlClientProvider locale={currentLang} messages={affiliateClientMessages(smartSearchClientMessages(reviewsClientMessages(clientMessages(messages), Boolean(storeApps.reviews)), Boolean(storeApps.smart_search)), Boolean(storeApps.affiliates))}>
       <StoreProviders locale={currentLang} storeSlug={storeSlug} storeId={store.id} storeCurrency={store.currency} storeTax={normalizeStoreTax(store.tax)} storeApps={storeApps} market={store.market ?? null} markets={store.markets ?? null} storeCustomDomain={store.custom_domain ?? null} preferredCountry={store.market ? requestRegionCountry(pathCountry, cookieStore.get(REGION_COOKIE)?.value) : null} pathPrefix={pathPrefix} buyerType={buyerType} primaryLocale={primaryLocale} checkout={checkoutSettings} productCard={readProductCard(store.theme_customizations, storeApps)} {...(handlingDays ? { handlingDays } : {})}>
         {inlineFonts ? (
           <style dangerouslySetInnerHTML={{ __html: inlineFonts.css }} />

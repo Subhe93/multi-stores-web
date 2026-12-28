@@ -385,7 +385,9 @@
     "chooseOptions": "Vebijarkan hilbijêre",
     "viewFullDetails": "Hemû hûrguliyan bibîne",
     "quickAddLoadError": "Ev berhem nehat barkirin.",
-    "quickAddRetry": "Dîsa biceribîne"
+    "quickAddRetry": "Dîsa biceribîne",
+    "couponPendingNoDiscount": "Koda <strong>{code}</strong> di temamkirina kirînê de tê bikaranîn",
+    "couponActiveNoDiscount": "Koda <strong>{code}</strong> hat sepandin"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "Siparîş #{number}",
     "note": "Têbînî",
     "writeReview": "Nirxandinekê binivîsin",
-    "editReview": "Nirxandina xwe biguherînin"
+    "editReview": "Nirxandina xwe biguherînin",
+    "affiliate": {
+      "nav": "Affiliate",
+      "title": "Affiliate",
+      "intro": "Koda xwe parve bike. Her kirînek bi wê komîsyonekê dide te.",
+      "codeLabel": "Koda te",
+      "linkLabel": "Girêdana te",
+      "copy": "Kopî bike",
+      "copied": "Hat kopîkirin",
+      "copyCode": "Kodê kopî bike",
+      "copyLink": "Girêdanê kopî bike",
+      "linkHint": "Dema kesek vê girêdanê veke, kod bixweber tê zêdekirin.",
+      "buyerDiscountPercent": "Kirrîn bi koda te {percent}% daxistinê distînin",
+      "buyerDiscountAmount": "Kirrîn bi koda te {amount} daxistinê distînin",
+      "commissionRate": "Komîsyona te: {rate}% ji her kirînê",
+      "codeInactive": "Ev kod êdî ne çalak e. Komîsyonên te yên berê hîn li vir tên nîşandan.",
+      "pending": "Li bendê",
+      "pendingHint": "Li benda radestkirinê û dawiya dema vegerandinê",
+      "available": "Ji bo dayînê amade",
+      "availableHint": "Pejirandî û deynê te",
+      "paid": "Hat dayîn",
+      "paidHint": "Ji aliyê firotgehê ve ji te re hat dayîn",
+      "historyTitle": "Dîroka komîsyonan",
+      "colDate": "Dîrok",
+      "colAmount": "Komîsyon",
+      "colStatus": "Rewş",
+      "status": {
+        "PENDING": "Li bendê",
+        "APPROVED": "Pejirandî",
+        "PAID": "Hat dayîn"
+      },
+      "emptyHistory": "Hîn tu komîsyon nînin. Piştî kirînek bi koda te li vir xuya dibin.",
+      "notAffiliate": "Di vê firotgehê de koda te ya affiliate tune.",
+      "loadFailed": "Agahiyên te yên affiliate nehatin barkirin.",
+      "retry": "Dîsa biceribîne",
+      "prev": "Berê",
+      "next": "Paşê",
+      "pageOf": "Rûpel {page} ji {pages}",
+      "payoutNote": "Firotgeh komîsyonên te rasterast dide te. Komîsyonek piştî ku siparîş hat radestkirin û dema vegerandinê qediya dikare were dayîn."
+    }
   },
   "orderStatus": {
     "PENDING": "Li bendê",

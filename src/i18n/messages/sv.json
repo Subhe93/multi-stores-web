@@ -385,7 +385,9 @@
     "chooseOptions": "Välj alternativ",
     "viewFullDetails": "Visa alla detaljer",
     "quickAddLoadError": "Det gick inte att läsa in produkten.",
-    "quickAddRetry": "Försök igen"
+    "quickAddRetry": "Försök igen",
+    "couponPendingNoDiscount": "Koden <strong>{code}</strong> används i kassan",
+    "couponActiveNoDiscount": "Koden <strong>{code}</strong> är tillagd"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "Beställning #{number}",
     "note": "Notering",
     "writeReview": "Skriv en recension",
-    "editReview": "Ändra din recension"
+    "editReview": "Ändra din recension",
+    "affiliate": {
+      "nav": "Affiliate",
+      "title": "Affiliate",
+      "intro": "Dela din kod. Varje köp med den ger dig provision.",
+      "codeLabel": "Din kod",
+      "linkLabel": "Din länk",
+      "copy": "Kopiera",
+      "copied": "Kopierad",
+      "copyCode": "Kopiera kod",
+      "copyLink": "Kopiera länk",
+      "linkHint": "Koden läggs till automatiskt när någon öppnar länken.",
+      "buyerDiscountPercent": "Köpare får {percent} % rabatt med din kod",
+      "buyerDiscountAmount": "Köpare får {amount} rabatt med din kod",
+      "commissionRate": "Din provision: {rate} % av varje köp",
+      "codeInactive": "Koden är inte längre aktiv. Dina tidigare provisioner visas fortfarande här.",
+      "pending": "Väntande",
+      "pendingHint": "Väntar på leverans och att returtiden går ut",
+      "available": "Redo för utbetalning",
+      "availableHint": "Godkänd och skuld till dig",
+      "paid": "Utbetald",
+      "paidHint": "Utbetald till dig av butiken",
+      "historyTitle": "Provisionshistorik",
+      "colDate": "Datum",
+      "colAmount": "Provision",
+      "colStatus": "Status",
+      "status": {
+        "PENDING": "Väntande",
+        "APPROVED": "Godkänd",
+        "PAID": "Utbetald"
+      },
+      "emptyHistory": "Inga provisioner ännu. De visas här efter ett köp med din kod.",
+      "notAffiliate": "Du har ingen affiliatekod i den här butiken.",
+      "loadFailed": "Det gick inte att läsa in dina affiliateuppgifter.",
+      "retry": "Försök igen",
+      "prev": "Föregående",
+      "next": "Nästa",
+      "pageOf": "Sida {page} av {pages}",
+      "payoutNote": "Butiken betalar ut dina provisioner direkt till dig. En provision blir utbetalningsbar när ordern är levererad och returtiden har gått ut."
+    }
   },
   "orderStatus": {
     "PENDING": "Väntande",

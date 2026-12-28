@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useLocalePath } from '@/hooks/useLocalePath';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Package, MapPin, LogOut } from 'lucide-react';
+import { User, Package, MapPin, LogOut, Handshake } from 'lucide-react';
+import { useStoreApp } from '@/hooks/useStoreApps';
+import { affiliateApi } from '@/lib/affiliate/api';
 import { FlowMotionProvider } from '@/components/cart/FlowMotion';
 import { surface, type MotionProp } from '@/themes/creative/recipes';
 
@@ -27,6 +29,14 @@ export default function StoreAccountLayout({ children }: { children: React.React
   // Store motion style, read from the store root after hydration (see below);
   // the account content never renders before that (it waits for the session).
   const motion = useSyncExternalStore(noSubscribe, readStoreMotion, noStoreMotion);
+  const params = useParams();
+  const storeSlug = typeof params?.storeSlug === 'string' ? params.storeSlug : '';
+  // Affiliates app: the tab is shown only to a customer with a link in this
+  // store (the summary answers 200); any other answer keeps it hidden.
+  const affiliatesOn = useStoreApp('affiliates') !== null;
+  const [affiliate, setAffiliate] = useState<{ key: string; linked: boolean } | null>(null);
+  const affiliateKey = affiliatesOn && token && storeSlug ? `${storeSlug}|${token}` : null;
+  const hasAffiliate = affiliateKey !== null && affiliate?.key === affiliateKey && affiliate.linked;
 
   useEffect(() => {
     if (!loading) {
@@ -37,6 +47,18 @@ export default function StoreAccountLayout({ children }: { children: React.React
       }
     }
   }, [loading, token, router, lp]);
+
+  useEffect(() => {
+    if (!affiliateKey || !token) return;
+    let alive = true;
+    affiliateApi
+      .summary(storeSlug, token)
+      .then(() => alive && setAffiliate({ key: affiliateKey, linked: true }))
+      .catch(() => alive && setAffiliate({ key: affiliateKey, linked: false }));
+    return () => {
+      alive = false;
+    };
+  }, [affiliateKey, storeSlug, token]);
 
   const handleLogout = async () => {
     await logout();
@@ -55,6 +77,7 @@ export default function StoreAccountLayout({ children }: { children: React.React
     { href: lp('/account'), icon: User, label: t('profile') },
     { href: lp('/account/orders'), icon: Package, label: t('orders') },
     { href: lp('/account/addresses'), icon: MapPin, label: t('addresses') },
+    ...(hasAffiliate ? [{ href: lp('/account/affiliate'), icon: Handshake, label: t('affiliate.nav') }] : []),
   ];
 
   // Customer data (profile, orders, addresses): masked in Clarity recordings

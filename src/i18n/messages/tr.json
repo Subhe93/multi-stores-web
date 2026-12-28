@@ -385,7 +385,9 @@
     "chooseOptions": "Seçenekleri seç",
     "viewFullDetails": "Tüm ayrıntıları gör",
     "quickAddLoadError": "Bu ürün yüklenemedi.",
-    "quickAddRetry": "Tekrar dene"
+    "quickAddRetry": "Tekrar dene",
+    "couponPendingNoDiscount": "<strong>{code}</strong> kodu ödeme adımında kullanılacak",
+    "couponActiveNoDiscount": "<strong>{code}</strong> kodu uygulandı"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "Sipariş #{number}",
     "note": "Not",
     "writeReview": "Yorum yaz",
-    "editReview": "Yorumunu düzenle"
+    "editReview": "Yorumunu düzenle",
+    "affiliate": {
+      "nav": "Satış ortaklığı",
+      "title": "Satış ortaklığı",
+      "intro": "Kodunu paylaş. Kodunla yapılan her alışveriş sana komisyon kazandırır.",
+      "codeLabel": "Kodun",
+      "linkLabel": "Bağlantın",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "copyCode": "Kodu kopyala",
+      "copyLink": "Bağlantıyı kopyala",
+      "linkHint": "Biri bu bağlantıyı açtığında kod otomatik olarak eklenir.",
+      "buyerDiscountPercent": "Alıcılar kodunla %{percent} indirim alır",
+      "buyerDiscountAmount": "Alıcılar kodunla {amount} indirim alır",
+      "commissionRate": "Komisyonun: her alışverişin %{rate} kadarı",
+      "codeInactive": "Bu kod artık etkin değil. Önceki komisyonların burada görünmeye devam eder.",
+      "pending": "Beklemede",
+      "pendingHint": "Teslimat ve iade süresinin bitmesi bekleniyor",
+      "available": "Ödemeye hazır",
+      "availableHint": "Onaylandı ve sana borçlu",
+      "paid": "Ödendi",
+      "paidHint": "Mağaza tarafından sana ödendi",
+      "historyTitle": "Komisyon geçmişi",
+      "colDate": "Tarih",
+      "colAmount": "Komisyon",
+      "colStatus": "Durum",
+      "status": {
+        "PENDING": "Beklemede",
+        "APPROVED": "Onaylandı",
+        "PAID": "Ödendi"
+      },
+      "emptyHistory": "Henüz komisyon yok. Kodunla yapılan bir alışverişten sonra burada görünür.",
+      "notAffiliate": "Bu mağazada satış ortaklığı kodun yok.",
+      "loadFailed": "Satış ortaklığı bilgilerin yüklenemedi.",
+      "retry": "Tekrar dene",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "pageOf": "Sayfa {page} / {pages}",
+      "payoutNote": "Mağaza komisyonlarını sana doğrudan öder. Bir komisyon, sipariş teslim edilip iade süresi dolduğunda ödenebilir hale gelir."
+    }
   },
   "orderStatus": {
     "PENDING": "Beklemede",

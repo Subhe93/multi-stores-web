@@ -385,7 +385,9 @@
     "chooseOptions": "Choose options",
     "viewFullDetails": "View full details",
     "quickAddLoadError": "Could not load this product.",
-    "quickAddRetry": "Try again"
+    "quickAddRetry": "Try again",
+    "couponPendingNoDiscount": "Code <strong>{code}</strong> will be used at checkout",
+    "couponActiveNoDiscount": "Code <strong>{code}</strong> is applied"
   },
   "personalization": {
     "counter": "{count} / {max}",
@@ -822,7 +824,46 @@
     "orderTitle": "Order #{number}",
     "note": "Note",
     "writeReview": "Write a review",
-    "editReview": "Edit your review"
+    "editReview": "Edit your review",
+    "affiliate": {
+      "nav": "Affiliate",
+      "title": "Affiliate",
+      "intro": "Share your code. Every purchase made with it earns you a commission.",
+      "codeLabel": "Your code",
+      "linkLabel": "Your link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "linkHint": "The code is added automatically when someone opens this link.",
+      "buyerDiscountPercent": "Buyers get {percent}% off with your code",
+      "buyerDiscountAmount": "Buyers get {amount} off with your code",
+      "commissionRate": "Your commission: {rate}% of each purchase",
+      "codeInactive": "This code is no longer active. Your earlier commissions are still shown here.",
+      "pending": "Pending",
+      "pendingHint": "Waiting for delivery and the return period",
+      "available": "Ready for payout",
+      "availableHint": "Approved and owed to you",
+      "paid": "Paid",
+      "paidHint": "Paid out to you by the store",
+      "historyTitle": "Commission history",
+      "colDate": "Date",
+      "colAmount": "Commission",
+      "colStatus": "Status",
+      "status": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "PAID": "Paid"
+      },
+      "emptyHistory": "No commissions yet. They appear here after a purchase with your code.",
+      "notAffiliate": "You have no affiliate code in this store.",
+      "loadFailed": "Could not load your affiliate details.",
+      "retry": "Try again",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}",
+      "payoutNote": "The store pays your commissions to you directly. A commission becomes payable once the order is delivered and the return period has passed."
+    }
   },
   "orderStatus": {
     "PENDING": "Pending",
