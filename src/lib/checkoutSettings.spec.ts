@@ -55,6 +55,17 @@ describe('resolvePayButtonLabel', () => {
 describe('captureCouponFromSearch', () => {
   const on = { coupon_param: ['coupon', 'coupon1'], coupon_autoapply: true };
 
+  it('drops punctuation a pasted link picks up, keeps code characters', () => {
+    expect(captureCouponFromSearch('?coupon=TESTPARTNER10%D8%8C', on)).toEqual({ code: 'TESTPARTNER10', search: '' });
+    expect(captureCouponFromSearch('?coupon=ABC.', on)?.code).toBe('ABC');
+    expect(captureCouponFromSearch('?coupon=ABC),', on)?.code).toBe('ABC');
+    expect(captureCouponFromSearch('?coupon=%C2%ABABC%C2%BB', on)?.code).toBe('ABC');
+    expect(captureCouponFromSearch('?coupon=ABC%E2%80%9D%E2%80%A6', on)?.code).toBe('ABC');
+    expect(captureCouponFromSearch('?coupon=SALE-10', on)?.code).toBe('SALE-10');
+    expect(captureCouponFromSearch('?coupon=50%25OFF!', on)?.code).toBe('50%OFF!');
+    expect(captureCouponFromSearch('?coupon=%D8%8C', on)).toBeNull();
+  });
+
   it('off (default): nothing is captured even with ?coupon=', () => {
     expect(captureCouponFromSearch('?coupon=X', DEFAULT_CHECKOUT_SETTINGS)).toBeNull();
   });

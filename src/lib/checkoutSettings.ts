@@ -79,6 +79,21 @@ const COUPON_PARAM_RE = /^[A-Za-z0-9_-]+$/;
 // Coupon codes are short identifiers; anything longer is noise from the URL.
 const MAX_COUPON_CODE_LENGTH = 64;
 
+/**
+ * Punctuation a link picks up when it is pasted into a chat or a sentence
+ * (Latin, Arabic and CJK commas/stops, closing brackets and quotes, an
+ * ellipsis) plus invisible marks. Never a character a coupon code is likely
+ * to end with (letters, digits, - _ % & + # !).
+ */
+const COUPON_EDGE_JUNK = /^[\s\u200b-\u200f\u2060\ufeff"'“‘«‹(\[{]+|[\s\u200b-\u200f\u2060\ufeff.,،؛;:)\]}»›"'”’…。、]+$/gu;
+
+/** The code of a `?coupon=` value with link-paste punctuation removed from its edges. */
+export function cleanCouponParam(value: string): string {
+  let out = value.trim();
+  for (let i = 0; i < 2; i += 1) out = out.replace(COUPON_EDGE_JUNK, '');
+  return out;
+}
+
 const TERMS_RELATIVE_RE = /^\/(?!\/)[A-Za-z0-9/_.~-]{1,199}$/;
 const TERMS_LINK_MAX = 500;
 const TERMS_VERSION_MAX = 40;
@@ -232,7 +247,7 @@ export function captureCouponFromSearch(
   for (const key of settings.coupon_param) {
     if (!params.has(key)) continue;
     seen = true;
-    const value = (params.get(key) || '').trim();
+    const value = cleanCouponParam(params.get(key) || '');
     params.delete(key);
     if (!code && value && value.length <= MAX_COUPON_CODE_LENGTH) code = value;
   }
